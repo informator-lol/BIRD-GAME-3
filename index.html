@@ -476,7 +476,7 @@ function doMove(f, bird, k) {
   var me = f.a === bird, s = me ? f.sa : f.sb, o = me ? f.sb : f.sa;
   if (f.phase !== 'go' || s.stun > 0 || s.q > 0 || s.p > 0 || s.sd > 0) return;
   if (k === 3) { if (s.h > 0 || s.hcd > 0 || s.hp >= 100) return; s.h = HL.dur; s.hcd = HL.cd; return; }   // heal
-  if (s.h > 0) return;   // while healing you can only walk away (slowly)
+  if (s.h > 0 && k !== 2) return;   // while healing you can only walk (slowly) and dodge with Space; the dodge does not cancel the heal
   var tx = o.x - s.x, ty = o.y - s.y, td = Math.hypot(tx, ty) || 1; tx /= td; ty /= td;
   var il = Math.hypot(s.inx, s.iny), ix = il > .2 ? s.inx / il : 0, iy = il > .2 ? s.iny / il : 0;
   if (k === 0) { if (s.pcd > 0) return; s.p = PK.dur; s.pcd = PK.dur + PK.cd; s.px = il > .2 ? ix : tx; s.py = il > .2 ? iy : ty; }
@@ -554,7 +554,6 @@ function botThink(f, s, o, dt, bird) {
   if (f.phase !== 'go') { s.inx = s.iny = 0; return; }
   var tx = o.x - s.x, ty = o.y - s.y, d = Math.hypot(tx, ty) || 1, ux = tx / d, uy = ty / d, reach = AR * 2 + PK.reach;
   s.think -= dt;
-  if (s.h > 0) { s.inx = -ux * .8; s.iny = -uy * .8; return; }   // healing: back off
   if (o.q > 0) {
     s.saw += dt;
     if (!s.did && s.saw > .18 + (1 - s.skill) * .35) {
@@ -562,6 +561,7 @@ function botThink(f, s, o, dt, bird) {
       if (Math.random() < .3 + s.skill * .55 && s.scd <= 0) { var sg = Math.random() < .5 ? -1 : 1; s.inx = -uy * sg; s.iny = ux * sg; doMove(f, bird, 2); }
     }
   } else { s.saw = 0; s.did = false; }
+  if (s.h > 0) { s.inx = -ux * .8; s.iny = -uy * .8; return; }   // healing: back off (a healing bot can still dodge a charge)
   var want = d > reach * .8 ? 1 : (d < reach * .45 ? -.6 : 0);
   s.inx = ux * want - uy * s.strafe * .55; s.iny = uy * want + ux * s.strafe * .55;
   if (s.think <= 0) {
@@ -686,7 +686,7 @@ function showFight(v){
     setText(bs[i].children[0],ico[i]+T(nm[i]));
     setText(bs[i].children[1],keys[i]+(cds[i]>.05?' · '+cds[i].toFixed(1):''));
     bs[i].style.setProperty('--p',(cds[i]>0?Math.min(100,cds[i]/mx[i]*100):0)+'%');
-    bs[i].classList.toggle('low',cds[i]>.05||v.ph!=='go'||!!v.me.st||(i===3&&(v.me.hl>0||v.me.hp>=100))||(i<3&&v.me.hl>0));
+    bs[i].classList.toggle('low',cds[i]>.05||v.ph!=='go'||!!v.me.st||(i===3&&(v.me.hl>0||v.me.hp>=100))||(i<2&&v.me.hl>0));
     bs[i].classList.toggle('hint',(v.les===0&&i===0)||(v.les===1&&i===1));
   }
   for(var q=0;q<v.evs.length;q++)fightEvent(v.evs[q]);

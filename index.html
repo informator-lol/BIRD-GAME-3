@@ -299,7 +299,7 @@ function chirp(){beep(900+Math.random()*500,.08,'triangle',.05);setTimeout(funct
 // no dice: peck (0) is fast, power (1) is slow but breaks a block, block (2) stops a peck.
 // a peck interrupts a power wind-up; a block raised at the last moment parries and stuns.
 var ATK = { '🦅': 1.35, '🦤': 1.15, '🦢': 1.15, '🦉': 1.1, '🦚': 1.05, '🕊️': 1, '🦜': 1, '🦩': .95, '🐧': .95, '🦆': .95, '🐔': .9, '🐦': .8, '🐤': .7 };
-var MOVES = [ { cost: 20, wind: .45, dmg: 11 }, { cost: 45, wind: 1, dmg: 28 }, { cost: 12, hold: .6 } ];
+var MOVES = [ { cost: 20, wind: .5, dmg: 11 }, { cost: 45, wind: 1, dmg: 28 }, { cost: 12, hold: .6 } ];
 var PARRY = .28, STUN = 1, LIMIT = 20;
 var clamp = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
 var power = function (b) { return (ATK[b.e] || 1) * Math.sqrt(b.m); };
@@ -357,7 +357,7 @@ function botThink(f, me, foe, bird, dt) {
   if (foe.act >= 0 && !me.saw) {
     var left = foe.at, seen = foe.wind - foe.at;
     if (foe.act === 1 && seen > .5 - me.skill * .3) { me.saw = true; if (Math.random() < me.skill) doMove(f, bird, 0); return; }
-    if (foe.act === 0 && left < .42) { me.saw = true; if (Math.random() < .9) doMove(f, bird, 2); return; }
+    if (foe.act === 0 && left < .42) { me.saw = true; if (Math.random() < .85) doMove(f, bird, 2); return; }
     return;
   }
   if (me.think > 0) return;

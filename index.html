@@ -296,6 +296,7 @@ var clamp = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
 var power = function (b) { return (ATK[b.e] || 1) * Math.sqrt(b.m); };
 var dmgMul = function (a, b) { return clamp(Math.pow(power(a) / power(b), .3), .8, 1.25); };
 var winP = function (a, b) { var x = Math.pow(power(a), 2), y = Math.pow(power(b), 2); return x / (x + y); };
+var dmgK = function (a, b) { return clamp(Math.pow(a.pw / b.pw, .35), .75, 1.35); };   // bigger/stronger bird hits a bit harder, smaller one a bit softer
 var radF = function (m) { return 10 + Math.sqrt(m) * 2.6; };
 var inReach = function (a, b) { return Math.hypot(a.x - b.x, a.y - b.y) < radF(a.m) + radF(b.m) + 6; };
 var canFight = function (b) { return b.alive && !b.fight && !(b.fcd > 0) && !(b.shield > 0); };
@@ -312,7 +313,7 @@ function findTarget(me, birds) {
 // one fighter inside the arena (x, y are arena coordinates, 0..AW and 0..AH)
 var mkSide = function (bird, cx, cy) {
   return { x: clamp(AW / 2 + bird.x - cx, AR, AW - AR), y: clamp(AH / 2 + bird.y - cy, AR, AH - AR), vx: 0, vy: 0, kx: 0, ky: 0,
-    hp: 100, slow: 0, stun: 0, inx: 0, iny: 0, fa: 0,
+    hp: 100, pw: power(bird), slow: 0, stun: 0, inx: 0, iny: 0, fa: 0,
     q: 0, qcd: 0, qx: 0, qy: 0, p: 0, pcd: 0, px: 0, py: 0, sd: 0, scd: 0, sx: 0, sy: 0,
     spd: WALK * Math.sqrt(bird.speed || 1),
     think: .6, saw: 0, did: false, skill: .45 + Math.random() * .35, strafe: Math.random() < .5 ? -1 : 1 };
@@ -324,7 +325,7 @@ function startFight(list, a, b, emit, lesson) {
   list.push(f); emit(f);
   return f;
 }
-function pushEv(f, type, side, s) { f.evs.push([type, side, s.x, s.y]); }
+function pushEv(f, type, side, s, d) { f.evs.push([type, side, s.x, s.y, d || 0]); }
 // k: 0 peck, 1 charge, 2 small dash. Direction = where you are steering, or at the enemy if you stand still.
 function doMove(f, bird, k) {
   var me = f.a === bird, s = me ? f.sa : f.sb, o = me ? f.sb : f.sa;
@@ -384,12 +385,12 @@ function stepFight(f, dt) {
   for (i = 0; i < 2; i++) {
     s = S[i]; o = S[1 - i];
     if (qh[i]) {   // charge: damage, knockback, and the victim loses whatever it was doing
-      o.hp = Math.max(0, o.hp - QD.dmg); o.kx = s.qx * QD.kb; o.ky = s.qy * QD.kb; o.stun = QD.stun; o.p = 0; o.q = 0; o.sd = 0;
-      s.q = 0; pushEv(f, 'qh', i, o);
+      var dq = QD.dmg * dmgK(s, o); o.hp = Math.max(0, o.hp - dq); o.kx = s.qx * QD.kb; o.ky = s.qy * QD.kb; o.stun = QD.stun; o.p = 0; o.q = 0; o.sd = 0;
+      s.q = 0; pushEv(f, 'qh', i, o, dq);
     }
     if (ph[i]) {   // peck: damage, and the pecker is slowed for a moment even when it lands
-      o.hp = Math.max(0, o.hp - PK.dmg); o.kx = s.px * PK.kb; o.ky = s.py * PK.kb;
-      s.slow = Math.max(s.slow, PK.hit); s.p = 0; pushEv(f, 'ph', i, o);
+      var dp = PK.dmg * dmgK(s, o); o.hp = Math.max(0, o.hp - dp); o.kx = s.px * PK.kb; o.ky = s.py * PK.kb;
+      s.slow = Math.max(s.slow, PK.hit); s.p = 0; pushEv(f, 'ph', i, o, dp);
     }
   }
   for (i = 0; i < 2; i++) {   // an attack that ran out without touching anyone is a miss
@@ -464,7 +465,7 @@ function fightView(f, bird) {
   var mine = f.a === bird, me = mine ? f.sa : f.sb, foe = mine ? f.sb : f.sa;
   var r = function (v) { return Math.round(v * 100) / 100; };
   var sv = function (s) { return { hp: r(s.hp), sl: s.slow > 0 ? r(s.slow) : 0, st: s.stun > 0 ? 1 : 0, qc: r(Math.max(0, s.qcd)), sc: r(Math.max(0, s.scd)), pc: r(Math.max(0, s.pcd)), q: s.q > 0 ? 1 : 0, p: s.p > 0 ? 1 : 0, sd: s.sd > 0 ? 1 : 0, fa: r(s.fa) }; };
-  var evs = f.evs.map(function (e) { return [e[0], (e[1] === 0) === mine ? 1 : 0, Math.round(f.cx - AW / 2 + e[2]), Math.round(f.cy - AH / 2 + e[3])]; });
+  var evs = f.evs.map(function (e) { return [e[0], (e[1] === 0) === mine ? 1 : 0, Math.round(f.cx - AW / 2 + e[2]), Math.round(f.cy - AH / 2 + e[3]), Math.round(e[4] || 0)]; });
   return { ph: f.phase, cx: Math.round(f.cx), cy: Math.round(f.cy), me: sv(me), o: sv(foe), evs: evs,
     intro: r(Math.max(0, INTRO - f.it)), tm: r(f.t), left: Math.max(0, Math.ceil(FLIMIT - f.t)), les: f.lesson, won: f.phase === 'end' && f.won === bird ? 1 : 0 };
 }
@@ -476,7 +477,7 @@ function addFx(x,y,txt,col,sz){ftx.push({x:x,y:y,txt:txt,col:col,sz:sz||34,t:0,d
 function fightEvent(e){
   var t=e[0],mine=e[1],x=e[2],y=e[3],hit=(t==='qh'||t==='ph'),big=t==='qh';
   if(hit){
-    addFx(x,y-34,'-'+(big?10:15),mine?'#ffd23f':'#ff4d6d',big?46:38);
+    addFx(x,y-34,'-'+(e[4]||(big?10:15)),mine?'#ffd23f':'#ff4d6d',big?46:38);
     for(var i=0;i<(big?16:9);i++)parts.push({x:x,y:y,vx:rnd(-220,220),vy:rnd(-220,220),l:1,c:mine?'#ffd23f':'#ff8fa3',s:rnd(2,6)});
     shk=Math.max(shk,big?30:14);
     beep(mine?520:150,big?.26:.13,'square',.07);
@@ -790,7 +791,7 @@ function onMsgOnline(m){
       break;
     case 'fs':
       if(m.me===undefined){say(T('oldSrv'));break}
-      if(player&&player.me){m.foe=o.map[m.fo]||(view&&view.foe)||{e:'🐦',name:'?'};showFight(m)}
+      if(player&&player.me){m.foe=o.map[m.fo]||nearFoe()||(view&&view.foe)||{e:'🐦',name:'?'};showFight(m)}
       break;
     case 'death':
       var v=o.map[m.v];
@@ -834,6 +835,7 @@ function onMsgOnline(m){
     case 'sys': chatAdd('',T(m.k,{n:m.n}),true);break;
   }
 }
+function nearFoe(){var best=null,bd=1e9;for(var i=0;i<birds.length;i++){var b=birds[i];if(b===player||!b.alive||!b.fight)continue;var d=Math.hypot(b.tx-player.tx,b.ty-player.ty);if(d<bd){bd=d;best=b}}return bd<900?best:null}
 function onlineUpdate(dt){
   var o=onl;tNow=o.tm;windS=(player&&player.me&&player.alive)?(o.wind||0):0;
   var k=1-Math.exp(-dt*14);

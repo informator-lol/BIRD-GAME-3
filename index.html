@@ -790,7 +790,7 @@ function onMsgOnline(m){
       break;
     case 'fs':
       if(m.me===undefined){say(T('oldSrv'));break}
-      if(player&&player.me){m.foe=o.map[m.o]||(view&&view.foe)||{e:'🐦',name:'?'};showFight(m)}
+      if(player&&player.me){m.foe=o.map[m.fo]||(view&&view.foe)||{e:'🐦',name:'?'};showFight(m)}
       break;
     case 'death':
       var v=o.map[m.v];

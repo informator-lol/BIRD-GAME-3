@@ -74,6 +74,7 @@ h1 span{color:var(--sun)}
     <div class="chars" id="chars"></div>
     <input class="name" id="nick" maxlength="14" data-ph="nick">
     <button class="go" id="play" data-i="play"></button>
+    <button class="go alt" id="tutBtn" data-i="tutBtn" style="padding:10px;margin-top:10px"></button>
     <div class="how" data-i="how"></div>
   </div>
 </div>
@@ -117,14 +118,16 @@ var CHARS=[
 ];
 var AIE=['🐦','🐔','🦆','🦜','🦢','🦩','🦉','🦅','🐧','🕊️','🐤','🦤','🦚'];
 var NAMES=['BirdFan67','Pigeon Pete','Quantum Flock','Kevin','Xbox50Dev','Дзьоб','Крук Гена','Sparrow_UA','NotABot','Ptah228','GlideKing','Feathers','ТопПтах','EggLord','Chirpzilla','Валєра','CityPigeon','Bird1Legacy','Курка Ніна','OwlGod'];
-var selected=0,best=0;
+var selected=0,best=0,tutSeen=false;
+try{tutSeen=!!localStorage.getItem('bg3tut')}catch(e){}
+function markTut(){tutSeen=true;try{localStorage.setItem('bg3tut','1')}catch(e){}}
 try{best=+localStorage.getItem('bg3best')||0}catch(e){}
 
 var chars=$('chars');
 /* ---- i18n ---- */
 var I18N={
-en:{askT:"Want a quick tutorial?",askD:"About a minute. Learn to fly, eat, dash and survive the storm.",yes:"YES, TEACH ME",no:"NO, LET ME FLY",skip:"Skip tutorial ›",step:"STEP",
- t0t:"Fly around",t0d:"Move the mouse (or drag your finger / use WASD) and your bird follows. Fly around the arena.",
+en:{tutBtn:"🎓 Tutorial",askT:"Want a quick tutorial?",askD:"About a minute. Learn to fly, eat, dash and survive the storm.",yes:"YES, TEACH ME",no:"NO, LET ME FLY",skip:"Skip tutorial ›",step:"STEP",
+ t0t:"Fly around",t0d:"Use WASD or the arrow keys (on a phone: drag your finger). Fly around the arena.",
  t1t:"Eat seeds",t1d:"Fly into the little dots and golden eggs 🥚 to grow. Eat 8 of them.",
  t2t:"Dash!",t2d:"Press SPACE or the red DASH button for a burst of speed. It costs a bit of mass and needs time to recharge.",
  t3t:"Hunt a smaller bird",t3d:"Follow the arrow. Touch a bird smaller than you to eat it. It runs away — use the dash!",
@@ -132,7 +135,7 @@ en:{askT:"Want a quick tutorial?",askD:"About a minute. Learn to fly, eat, dash 
  t5t:"Beat the storm",t5d:"The purple zone is deadly. The circle shrinks: get inside it and stay for 5 seconds.",
  tdTitle:"Tutorial complete!",tdSub:"You know everything now. Go be the last bird gliding.",tdGo:"START REAL GAME",caught:"Caught! Try again 😅",
  badge:"for a console that doesn't exist · Xbox 50",sub:"The most chaotic aerial battle royale ever made. No teams. Just sky.",nick:"Your nickname (e.g. BirdFan67)",play:"FLY",
- how:"🖱 Mouse / finger: bird follows the cursor · WASD / arrows also work · Space or button = dash<br>Eat seeds and golden eggs to grow. You can eat smaller birds, bigger ones will eat you. Stay inside the circle — the storm kills.",
+ how:"⌨️ WASD / arrows to fly (on a phone: drag your finger) · Space or button = dash<br>Eat seeds and golden eggs to grow. You can eat smaller birds, bigger ones will eat you. Stay inside the circle — the storm kills.",
  alive:"Alive:",mass:"Mass:",kills:"Kills:",storm:"⚡ The storm is closing in!",dash:"DASH",again:"AGAIN",you:"You",
  pigeon_n:"Pigeon",pigeon_d:"All-rounder. Nothing special, but no weak spots either.",
  eagle_n:"Eagle",eagle_d:"Big and strong, but slower. Starts with more mass.",
@@ -143,8 +146,8 @@ en:{askT:"Want a quick tutorial?",askD:"About a minute. Learn to fly, eat, dash 
  deadStorm:"The storm got you",deadEaten:"You got eaten",
  subEaten:"{k} ate you. Nothing personal.",subStorm:"Should have stayed closer to the center.",
  place:"Place:",kl:"Kills:",tm:"Time:",ms:"Mass:"},
-uk:{askT:"Хочеш швидкий тутор?",askD:"Десь хвилина. Навчишся літати, їсти, робити ривок і виживати у штормі.",yes:"ТАК, НАВЧИ МЕНЕ",no:"НІ, Я САМ",skip:"Пропустити тутор ›",step:"КРОК",
- t0t:"Політай",t0d:"Рухай мишею (або веди пальцем / WASD), і птах полетить за тобою. Облети арену.",
+uk:{tutBtn:"🎓 Тутор",askT:"Хочеш швидкий тутор?",askD:"Десь хвилина. Навчишся літати, їсти, робити ривок і виживати у штормі.",yes:"ТАК, НАВЧИ МЕНЕ",no:"НІ, Я САМ",skip:"Пропустити тутор ›",step:"КРОК",
+ t0t:"Політай",t0d:"Керуй через WASD або стрілки (на телефоні: веди пальцем). Облети арену.",
  t1t:"Їж зерно",t1d:"Влітай у маленькі точки та золоті яйця 🥚, щоб рости. З'їж 8 штук.",
  t2t:"Ривок!",t2d:"Натисни ПРОБІЛ або червону кнопку ДЕШ для ривка. Це коштує трохи маси й потім треба чекати.",
  t3t:"Полюй на меншого",t3d:"Лети за стрілкою. Торкнись меншого за себе птаха, щоб його з'їсти. Він тікає, тож роби ривок!",
@@ -152,7 +155,7 @@ uk:{askT:"Хочеш швидкий тутор?",askD:"Десь хвилина. 
  t5t:"Переживи шторм",t5d:"Фіолетова зона смертельна. Коло стискається: залети всередину й будь там 5 секунд.",
  tdTitle:"Тутор пройдено!",tdSub:"Тепер ти знаєш усе. Іди ставай останнім, хто літає.",tdGo:"ПОЧАТИ СПРАВЖНЮ ГРУ",caught:"Спіймали! Ще раз 😅",
  badge:"для консолі, якої не існує · Xbox 50",sub:"Найхаотичніша пташина королівська битва. Жодних команд. Лише небо.",nick:"Твій нік (напр. BirdFan67)",play:"ЛЕТІТИ",
- how:"🖱 Миша / палець: птах летить за курсором · WASD / стрілки теж ок · Пробіл або кнопка = ривок<br>Їж зерно й золоті яйця, щоб рости. Меншого птаха можна з'їсти, більший з'їсть тебе. Тримайся всередині кола — шторм вбиває.",
+ how:"⌨️ WASD / стрілки для польоту (на телефоні: веди пальцем) · Пробіл або кнопка = ривок<br>Їж зерно й золоті яйця, щоб рости. Меншого птаха можна з'їсти, більший з'їсть тебе. Тримайся всередині кола — шторм вбиває.",
  alive:"Живих:",mass:"Маса:",kills:"Кіли:",storm:"⚡ Шторм стискається!",dash:"ДЕШ",again:"ЩЕ РАЗ",you:"Ти",
  pigeon_n:"Голуб",pigeon_d:"Універсал. Нічого особливого, але й слабких місць нема.",
  eagle_n:"Орел",eagle_d:"Великий і сильний, але повільніший. Починає з більшою масою.",
@@ -163,8 +166,8 @@ uk:{askT:"Хочеш швидкий тутор?",askD:"Десь хвилина. 
  deadStorm:"Шторм тебе дістав",deadEaten:"Тебе з'їли",
  subEaten:"Тебе з'їв {k}. Нічого особистого.",subStorm:"Треба було триматись ближче до центру.",
  place:"Місце:",kl:"Кіли:",tm:"Час:",ms:"Маса:"},
-ru:{askT:"Хочешь быстрый туториал?",askD:"Около минуты. Научишься летать, есть, делать рывок и выживать в шторме.",yes:"ДА, НАУЧИ МЕНЯ",no:"НЕТ, Я САМ",skip:"Пропустить туториал ›",step:"ШАГ",
- t0t:"Полетай",t0d:"Двигай мышью (или води пальцем / WASD), и птица полетит за тобой. Облети арену.",
+ru:{tutBtn:"🎓 Туториал",askT:"Хочешь быстрый туториал?",askD:"Около минуты. Научишься летать, есть, делать рывок и выживать в шторме.",yes:"ДА, НАУЧИ МЕНЯ",no:"НЕТ, Я САМ",skip:"Пропустить туториал ›",step:"ШАГ",
+ t0t:"Полетай",t0d:"Управляй через WASD или стрелки (на телефоне: води пальцем). Облети арену.",
  t1t:"Ешь зерно",t1d:"Влетай в маленькие точки и золотые яйца 🥚, чтобы расти. Съешь 8 штук.",
  t2t:"Рывок!",t2d:"Нажми ПРОБЕЛ или красную кнопку ДЭШ для рывка. Это стоит немного массы, потом нужно подождать.",
  t3t:"Поохоться на меньшего",t3d:"Лети за стрелкой. Коснись птицы меньше себя, чтобы съесть её. Она убегает, так что делай рывок!",
@@ -172,7 +175,7 @@ ru:{askT:"Хочешь быстрый туториал?",askD:"Около мин
  t5t:"Переживи шторм",t5d:"Фиолетовая зона смертельна. Круг сужается: залети внутрь и оставайся там 5 секунд.",
  tdTitle:"Туториал пройден!",tdSub:"Теперь ты знаешь всё. Иди становись последним, кто летает.",tdGo:"НАЧАТЬ НАСТОЯЩУЮ ИГРУ",caught:"Поймали! Ещё раз 😅",
  badge:"для консоли, которой не существует · Xbox 50",sub:"Самая хаотичная птичья королевская битва. Никаких команд. Только небо.",nick:"Твой ник (напр. BirdFan67)",play:"ЛЕТЕТЬ",
- how:"🖱 Мышь / палец: птица летит за курсором · WASD / стрелки тоже работают · Пробел или кнопка = рывок<br>Ешь зерно и золотые яйца, чтобы расти. Меньшую птицу можно съесть, большая съест тебя. Держись внутри круга — шторм убивает.",
+ how:"⌨️ WASD / стрелки для полёта (на телефоне: води пальцем) · Пробел или кнопка = рывок<br>Ешь зерно и золотые яйца, чтобы расти. Меньшую птицу можно съесть, большая съест тебя. Держись внутри круга — шторм убивает.",
  alive:"Живых:",mass:"Масса:",kills:"Киллы:",storm:"⚡ Шторм сужается!",dash:"ДЭШ",again:"ЕЩЁ РАЗ",you:"Ты",
  pigeon_n:"Голубь",pigeon_d:"Универсал. Ничего особенного, но и слабых мест нет.",
  eagle_n:"Орёл",eagle_d:"Большой и сильный, но медленнее. Начинает с большей массой.",
@@ -327,6 +330,7 @@ function tutUpdate(dt){
   if(tut.p>=1){tut.cool+=dt;if(tut.cool>.8){chirp();if(n===5)tutFinish();else tutSetStep(n+1)}}
 }
 function tutFinish(){
+  markTut();
   running=false;over=true;tut=null;
   $('tut').classList.add('hidden');$('hud').classList.add('hidden');$('dash').style.display='none';
   $('overEmoji').textContent='🎓';$('overTitle').textContent=T('tdTitle');$('overSub').textContent=T('tdSub');$('overStats').innerHTML='';
@@ -348,7 +352,7 @@ function update(dt){
       var kx=(keys.ArrowRight||keys.d||keys.D?1:0)-(keys.ArrowLeft||keys.a||keys.A?1:0);
       var ky=(keys.ArrowDown||keys.s||keys.S?1:0)-(keys.ArrowUp||keys.w||keys.W?1:0);
       if(kx||ky){var l=Math.hypot(kx,ky);dx=kx/l;dy=ky/l}
-      else if(ptr.has&&(ptr.type==='mouse'||ptr.down)){
+      else if(ptr.has&&ptr.type==='touch'&&ptr.down){
         var px=ptr.x-vw/2,py=ptr.y-vh/2,pl=Math.hypot(px,py);
         if(pl>18){dx=px/pl;dy=py/pl}
       }
@@ -539,11 +543,12 @@ cv.addEventListener('pointermove',function(e){ptr.x=e.clientX;ptr.y=e.clientY;pt
 cv.addEventListener('pointerdown',function(e){ptr.x=e.clientX;ptr.y=e.clientY;ptr.type=e.pointerType||'mouse';ptr.down=true;ptr.has=true});
 addEventListener('pointerup',function(){ptr.down=false});
 $('dash').addEventListener('pointerdown',function(e){e.stopPropagation();if(running&&player.alive)dash(player)});
-$('play').onclick=function(){try{beep(600,.1)}catch(e){}$('menu').classList.add('hidden');$('ask').classList.remove('hidden')};
+$('play').onclick=function(){try{beep(600,.1)}catch(e){}if(tutSeen){start(false)}else{$('menu').classList.add('hidden');$('ask').classList.remove('hidden')}};
 $('yes').onclick=function(){start(true)};
-$('no').onclick=function(){start(false)};
+$('no').onclick=function(){markTut();start(false)};
+$('tutBtn').onclick=function(){start(true)};
 $('realBtn').onclick=function(){start(false)};
-$('tutSkip').onclick=function(){start(false)};
+$('tutSkip').onclick=function(){markTut();start(false)};
 $('again').onclick=function(){$('tut').classList.add('hidden');$('over').classList.add('hidden');$('menu').classList.remove('hidden');$('hud').classList.add('hidden')};
 [].forEach.call(document.querySelectorAll('#langs button'),function(b){b.onclick=function(){lang=b.getAttribute('data-l');try{localStorage.setItem('bg3lang',lang)}catch(e){}applyLang()}});
 $('nick').addEventListener('keydown',function(e){e.stopPropagation()});

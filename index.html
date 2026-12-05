@@ -15,11 +15,11 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 #dash{position:fixed;right:18px;bottom:22px;width:84px;height:84px;border-radius:50%;border:3px solid #fff;background:var(--hot);color:#fff;font-weight:900;font-size:13px;letter-spacing:.5px;box-shadow:0 6px 0 #a3203b,0 10px 24px rgba(0,0,0,.4);cursor:pointer;display:none}
 #dash:active{transform:translateY(3px);box-shadow:0 3px 0 #a3203b}
 #dash[disabled]{filter:grayscale(.8) brightness(.8)}
-#feed{position:fixed;left:12px;bottom:16px;font-size:13px;font-weight:600;display:flex;flex-direction:column;gap:4px;pointer-events:none;max-width:60vw}
+#feed{position:fixed;right:12px;top:64px;font-size:13px;font-weight:600;display:flex;flex-direction:column;align-items:flex-end;gap:4px;pointer-events:none;max-width:60vw}
 #feed div{background:rgba(10,16,38,.6);padding:4px 10px;border-radius:8px;width:fit-content;animation:fade 4s forwards}
 @keyframes fade{0%{opacity:0;transform:translateY(6px)}8%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0}}
-.screen{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;background:radial-gradient(ellipse at 50% 20%,rgba(126,200,255,.35),rgba(8,12,30,.92) 70%);overflow:auto}
-.card{width:min(560px,100%);text-align:center;padding:18px 6px}
+.screen{position:fixed;inset:0;display:flex;padding:16px;background:radial-gradient(ellipse at 50% 20%,rgba(126,200,255,.35),rgba(8,12,30,.92) 70%);overflow:auto}
+.card{width:min(560px,100%);text-align:center;padding:18px 6px;margin:auto}
 .badge{display:inline-block;font-size:12px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;background:var(--sun);color:var(--ink);padding:4px 10px;border-radius:6px;transform:rotate(-2deg)}
 h1{font-size:clamp(40px,11vw,68px);line-height:.95;margin:12px 0 4px;font-weight:900;letter-spacing:-1px;text-shadow:0 4px 0 #0c3a78}
 h1 span{color:var(--sun)}
@@ -45,6 +45,17 @@ h1 span{color:var(--sun)}
 #tut .bar i{display:block;height:100%;width:0;background:var(--sun);transition:width .15s}
 #tutSkip{margin-top:8px;background:none;border:0;color:#fff;opacity:.7;font:inherit;font-size:12px;cursor:pointer;padding:0;text-decoration:underline}
 .go.alt{background:rgba(255,255,255,.12);color:#fff;box-shadow:0 6px 0 rgba(0,0,0,.35);border:2px solid rgba(255,255,255,.3);margin-top:12px;font-size:16px}
+.cm{background:rgba(10,16,38,.62);padding:3px 9px;border-radius:8px;width:fit-content;max-width:100%;word-break:break-word;font-size:13px;animation:cfade 16s forwards}
+.cm b{color:#7df9ff}.cm.sys{opacity:.8;font-style:italic;font-size:12px}
+@keyframes cfade{0%{opacity:0}3%{opacity:1}85%{opacity:1}100%{opacity:0}}
+#chat{position:fixed;left:12px;bottom:12px;width:min(340px,70vw);z-index:6}
+#chatLog{display:flex;flex-direction:column;gap:3px;margin-bottom:6px;pointer-events:none}
+#chat.open .cm{animation:none;opacity:1}
+#chatIn{width:100%;padding:9px 11px;border-radius:10px;border:2px solid var(--sun);background:rgba(10,16,38,.9);color:#fff;font:inherit;font-size:14px}
+#chatBtn{width:46px;height:40px;border-radius:12px;border:2px solid rgba(255,255,255,.4);background:rgba(10,16,38,.7);color:#fff;font-size:18px;cursor:pointer}
+#banner{position:fixed;left:50%;top:26%;transform:translateX(-50%);text-align:center;z-index:7;background:rgba(10,16,38,.82);border:3px solid var(--sun);border-radius:18px;padding:14px 22px;font-size:clamp(20px,5vw,32px);font-weight:900;pointer-events:none;max-width:92vw}
+#banner small{display:block;font-size:14px;font-weight:600;opacity:.85;margin-top:4px}
+#conn{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:9;background:rgba(10,16,38,.85);border:2px solid rgba(255,255,255,.3);padding:14px 22px;border-radius:14px;font-weight:800;font-size:18px}
 .langs{display:flex;gap:6px;justify-content:center;margin-bottom:12px}
 .langs button{border:2px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:#fff;border-radius:8px;padding:5px 12px;font:inherit;font-weight:800;font-size:13px;cursor:pointer}
 .langs button.on{background:var(--sun);color:var(--ink);border-color:var(--sun)}
@@ -58,11 +69,19 @@ h1 span{color:var(--sun)}
   <div class="pill">🐦 <span data-i="alive"></span> <b id="alive">0</b></div>
   <div class="pill">⚖️ <span data-i="mass"></span> <b id="mass">0</b></div>
   <div class="pill">💀 <span data-i="kills"></span> <b id="kills">0</b></div>
+  <div class="pill hidden" id="onPill">👥 <span data-i="online"></span> <b id="onlineN">0</b></div>
   <div class="pill">⏱ <b id="time">0:00</b></div>
   <div class="pill hidden" id="stormWarn" data-i="storm"></div>
 </div>
 <div id="tut" class="hidden"><div class="tt"><span id="tutN"></span><b id="tutT"></b></div><p id="tutD"></p><div class="bar"><i id="tutB"></i></div><button id="tutSkip" data-i="skip"></button></div>
 <div id="feed"></div>
+<div id="banner" class="hidden"></div>
+<div id="conn" class="hidden" data-i="conn"></div>
+<div id="chat" class="hidden">
+  <div id="chatLog"></div>
+  <form id="chatForm" class="hidden" autocomplete="off"><input id="chatIn" maxlength="100" autocomplete="off" data-ph="chatPh"></form>
+  <button id="chatBtn" type="button" aria-label="Chat">💬</button>
+</div>
 <button id="dash" aria-label="Dash" data-i="dash"></button>
 
 <div class="screen" id="menu">
@@ -75,6 +94,8 @@ h1 span{color:var(--sun)}
     <input class="name" id="nick" maxlength="14" data-ph="nick">
     <button class="go" id="play" data-i="play"></button>
     <button class="go alt" id="tutBtn" data-i="tutBtn" style="padding:10px;margin-top:10px"></button>
+    <button class="go alt" id="offBtn" data-i="offBtn" style="padding:10px;margin-top:10px"></button>
+    <div id="menuNote" style="color:#ff9fb0;font-weight:700;font-size:13px;margin-top:10px"></div>
     <div class="how" data-i="how"></div>
   </div>
 </div>
@@ -126,7 +147,7 @@ try{best=+localStorage.getItem('bg3best')||0}catch(e){}
 var chars=$('chars');
 /* ---- i18n ---- */
 var I18N={
-en:{tutBtn:"🎓 Tutorial",askT:"Want a quick tutorial?",askD:"About a minute. Learn to fly, eat, dash and survive the storm.",yes:"YES, TEACH ME",no:"NO, LET ME FLY",skip:"Skip tutorial ›",step:"STEP",
+en:{online:"Online:",offBtn:"Practice vs bots (offline)",conn:"Connecting…",connFail:"Can't reach the server. Try again, or play offline.",reconnect:"RECONNECT",toMenu:"MENU",respawn:"BACK IN",discTitle:"Disconnected",discSub:"The connection to the server was lost.",roundWin:"🏆 {n} won the round!",nextIn:"Next round in {s}s",newRound:"New round! Good luck 🐦",chatPh:"Say something… (Enter to send)",joined:"{n} joined",left:"{n} left",full:"The server is full right now. Try again in a minute.",tutBtn:"🎓 Tutorial",askT:"Want a quick tutorial?",askD:"About a minute. Learn to fly, eat, dash and survive the storm.",yes:"YES, TEACH ME",no:"NO, LET ME FLY",skip:"Skip tutorial ›",step:"STEP",
  t0t:"Fly around",t0d:"Use WASD or the arrow keys (on a phone: drag your finger). Fly around the arena.",
  t1t:"Eat seeds",t1d:"Fly into the little dots and golden eggs 🥚 to grow. Eat 8 of them.",
  t2t:"Dash!",t2d:"Press SPACE or the red DASH button for a burst of speed. It costs a bit of mass and needs time to recharge.",
@@ -135,7 +156,7 @@ en:{tutBtn:"🎓 Tutorial",askT:"Want a quick tutorial?",askD:"About a minute. L
  t5t:"Beat the storm",t5d:"The purple zone is deadly. The circle shrinks: get inside it and stay for 5 seconds.",
  tdTitle:"Tutorial complete!",tdSub:"You know everything now. Go be the last bird gliding.",tdGo:"START REAL GAME",caught:"Caught! Try again 😅",
  badge:"for a console that doesn't exist · Xbox 50",sub:"The most chaotic aerial battle royale ever made. No teams. Just sky.",nick:"Your nickname (e.g. BirdFan67)",play:"FLY",
- how:"⌨️ WASD / arrows to fly (on a phone: drag your finger) · Space or button = dash<br>Eat seeds and golden eggs to grow. You can eat smaller birds, bigger ones will eat you. Stay inside the circle — the storm kills.",
+ how:"⌨️ WASD / arrows to fly (on a phone: drag your finger) · Space or button = dash<br>Eat seeds and golden eggs to grow. You can eat smaller birds, bigger ones will eat you. Stay inside the circle — the storm kills. Press Enter to chat online.",
  alive:"Alive:",mass:"Mass:",kills:"Kills:",storm:"⚡ The storm is closing in!",dash:"DASH",again:"AGAIN",you:"You",
  pigeon_n:"Pigeon",pigeon_d:"All-rounder. Nothing special, but no weak spots either.",
  eagle_n:"Eagle",eagle_d:"Big and strong, but slower. Starts with more mass.",
@@ -146,7 +167,7 @@ en:{tutBtn:"🎓 Tutorial",askT:"Want a quick tutorial?",askD:"About a minute. L
  deadStorm:"The storm got you",deadEaten:"You got eaten",
  subEaten:"{k} ate you. Nothing personal.",subStorm:"Should have stayed closer to the center.",
  place:"Place:",kl:"Kills:",tm:"Time:",ms:"Mass:"},
-uk:{tutBtn:"🎓 Тутор",askT:"Хочеш швидкий тутор?",askD:"Десь хвилина. Навчишся літати, їсти, робити ривок і виживати у штормі.",yes:"ТАК, НАВЧИ МЕНЕ",no:"НІ, Я САМ",skip:"Пропустити тутор ›",step:"КРОК",
+uk:{online:"Онлайн:",offBtn:"Тренування з ботами (офлайн)",conn:"Підключення…",connFail:"Не вдалося з'єднатися з сервером. Спробуй ще раз або грай офлайн.",reconnect:"ПЕРЕПІДКЛЮЧИТИСЬ",toMenu:"МЕНЮ",respawn:"ЗНОВУ В БІЙ",discTitle:"З'єднання втрачено",discSub:"Зв'язок із сервером обірвався.",roundWin:"🏆 {n} виграв раунд!",nextIn:"Наступний раунд за {s} с",newRound:"Новий раунд! Успіхів 🐦",chatPh:"Напиши щось… (Enter — надіслати)",joined:"{n} зайшов",left:"{n} вийшов",full:"Сервер зараз повний. Спробуй за хвилину.",tutBtn:"🎓 Тутор",askT:"Хочеш швидкий тутор?",askD:"Десь хвилина. Навчишся літати, їсти, робити ривок і виживати у штормі.",yes:"ТАК, НАВЧИ МЕНЕ",no:"НІ, Я САМ",skip:"Пропустити тутор ›",step:"КРОК",
  t0t:"Політай",t0d:"Керуй через WASD або стрілки (на телефоні: веди пальцем). Облети арену.",
  t1t:"Їж зерно",t1d:"Влітай у маленькі точки та золоті яйця 🥚, щоб рости. З'їж 8 штук.",
  t2t:"Ривок!",t2d:"Натисни ПРОБІЛ або червону кнопку ДЕШ для ривка. Це коштує трохи маси й потім треба чекати.",
@@ -155,7 +176,7 @@ uk:{tutBtn:"🎓 Тутор",askT:"Хочеш швидкий тутор?",askD:"
  t5t:"Переживи шторм",t5d:"Фіолетова зона смертельна. Коло стискається: залети всередину й будь там 5 секунд.",
  tdTitle:"Тутор пройдено!",tdSub:"Тепер ти знаєш усе. Іди ставай останнім, хто літає.",tdGo:"ПОЧАТИ СПРАВЖНЮ ГРУ",caught:"Спіймали! Ще раз 😅",
  badge:"для консолі, якої не існує · Xbox 50",sub:"Найхаотичніша пташина королівська битва. Жодних команд. Лише небо.",nick:"Твій нік (напр. BirdFan67)",play:"ЛЕТІТИ",
- how:"⌨️ WASD / стрілки для польоту (на телефоні: веди пальцем) · Пробіл або кнопка = ривок<br>Їж зерно й золоті яйця, щоб рости. Меншого птаха можна з'їсти, більший з'їсть тебе. Тримайся всередині кола — шторм вбиває.",
+ how:"⌨️ WASD / стрілки для польоту (на телефоні: веди пальцем) · Пробіл або кнопка = ривок<br>Їж зерно й золоті яйця, щоб рости. Меншого птаха можна з'їсти, більший з'їсть тебе. Тримайся всередині кола — шторм вбиває. Enter — чат онлайн.",
  alive:"Живих:",mass:"Маса:",kills:"Кіли:",storm:"⚡ Шторм стискається!",dash:"ДЕШ",again:"ЩЕ РАЗ",you:"Ти",
  pigeon_n:"Голуб",pigeon_d:"Універсал. Нічого особливого, але й слабких місць нема.",
  eagle_n:"Орел",eagle_d:"Великий і сильний, але повільніший. Починає з більшою масою.",
@@ -166,7 +187,7 @@ uk:{tutBtn:"🎓 Тутор",askT:"Хочеш швидкий тутор?",askD:"
  deadStorm:"Шторм тебе дістав",deadEaten:"Тебе з'їли",
  subEaten:"Тебе з'їв {k}. Нічого особистого.",subStorm:"Треба було триматись ближче до центру.",
  place:"Місце:",kl:"Кіли:",tm:"Час:",ms:"Маса:"},
-ru:{tutBtn:"🎓 Туториал",askT:"Хочешь быстрый туториал?",askD:"Около минуты. Научишься летать, есть, делать рывок и выживать в шторме.",yes:"ДА, НАУЧИ МЕНЯ",no:"НЕТ, Я САМ",skip:"Пропустить туториал ›",step:"ШАГ",
+ru:{online:"Онлайн:",offBtn:"Тренировка с ботами (офлайн)",conn:"Подключение…",connFail:"Не удалось подключиться к серверу. Попробуй ещё раз или играй офлайн.",reconnect:"ПЕРЕПОДКЛЮЧИТЬСЯ",toMenu:"МЕНЮ",respawn:"СНОВА В БОЙ",discTitle:"Соединение потеряно",discSub:"Связь с сервером оборвалась.",roundWin:"🏆 {n} выиграл раунд!",nextIn:"Следующий раунд через {s} с",newRound:"Новый раунд! Удачи 🐦",chatPh:"Напиши что-нибудь… (Enter — отправить)",joined:"{n} зашёл",left:"{n} вышел",full:"Сервер сейчас полон. Попробуй через минуту.",tutBtn:"🎓 Туториал",askT:"Хочешь быстрый туториал?",askD:"Около минуты. Научишься летать, есть, делать рывок и выживать в шторме.",yes:"ДА, НАУЧИ МЕНЯ",no:"НЕТ, Я САМ",skip:"Пропустить туториал ›",step:"ШАГ",
  t0t:"Полетай",t0d:"Управляй через WASD или стрелки (на телефоне: води пальцем). Облети арену.",
  t1t:"Ешь зерно",t1d:"Влетай в маленькие точки и золотые яйца 🥚, чтобы расти. Съешь 8 штук.",
  t2t:"Рывок!",t2d:"Нажми ПРОБЕЛ или красную кнопку ДЭШ для рывка. Это стоит немного массы, потом нужно подождать.",
@@ -175,7 +196,7 @@ ru:{tutBtn:"🎓 Туториал",askT:"Хочешь быстрый тутор�
  t5t:"Переживи шторм",t5d:"Фиолетовая зона смертельна. Круг сужается: залети внутрь и оставайся там 5 секунд.",
  tdTitle:"Туториал пройден!",tdSub:"Теперь ты знаешь всё. Иди становись последним, кто летает.",tdGo:"НАЧАТЬ НАСТОЯЩУЮ ИГРУ",caught:"Поймали! Ещё раз 😅",
  badge:"для консоли, которой не существует · Xbox 50",sub:"Самая хаотичная птичья королевская битва. Никаких команд. Только небо.",nick:"Твой ник (напр. BirdFan67)",play:"ЛЕТЕТЬ",
- how:"⌨️ WASD / стрелки для полёта (на телефоне: води пальцем) · Пробел или кнопка = рывок<br>Ешь зерно и золотые яйца, чтобы расти. Меньшую птицу можно съесть, большая съест тебя. Держись внутри круга — шторм убивает.",
+ how:"⌨️ WASD / стрелки для полёта (на телефоне: води пальцем) · Пробел или кнопка = рывок<br>Ешь зерно и золотые яйца, чтобы расти. Меньшую птицу можно съесть, большая съест тебя. Держись внутри круга — шторм убивает. Enter — чат онлайн.",
  alive:"Живых:",mass:"Масса:",kills:"Киллы:",storm:"⚡ Шторм сужается!",dash:"ДЭШ",again:"ЕЩЁ РАЗ",you:"Ты",
  pigeon_n:"Голубь",pigeon_d:"Универсал. Ничего особенного, но и слабых мест нет.",
  eagle_n:"Орёл",eagle_d:"Большой и сильный, но медленнее. Начинает с большей массой.",
@@ -216,10 +237,10 @@ function beep(f,d,t,v){try{if(!AC)AC=new (window.AudioContext||window.webkitAudi
 function chirp(){beep(900+Math.random()*500,.08,'triangle',.05);setTimeout(function(){beep(1300+Math.random()*400,.06,'triangle',.04)},60)}
 
 /* ---- state ---- */
-var tut=null,birds,seeds,parts,player,running=false,t0=0,tNow=0,over=false,aliveN=0,lastT=0;
+var mode=null,onl=null,tut=null,birds,seeds,parts,player,running=false,t0=0,tNow=0,over=false,aliveN=0,lastT=0;
 var keys={},ptr={x:0,y:0,down:false,type:'mouse',has:false};
 function rnd(a,b){return a+Math.random()*(b-a)}
-function curZone(){return tut?tut.zr:zoneR(tNow)}
+function curZone(){return (mode==='on'&&onl)?onl.zr:(tut?tut.zr:zoneR(tNow))}
 function rad(m){return 10+Math.sqrt(m)*2.6}
 function zoneR(t){return Math.max(70,1150-t*8)}
 function say(txt){var f=$('feed'),d=document.createElement('div');d.textContent=txt;f.appendChild(d);
@@ -230,6 +251,7 @@ function mkSeed(){var p=spawnPos(),egg=Math.random()<.06;
  return{x:p.x,y:p.y,v:egg?6:1,egg:egg,c:'hsl('+((Math.random()*360)|0)+',85%,60%)'}}
 
 function start(isTut){
+  stopOnline();mode='off';$('onPill').classList.add('hidden');$('conn').classList.add('hidden');$('banner').classList.add('hidden');
   var C=CHARS[selected];
   birds=[];seeds=[];parts=[];over=false;
   for(var i=0;i<(isTut?220:380);i++)seeds.push(mkSeed());
@@ -244,6 +266,11 @@ function start(isTut){
       speed:rnd(.85,1.15),storm:1,dashT:0,dashCd:rnd(0,3),cdMax:2,kills:0,
       aggr:rnd(.2,1),wx:p.x,wy:p.y,wt:0});
   }
+  if(!isTut){var bestD=-1,bp=null;
+    for(var si=0;si<10;si++){var cx=CX+rnd(-500,500),cy=CY+rnd(-500,500),md=1e9;
+      for(var sj=1;sj<birds.length;sj++){var dd=Math.hypot(birds[sj].x-cx,birds[sj].y-cy)-rad(birds[sj].m);if(dd<md)md=dd}
+      if(md>bestD){bestD=md;bp={x:cx,y:cy}}}
+    player.x=bp.x;player.y=bp.y}
   tut=isTut?{step:0,p:0,t:0,zr:1150,cool:0,eaten:0,dist:0,lx:player.x,ly:player.y,dashed:false,target:null}:null;
   t0=performance.now()/1000;lastT=t0;running=true;
   $('realBtn').classList.add('hidden');$('ask').classList.add('hidden');
@@ -264,6 +291,7 @@ function kill(victim,killer,why){
 }
 
 function end(win,why,killer){
+  $('again').textContent=T('again');
   over=true;running=false;$('tut').classList.add('hidden');$('realBtn').classList.add('hidden');
   var place=aliveN+ (win?0:1), time=tNow;
   $('dash').style.display='none';$('hud').classList.add('hidden');
@@ -330,12 +358,166 @@ function tutUpdate(dt){
   if(tut.p>=1){tut.cool+=dt;if(tut.cool>.8){chirp();if(n===5)tutFinish();else tutSetStep(n+1)}}
 }
 function tutFinish(){
-  markTut();
+  markTut();$('realBtn').textContent=T('tdGo');$('again').textContent=T('again');
   running=false;over=true;tut=null;
   $('tut').classList.add('hidden');$('hud').classList.add('hidden');$('dash').style.display='none';
   $('overEmoji').textContent='🎓';$('overTitle').textContent=T('tdTitle');$('overSub').textContent=T('tdSub');$('overStats').innerHTML='';
   $('realBtn').classList.remove('hidden');
   setTimeout(function(){$('over').classList.remove('hidden')},400);
+}
+
+function inputDir(){
+  var kx=(keys.ArrowRight||keys.d||keys.D?1:0)-(keys.ArrowLeft||keys.a||keys.A?1:0);
+  var ky=(keys.ArrowDown||keys.s||keys.S?1:0)-(keys.ArrowUp||keys.w||keys.W?1:0);
+  if(kx||ky){var l=Math.hypot(kx,ky);return{x:kx/l,y:ky/l}}
+  if(ptr.has&&ptr.type==='touch'&&ptr.down){
+    var px=ptr.x-vw/2,py=ptr.y-vh/2,pl=Math.hypot(px,py);
+    if(pl>18)return{x:px/pl,y:py/pl};
+  }
+  return{x:0,y:0};
+}
+function doDash(){
+  if(mode==='on'){if(onl&&onl.got&&player&&player.alive){wsend({t:'dash'});beep(300,.15,'sawtooth',.05)}}
+  else if(running&&player.alive)dash(player);
+}
+
+/* ---- online ---- */
+var WS_URL=(function(){try{var q=new URLSearchParams(location.search).get('server');if(q)return q}catch(e){}return 'wss://bird-game-3.doglolaccout.workers.dev/ws'})();
+var chatOpen=false;
+function wsend(o){if(onl&&onl.ws&&onl.ws.readyState===1)onl.ws.send(JSON.stringify(o))}
+function mkOB(r,me){return{id:r.id,name:r.n,e:r.e,human:!!r.h,me:me,x:CX,y:CY,tx:CX,ty:CY,vx:0,vy:0,m:20,alive:true,dashT:0,dashCd:0,kills:0,first:true}}
+function toSeed(a){return{x:a[0],y:a[1],egg:!!a[2],v:a[2]?6:1,c:'hsl('+a[3]+',85%,60%)'}}
+function setRoster(roster){
+  birds=[];onl.map={};
+  for(var i=0;i<roster.length;i++){var b=mkOB(roster[i],roster[i].id===onl.id);birds.push(b);onl.map[b.id]=b;if(b.me)player=b}
+}
+function chatAdd(name,text,sys){
+  var d=document.createElement('div');d.className='cm'+(sys?' sys':'');
+  if(name){var b=document.createElement('b');b.textContent=name+': ';d.appendChild(b);d.appendChild(document.createTextNode(text))}
+  else d.textContent=text;
+  var L=$('chatLog');L.appendChild(d);while(L.children.length>8)L.removeChild(L.firstChild);
+}
+function burst(x,y){for(var i=0;i<14;i++)parts.push({x:x,y:y,vx:rnd(-160,160),vy:rnd(-160,160),l:1,c:'#fff',s:rnd(2,5)})}
+function openChat(){if(mode!=='on')return;chatOpen=true;keys={};$('chat').classList.add('open');$('chatForm').classList.remove('hidden');$('chatBtn').classList.add('hidden');$('chatIn').focus()}
+function closeChat(){chatOpen=false;$('chat').classList.remove('open');$('chatForm').classList.add('hidden');$('chatBtn').classList.remove('hidden');$('chatIn').blur()}
+function stopOnline(){
+  var o=onl;onl=null;if(mode==='on')mode=null;
+  if(o){clearTimeout(o.to);if(o.ws){try{o.ws.close()}catch(e){}}}
+  chatOpen=false;$('chat').classList.add('hidden');$('chat').classList.remove('open');$('banner').classList.add('hidden');$('conn').classList.add('hidden');
+}
+function connFail(msg){
+  stopOnline();running=false;
+  $('hud').classList.add('hidden');$('dash').style.display='none';
+  $('menu').classList.remove('hidden');$('menuNote').textContent=T(msg||'connFail');
+}
+function disconnected(){
+  var o=onl;clearTimeout(o.to);onl=null;mode=null;running=false;over=true;
+  $('chat').classList.add('hidden');$('banner').classList.add('hidden');$('hud').classList.add('hidden');$('dash').style.display='none';
+  $('overEmoji').textContent='📡';$('overTitle').textContent=T('discTitle');$('overSub').textContent=T('discSub');$('overStats').innerHTML='';
+  $('realBtn').textContent=T('reconnect');$('realBtn').classList.remove('hidden');$('again').textContent=T('toMenu');
+  $('over').classList.remove('hidden');
+}
+function startOnline(){
+  stopOnline();tut=null;running=false;over=false;
+  birds=[];seeds=[];parts=[];
+  $('menu').classList.add('hidden');$('ask').classList.add('hidden');$('over').classList.add('hidden');$('menuNote').textContent='';$('tut').classList.add('hidden');
+  $('conn').classList.remove('hidden');
+  var ws;try{ws=new WebSocket(WS_URL)}catch(e){connFail();return}
+  var o=onl={ws:ws,id:0,map:{},got:false,dead:false,tm:0,zr:1150,alive:0,hum:0,lx:9,ly:9,lastIn:0,nextAt:0};
+  mode='on';
+  o.to=setTimeout(function(){if(onl===o&&!o.got)connFail()},9000);
+  ws.onopen=function(){ws.send(JSON.stringify({t:'join',name:($('nick').value||'').trim(),ch:selected}))};
+  ws.onmessage=function(ev){if(onl!==o)return;var m;try{m=JSON.parse(ev.data)}catch(e){return}onMsgOnline(m)};
+  ws.onclose=function(){if(onl!==o)return;if(!o.got)connFail();else disconnected()};
+}
+function onMsgOnline(m){
+  var o=onl;
+  if(m.t==='init'){
+    o.id=m.id;o.got=true;clearTimeout(o.to);
+    setRoster(m.roster);seeds=m.seeds.map(toSeed);o.zr=m.zr;o.tm=m.tm;tNow=m.tm;parts=[];
+    $('conn').classList.add('hidden');$('menu').classList.add('hidden');$('over').classList.add('hidden');
+    $('hud').classList.remove('hidden');$('onPill').classList.remove('hidden');$('dash').style.display='block';
+    $('chat').classList.remove('hidden');$('chatLog').innerHTML='';$('feed').innerHTML='';
+    (m.chat||[]).forEach(function(c){chatAdd(c.n,c.m)});
+    running=true;lastT=performance.now()/1000;
+    say(T('begin'));
+    return;
+  }
+  if(!o.got){if(m.t==='full')connFail('full');return}
+  switch(m.t){
+    case 's':
+      o.tm=m.tm;o.zr=m.zr;o.alive=m.a;o.hum=m.hu;
+      for(var i=0;i<m.b.length;i++){var e=m.b[i],b=o.map[e[0]];if(!b)continue;
+        b.tx=e[1];b.ty=e[2];b.m=e[3];b.dashT=(e[4]&1)?.1:0;b.shield=!!(e[4]&2);b.kills=e[5];
+        if(b.first){b.x=b.tx;b.y=b.ty;b.first=false}}
+      for(var j=0;j<m.sd.length;j++){var d=m.sd[j];seeds[d[0]]=toSeed(d.slice(1))}
+      if(typeof m.dc==='number'&&player&&player.me)player.dashCd=m.dc;
+      break;
+    case 'death':
+      var v=o.map[m.v];
+      if(v){v.alive=false;burst(v.x,v.y);var ix=birds.indexOf(v);if(ix>-1&&!v.me)birds.splice(ix,1);if(!v.me)delete o.map[m.v]}
+      say(m.by?T('ate',{k:m.bn+' '+m.be,v:m.vn}):T('stormfeed',{v:m.vn}));
+      if(m.by&&m.by===o.id){beep(520,.2,'square',.06)}
+      break;
+    case 'dead':
+      o.dead=true;
+      $('overEmoji').textContent='💀';
+      $('overTitle').textContent=m.why==='storm'?T('deadStorm'):T('deadEaten');
+      $('overSub').textContent=m.bn?T('subEaten',{k:m.bn+' '+m.be}):T('subStorm');
+      var mn=Math.floor(m.s/60),sc=m.s%60;
+      $('overStats').innerHTML='<div class="pill">'+T('place')+' <b>#'+m.place+'</b></div><div class="pill">'+T('kl')+' <b>'+m.k+'</b></div><div class="pill">'+T('tm')+' <b>'+mn+':'+(sc<10?'0':'')+sc+'</b></div><div class="pill">'+T('ms')+' <b>'+m.m+'</b></div>';
+      $('realBtn').textContent=T('respawn');$('realBtn').classList.remove('hidden');$('again').textContent=T('toMenu');
+      setTimeout(function(){if(onl===o&&o.dead)$('over').classList.remove('hidden')},700);
+      break;
+    case 'spawn':
+      var nb=mkOB(m.b,m.b.id===o.id);
+      var old=o.map[nb.id];if(old){var k=birds.indexOf(old);if(k>-1)birds.splice(k,1)}
+      birds.push(nb);o.map[nb.id]=nb;
+      if(nb.me){player=nb;o.dead=false;$('over').classList.add('hidden')}
+      break;
+    case 'gone':
+      var g=o.map[m.id];if(g&&!g.me){var gi=birds.indexOf(g);if(gi>-1)birds.splice(gi,1);delete o.map[m.id]}
+      break;
+    case 'round':
+      setRoster(m.roster);seeds=m.seeds.map(toSeed);o.zr=m.zr;o.tm=0;o.dead=false;parts=[];
+      $('over').classList.add('hidden');$('banner').classList.add('hidden');
+      say(T('newRound'));
+      break;
+    case 'roundend':
+      o.nextAt=performance.now()+m.next*1000;o.bn=m.n;o.bme=m.id===o.id;
+      $('banner').innerHTML=T('roundWin',{n:'<span id="bnN"></span>'})+(o.bme?' 🎉':'')+'<small id="bnS"></small>';
+      $('bnN').textContent=m.n;
+      $('banner').classList.remove('hidden');
+      if(o.bme){beep(660,.2,'square',.06);setTimeout(function(){beep(880,.3,'square',.06)},150)}
+      break;
+    case 'chat': chatAdd(m.n,m.m);break;
+    case 'sys': chatAdd('',T(m.k,{n:m.n}),true);break;
+  }
+}
+function onlineUpdate(dt){
+  var o=onl;tNow=o.tm;
+  var k=1-Math.exp(-dt*14);
+  for(var i=0;i<birds.length;i++){
+    var b=birds[i];
+    if(Math.abs(b.tx-b.x)>350||Math.abs(b.ty-b.y)>350){b.x=b.tx;b.y=b.ty}
+    var nx=b.x+(b.tx-b.x)*k,ny=b.y+(b.ty-b.y)*k;
+    b.vx=(nx-b.x)/Math.max(dt,.001);b.vy=(ny-b.y)/Math.max(dt,.001);b.x=nx;b.y=ny;
+  }
+  for(var p=parts.length-1;p>=0;p--){var pt=parts[p];pt.x+=pt.vx*dt;pt.y+=pt.vy*dt;pt.l-=dt*1.6;if(pt.l<=0)parts.splice(p,1)}
+  if(player&&player.me){
+    player.dashCd=Math.max(0,player.dashCd-dt);
+    if(player.alive){
+      var d=chatOpen?{x:0,y:0}:inputDir(),now=performance.now();
+      if(Math.abs(d.x-o.lx)>.02||Math.abs(d.y-o.ly)>.02||now-o.lastIn>2000){
+        wsend({t:'in',dx:+d.x.toFixed(2),dy:+d.y.toFixed(2)});o.lx=d.x;o.ly=d.y;o.lastIn=now}
+    }
+  }
+  if(!$('banner').classList.contains('hidden')){var sl=Math.max(0,Math.ceil((o.nextAt-performance.now())/1000));var bs=$('bnS');if(bs)bs.textContent=T('nextIn',{s:sl})}
+  $('alive').textContent=o.alive;$('onlineN').textContent=o.hum;
+  $('mass').textContent=player?Math.round(player.m):0;$('kills').textContent=player?player.kills:0;
+  var mn=Math.floor(o.tm/60),sc=Math.floor(o.tm%60);$('time').textContent=mn+':'+(sc<10?'0':'')+sc;
+  $('stormWarn').classList.toggle('hidden',!(player&&player.alive&&Math.hypot(player.x-CX,player.y-CY)>o.zr));
+  var db=$('dash');db.disabled=!(player&&player.alive)||player.dashCd>0;db.textContent=player&&player.dashCd>0?player.dashCd.toFixed(1):T('dash');
 }
 
 /* ---- update ---- */
@@ -485,13 +667,14 @@ function draw(){
     if(b.x<vx0-r||b.x>vx1+r||b.y<vy0-r||b.y>vy1+r)continue;
     ctx.fillStyle='rgba(0,40,90,.18)';ctx.beginPath();ctx.ellipse(b.x+4,b.y+r*.9,r*.8,r*.28,0,0,6.283);ctx.fill();
     if(b.me){ctx.strokeStyle='rgba(255,210,63,.95)';ctx.lineWidth=4;ctx.beginPath();ctx.arc(b.x,b.y,r*1.02,0,6.283);ctx.stroke()}
+    if(b.shield){ctx.strokeStyle='rgba(125,249,255,.95)';ctx.lineWidth=5;ctx.setLineDash([8,6]);ctx.beginPath();ctx.arc(b.x,b.y,r*1.14,0,Math.PI*2);ctx.stroke();ctx.setLineDash([])}
     if(b.dashT>0){ctx.fillStyle='rgba(255,255,255,.5)';ctx.beginPath();ctx.arc(b.x-b.vx*.05,b.y-b.vy*.05,r*1.1,0,6.283);ctx.fill()}
     var bob=Math.sin(tNow*9+b.x*.01)*r*.05;
     ctx.font=(r*1.8)+'px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",serif';
     ctx.fillStyle='#000';ctx.fillText(b.e,b.x,b.y+bob);
     ctx.font='700 '+Math.max(11,r*.42)+'px system-ui,sans-serif';
     ctx.lineWidth=3;ctx.strokeStyle='rgba(10,20,50,.85)';ctx.strokeText(b.name,b.x,b.y-r-8);
-    ctx.fillStyle=b.me?'#ffd23f':'#fff';ctx.fillText(b.name,b.x,b.y-r-8);
+    ctx.fillStyle=b.me?'#ffd23f':(b.human?'#7df9ff':'#fff');ctx.fillText(b.name,b.x,b.y-r-8);
   }
 
   /* tutorial arrow */
@@ -507,9 +690,9 @@ function draw(){
   /* storm overlay */
   var zr=curZone();
   ctx.fillStyle='rgba(60,20,110,.5)';
-  ctx.beginPath();ctx.rect(vx0-50,vy0-50,vx1-vx0+100,vy1-vy0+100);ctx.arc(CX,CY,zr,0,6.283,true);ctx.fill('evenodd');
+  ctx.beginPath();ctx.rect(vx0-50,vy0-50,vx1-vx0+100,vy1-vy0+100);ctx.arc(CX,CY,zr,0,Math.PI*2,false);ctx.fill('evenodd');
   ctx.strokeStyle='rgba(255,90,200,.9)';ctx.lineWidth=6;ctx.setLineDash([22,14]);
-  ctx.beginPath();ctx.arc(CX,CY,zr,0,6.283);ctx.stroke();ctx.setLineDash([]);
+  ctx.beginPath();ctx.arc(CX,CY,zr,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
   ctx.restore();
 
   /* minimap */
@@ -520,13 +703,13 @@ function draw(){
   ctx.strokeStyle='rgba(255,255,255,.4)';ctx.lineWidth=1;ctx.strokeRect(mx,my,ms,ms);
   ctx.strokeStyle='#ff5ac8';ctx.beginPath();ctx.arc(mx+CX/W*ms,my+CY/H*ms,zr/W*ms,0,6.283);ctx.stroke();
   for(var q=0;q<birds.length;q++){var o=birds[q];if(!o.alive)continue;
-    ctx.fillStyle=o.me?'#ffd23f':(o.m>player.m*1.15?'#ff4d6d':'#fff');
+    ctx.fillStyle=o.me?'#ffd23f':(o.m>player.m*1.15?'#ff4d6d':(o.human?'#7df9ff':'#fff'));
     ctx.beginPath();ctx.arc(mx+o.x/W*ms,my+o.y/H*ms,o.me?3.5:2,0,6.283);ctx.fill()}
 }
 
 function loop(){
   var now=performance.now()/1000,dt=Math.min(.05,now-lastT);lastT=now;
-  if(running)update(dt);
+  if(running){if(mode==='on'&&onl)onlineUpdate(dt);else update(dt)}
   else if(parts&&parts.length){for(var p=parts.length-1;p>=0;p--){var pt=parts[p];pt.x+=pt.vx*dt;pt.y+=pt.vy*dt;pt.l-=dt*1.6;if(pt.l<=0)parts.splice(p,1)}}
   draw();
   requestAnimationFrame(loop);
@@ -534,22 +717,28 @@ function loop(){
 
 /* ---- input ---- */
 addEventListener('keydown',function(e){
+  if(e.key==='Enter'&&mode==='on'&&!chatOpen){e.preventDefault();openChat();return}
   keys[e.key]=true;
-  if(e.code==='Space'){e.preventDefault();if(running&&player.alive)dash(player)}
+  if(e.code==='Space'){e.preventDefault();doDash()}
   if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].indexOf(e.key)>-1)e.preventDefault();
 });
 addEventListener('keyup',function(e){keys[e.key]=false});
 cv.addEventListener('pointermove',function(e){ptr.x=e.clientX;ptr.y=e.clientY;ptr.type=e.pointerType||'mouse';ptr.has=true});
 cv.addEventListener('pointerdown',function(e){ptr.x=e.clientX;ptr.y=e.clientY;ptr.type=e.pointerType||'mouse';ptr.down=true;ptr.has=true});
 addEventListener('pointerup',function(){ptr.down=false});
-$('dash').addEventListener('pointerdown',function(e){e.stopPropagation();if(running&&player.alive)dash(player)});
-$('play').onclick=function(){try{beep(600,.1)}catch(e){}if(tutSeen){start(false)}else{$('menu').classList.add('hidden');$('ask').classList.remove('hidden')}};
+$('dash').addEventListener('pointerdown',function(e){e.stopPropagation();doDash()});
+$('play').onclick=function(){try{beep(600,.1)}catch(e){}if(tutSeen){startOnline()}else{$('menu').classList.add('hidden');$('ask').classList.remove('hidden')}};
 $('yes').onclick=function(){start(true)};
-$('no').onclick=function(){markTut();start(false)};
+$('no').onclick=function(){markTut();startOnline()};
 $('tutBtn').onclick=function(){start(true)};
-$('realBtn').onclick=function(){start(false)};
-$('tutSkip').onclick=function(){markTut();start(false)};
-$('again').onclick=function(){$('tut').classList.add('hidden');$('over').classList.add('hidden');$('menu').classList.remove('hidden');$('hud').classList.add('hidden')};
+$('realBtn').onclick=function(){if(mode==='on'&&onl&&onl.got){wsend({t:'respawn'});$('over').classList.add('hidden')}else startOnline()};
+$('offBtn').onclick=function(){start(false)};
+$('chatBtn').onclick=openChat;
+$('chatForm').onsubmit=function(e){e.preventDefault();var v=$('chatIn').value.trim();if(v)wsend({t:'chat',m:v});$('chatIn').value='';closeChat()};
+$('chatIn').addEventListener('keydown',function(e){e.stopPropagation();if(e.key==='Escape')closeChat()});
+$('chatIn').addEventListener('keyup',function(e){e.stopPropagation()});
+$('tutSkip').onclick=function(){markTut();startOnline()};
+$('again').onclick=function(){stopOnline();$('tut').classList.add('hidden');$('over').classList.add('hidden');$('menu').classList.remove('hidden');$('hud').classList.add('hidden')};
 [].forEach.call(document.querySelectorAll('#langs button'),function(b){b.onclick=function(){lang=b.getAttribute('data-l');try{localStorage.setItem('bg3lang',lang)}catch(e){}applyLang()}});
 $('nick').addEventListener('keydown',function(e){e.stopPropagation()});
 $('nick').addEventListener('keyup',function(e){e.stopPropagation()});

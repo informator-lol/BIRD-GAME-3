@@ -78,15 +78,16 @@ h1 span{color:var(--sun)}
 .meter.wind i{background:var(--hot);width:0}
 .side .tag{font-size:12px;font-weight:800;min-height:17px;color:var(--sun)}
 #fHelp{font-size:14px;font-weight:700;line-height:1.35;min-height:38px;margin:6px 0}
-.acts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.acts{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
 .acts button{border:2px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;border-radius:12px;padding:12px 2px;font:inherit;font-weight:900;font-size:14px;cursor:pointer;touch-action:none}
 .acts button small{display:block;font-size:10px;font-weight:600;opacity:.8}
-.acts button.low{opacity:.5}.acts button.sel{box-shadow:0 0 0 3px #7df9ff inset;background:rgba(125,249,255,.25)}.acts button.hint{background:var(--sun);color:var(--ink)}
+.acts button.low{opacity:.35}.acts button.hint{background:var(--sun);color:var(--ink)}
 #fight .e{position:relative;z-index:1}
 .side{position:relative}
 .fx{position:absolute;left:50%;top:34px;transform:translate(-50%,-50%);pointer-events:none;z-index:3;font-weight:900;font-size:34px;white-space:nowrap;text-shadow:0 2px 4px #000}
 #fight.flash{box-shadow:0 0 0 6px rgba(255,77,109,.75),0 0 40px #ff4d6d}
 .side.guard .e{filter:drop-shadow(0 0 6px #7df9ff) drop-shadow(0 0 12px #7df9ff)}
+.side.dodge .e{opacity:.4;filter:blur(1.5px)}.acts button{font-size:12px;padding:10px 1px}
 .side.danger .e{filter:drop-shadow(0 0 8px #ff4d6d)}
 .side.dizzy .e{animation:dizzy .35s linear infinite alternate}
 @keyframes dizzy{from{transform:rotate(-18deg)}to{transform:rotate(18deg)}}
@@ -125,7 +126,7 @@ h1 span{color:var(--sun)}
     <div class="side r" id="fR"><div class="tag"></div><div class="e"></div><div class="n"></div><div class="meter"><i></i></div><div class="meter st"><i></i></div><div class="meter wind"><i></i></div></div>
   </div>
   <div id="fHelp"></div>
-  <div class="acts" id="acts"><button type="button"></button><button type="button"></button><button type="button"></button></div>
+  <div class="acts" id="acts"><button type="button"></button><button type="button"></button><button type="button"></button><button type="button"></button></div>
 </div>
 
 <div class="screen" id="menu">
@@ -203,7 +204,7 @@ try{best=+localStorage.getItem('bg3best')||0}catch(e){}
 var chars=$('chars');
 /* ---- i18n ---- */
 var I18N={
-en:{tipStun:"You're stunned, wait!",tipPeck:"Enemy pecks: press SPACE!",tipSmash:"Enemy winds up a Smash: press E now!",tipGuard:"Enemy is blocking: press R!",tipOpen:"Enemy is stunned: press R!",tipTired:"Exhausted: your blows are weak. Cheap Peck helps you recover.",tipFree:"Attack: E fast, R strong.",tipPick:"Pick a move before time runs out. Peck > Wings > Talons > Peck.",tipWait:"Locked in. Waiting for the enemy…",ready:"Ready",bleed:"Bleeding",ev_win:"Your move won!",ev_lose:"You got hit!",ev_clash:"Clash! Both hurt.",score:"Health left: you {a}, enemy {b}.",oldSrv:"Server is outdated: update worker.js",a0:"Peck",a1:"Talons",a2:"Wings",d0:"beats Wings",d1:"beats Peck",d2:"beats Talons",space:"Space",stunned:"Stunned",yourDmg:"Your damage ×{a}, enemy ×{b}",les0:"Step 1/4: Peck beats Wings. The enemy flaps its wings: press E (Peck).",les1:"Step 2/4: Wings beat Talons. The enemy goes for a grab: press Space (Wings).",les2:"Step 3/4: Talons beat Peck. The enemy stabs with its beak: press R (Talons).",les3:"Step 4/4: now guess its move yourself and finish it!",ev_hit:"You hit!",ev_hit_o:"You got hit!",ev_block:"You blocked.",ev_block_o:"Your peck was blocked.",ev_parry:"PARRY! The enemy is stunned, hit it!",ev_parry_o:"You got parried! You're stunned.",ev_break:"Block broken!",ev_break_o:"Your block was broken!",ev_stop:"Interrupted its Smash!",ev_stop_o:"Your Smash was interrupted!",ev_late:"Too late, try again.",ev_late_o:"Too late, try again.",fWon:"You won the fight!",fLost:"You lost the fight",fightBtn:"FIGHT",chicken_n:"Chicken",chicken_d:"Sturdy and heavy: starts big and shrugs off a bit of wind, but a little slower.",duck_n:"Duck",duck_d:"Waterproof: the wind pushes it 30% less. Dash recharges a bit slower.",parrot_n:"Parrot",parrot_d:"Quick and loud: fast dash recharge, but starts a bit smaller.",swan_n:"Swan",swan_d:"Elegant glider: big start and good wind resistance, but a slow dash.",flamingo_n:"Flamingo",flamingo_d:"Fast and flashy, but the wind throws it around more (+20%).",penguin_n:"Penguin",penguin_d:"Can't really fly, but wind barely bothers it (-40%). Very slow.",chick_n:"Chick",chick_d:"Tiny and the fastest. Smallest start; the wind throws it around (+15%).",dodo_n:"Dodo",dodo_d:"A legend of size: biggest start, but slow with a long dash recharge.",peacock_n:"Peacock",peacock_d:"A show-off: quick dash recharge, everything else balanced.",online:"Online:",offBtn:"Practice vs bots (offline)",conn:"Connecting…",connFail:"Can't reach the server. Try again, or play offline.",reconnect:"RECONNECT",toMenu:"MENU",respawn:"BACK IN",discTitle:"Disconnected",discSub:"The connection to the server was lost.",roundWin:"🏆 {n} won the round!",nextIn:"Next round in {s}s",newRound:"New round! Good luck 🐦",chatPh:"Say something… (Enter to send)",joined:"{n} joined",left:"{n} left",full:"The server is full right now. Try again in a minute.",tutBtn:"🎓 Tutorial",askT:"Want a quick tutorial?",askD:"About a minute. Learn to fly, eat, dash and survive the storm.",yes:"YES, TEACH ME",no:"NO, LET ME FLY",skip:"Skip tutorial ›",step:"STEP",
+en:{tipStun:"You're stunned, wait!",tipPeck:"Enemy pecks: Block (Space) or Dodge (Q)!",tipSmash:"Smash incoming: Dodge (Q) or stop it with a Peck (E)!",tipGuard:"Enemy is blocking: press R!",tipOpen:"Enemy is stunned: press R!",tipTired:"Out of stamina, wait or block.",tipFree:"Attack: E fast, R strong.",a3:"Dodge",d3:"enemy whiffs",ev_dodge:"Dodged! It stumbles.",ev_dodge_o:"Your attack was dodged! You stumble.",score:"Health left: you {a}, enemy {b}.",oldSrv:"Server is outdated: update worker.js",a0:"Peck",a1:"Smash",a2:"Block",d0:"fast, blocked by Block",d1:"slow, breaks block",d2:"stops a peck",space:"Space",stunned:"Stunned",yourDmg:"Your damage ×{a}, enemy ×{b}",les0:"Step 1/4: press E (Peck) to hit.",les1:"Step 2/4: the enemy is pecking. Wait until its red bar is almost full, then press Space (Block).",les2:"Step 3/4: it hides behind a block. Break it with R (Smash).",les3:"Step 4/4: finish it! A Smash is slow, so you can dodge it with Q.",ev_hit:"You hit!",ev_hit_o:"You got hit!",ev_block:"You blocked.",ev_block_o:"Your peck was blocked.",ev_parry:"PARRY! The enemy is stunned, hit it!",ev_parry_o:"You got parried! You're stunned.",ev_break:"Block broken!",ev_break_o:"Your block was broken!",ev_stop:"Interrupted its Smash!",ev_stop_o:"Your Smash was interrupted!",ev_late:"Too late, try again.",ev_late_o:"Too late, try again.",fWon:"You won the fight!",fLost:"You lost the fight",fightBtn:"FIGHT",chicken_n:"Chicken",chicken_d:"Sturdy and heavy: starts big and shrugs off a bit of wind, but a little slower.",duck_n:"Duck",duck_d:"Waterproof: the wind pushes it 30% less. Dash recharges a bit slower.",parrot_n:"Parrot",parrot_d:"Quick and loud: fast dash recharge, but starts a bit smaller.",swan_n:"Swan",swan_d:"Elegant glider: big start and good wind resistance, but a slow dash.",flamingo_n:"Flamingo",flamingo_d:"Fast and flashy, but the wind throws it around more (+20%).",penguin_n:"Penguin",penguin_d:"Can't really fly, but wind barely bothers it (-40%). Very slow.",chick_n:"Chick",chick_d:"Tiny and the fastest. Smallest start; the wind throws it around (+15%).",dodo_n:"Dodo",dodo_d:"A legend of size: biggest start, but slow with a long dash recharge.",peacock_n:"Peacock",peacock_d:"A show-off: quick dash recharge, everything else balanced.",online:"Online:",offBtn:"Practice vs bots (offline)",conn:"Connecting…",connFail:"Can't reach the server. Try again, or play offline.",reconnect:"RECONNECT",toMenu:"MENU",respawn:"BACK IN",discTitle:"Disconnected",discSub:"The connection to the server was lost.",roundWin:"🏆 {n} won the round!",nextIn:"Next round in {s}s",newRound:"New round! Good luck 🐦",chatPh:"Say something… (Enter to send)",joined:"{n} joined",left:"{n} left",full:"The server is full right now. Try again in a minute.",tutBtn:"🎓 Tutorial",askT:"Want a quick tutorial?",askD:"About a minute. Learn to fly, eat, dash and survive the storm.",yes:"YES, TEACH ME",no:"NO, LET ME FLY",skip:"Skip tutorial ›",step:"STEP",
  t0t:"Fly around",t0d:"Use WASD or the arrow keys (on a phone: drag your finger). Fly around the arena.",
  t1t:"Eat seeds",t1d:"Fly into the little dots and golden eggs 🥚 to grow. Eat 8 of them.",
  t2t:"Dash!",t2d:"Press SPACE or the red DASH button for a burst of speed. It costs a bit of mass and needs time to recharge.",
@@ -223,7 +224,7 @@ en:{tipStun:"You're stunned, wait!",tipPeck:"Enemy pecks: press SPACE!",tipSmash
  deadStorm:"The storm blew you off the map",deadEaten:"You got eaten",
  subEaten:"{k} ate you. Nothing personal.",subStorm:"Should have stayed closer to the center.",
  place:"Place:",kl:"Kills:",tm:"Time:",ms:"Mass:"},
-uk:{tipStun:"Ти оглушений, чекай!",tipPeck:"Ворог клює: тисни ПРОБІЛ!",tipSmash:"Ворог замахується: тисни E зараз!",tipGuard:"Ворог у блоці: тисни R!",tipOpen:"Ворог оглушений: тисни R!",tipTired:"Втома: удари слабкі. Дешевий Дзьоб допоможе відновитись.",tipFree:"Нападай: E швидко, R сильно.",tipPick:"Обери рух, поки є час. Дзьоб > Крила > Кігті > Дзьоб.",tipWait:"Вибір зроблено. Чекаємо ворога…",ready:"Готовий",bleed:"Кровотеча",ev_win:"Твій рух переміг!",ev_lose:"Тебе вдарили!",ev_clash:"Зіткнення! Болить обом.",score:"Здоров'я: ти {a}, ворог {b}.",oldSrv:"Сервер застарілий: онови worker.js",a0:"Дзьоб",a1:"Кігті",a2:"Крила",d0:"б'є Крила",d1:"б'ють Дзьоб",d2:"б'ють Кігті",space:"Пробіл",stunned:"Оглушення",yourDmg:"Твій урон ×{a}, ворога ×{b}",les0:"Крок 1/4: Дзьоб б'є Крила. Ворог махає крилами: тисни E (Дзьоб).",les1:"Крок 2/4: Крила б'ють Кігті. Ворог хоче вхопити: тисни Пробіл (Крила).",les2:"Крок 3/4: Кігті б'ють Дзьоб. Ворог цілить дзьобом: тисни R (Кігті).",les3:"Крок 4/4: тепер сам вгадуй його рух і добий його!",ev_hit:"Ти влучив!",ev_hit_o:"Тебе вдарили!",ev_block:"Ти заблокував.",ev_block_o:"Твій клюв заблоковано.",ev_parry:"ПАРИРУВАННЯ! Ворог оглушений, бий!",ev_parry_o:"Тебе парирували! Ти оглушений.",ev_break:"Блок зламано!",ev_break_o:"Твій блок зламали!",ev_stop:"Ти збив його Розгром!",ev_stop_o:"Твій Розгром збили!",ev_late:"Запізно, ще раз.",ev_late_o:"Запізно, ще раз.",fWon:"Ти переміг у бою!",fLost:"Ти програв бій",fightBtn:"БІЙ",chicken_n:"Курка",chicken_d:"Міцна й важка: стартує великою, трохи менше боїться вітру, але повільніша.",duck_n:"Качка",duck_d:"Непромокальна: вітер штовхає на 30% слабше. Ривок відновлюється трохи повільніше.",parrot_n:"Папуга",parrot_d:"Швидкий і галасливий: ривок відновлюється швидко, але стартує меншим.",swan_n:"Лебідь",swan_d:"Елегантний планерист: великий старт і непогана стійкість до вітру, але повільний ривок.",flamingo_n:"Фламінго",flamingo_d:"Швидкий і ефектний, але вітер кидає його сильніше (+20%).",penguin_n:"Пінгвін",penguin_d:"Літає так собі, зате вітер майже не страшний (-40%). Дуже повільний.",chick_n:"Курча",chick_d:"Крихітне й найшвидше. Найменший старт; вітер кидає сильніше (+15%).",dodo_n:"Додо",dodo_d:"Легенда розмірів: найбільший старт, але повільний і з довгим відновленням ривка.",peacock_n:"Павич",peacock_d:"Позер: швидко відновлює ривок, решта збалансована.",online:"Онлайн:",offBtn:"Тренування з ботами (офлайн)",conn:"Підключення…",connFail:"Не вдалося з'єднатися з сервером. Спробуй ще раз або грай офлайн.",reconnect:"ПЕРЕПІДКЛЮЧИТИСЬ",toMenu:"МЕНЮ",respawn:"ЗНОВУ В БІЙ",discTitle:"З'єднання втрачено",discSub:"Зв'язок із сервером обірвався.",roundWin:"🏆 {n} виграв раунд!",nextIn:"Наступний раунд за {s} с",newRound:"Новий раунд! Успіхів 🐦",chatPh:"Напиши щось… (Enter — надіслати)",joined:"{n} зайшов",left:"{n} вийшов",full:"Сервер зараз повний. Спробуй за хвилину.",tutBtn:"🎓 Тутор",askT:"Хочеш швидкий тутор?",askD:"Десь хвилина. Навчишся літати, їсти, робити ривок і виживати у штормі.",yes:"ТАК, НАВЧИ МЕНЕ",no:"НІ, Я САМ",skip:"Пропустити тутор ›",step:"КРОК",
+uk:{tipStun:"Ти оглушений, чекай!",tipPeck:"Ворог клює: Блок (Пробіл) або Ухил (Q)!",tipSmash:"Розгром летить: Ухил (Q) або збий клювом (E)!",tipGuard:"Ворог у блоці: тисни R!",tipOpen:"Ворог оглушений: тисни R!",tipTired:"Нема витривалості, чекай або блокуй.",tipFree:"Нападай: E швидко, R сильно.",a3:"Ухил",d3:"ворог схибить",ev_dodge:"Ухилився! Ворог спотикається.",ev_dodge_o:"Твою атаку ухилили! Ти спотикаєшся.",score:"Здоров'я: ти {a}, ворог {b}.",oldSrv:"Сервер застарілий: онови worker.js",a0:"Клюв",a1:"Розгром",a2:"Блок",d0:"швидкий, блок зупиняє",d1:"повільний, ламає блок",d2:"спиняє клюв",space:"Пробіл",stunned:"Оглушення",yourDmg:"Твій урон ×{a}, ворога ×{b}",les0:"Крок 1/4: натисни E (Клюв), щоб ударити.",les1:"Крок 2/4: ворог клює. Дочекайся, поки його червона смужка майже повна, і тисни Пробіл (Блок).",les2:"Крок 3/4: він сховався за блоком. Зламай його: R (Розгром).",les3:"Крок 4/4: добий його! Розгром повільний, від нього можна ухилитись на Q.",ev_hit:"Ти влучив!",ev_hit_o:"Тебе вдарили!",ev_block:"Ти заблокував.",ev_block_o:"Твій клюв заблоковано.",ev_parry:"ПАРИРУВАННЯ! Ворог оглушений, бий!",ev_parry_o:"Тебе парирували! Ти оглушений.",ev_break:"Блок зламано!",ev_break_o:"Твій блок зламали!",ev_stop:"Ти збив його Розгром!",ev_stop_o:"Твій Розгром збили!",ev_late:"Запізно, ще раз.",ev_late_o:"Запізно, ще раз.",fWon:"Ти переміг у бою!",fLost:"Ти програв бій",fightBtn:"БІЙ",chicken_n:"Курка",chicken_d:"Міцна й важка: стартує великою, трохи менше боїться вітру, але повільніша.",duck_n:"Качка",duck_d:"Непромокальна: вітер штовхає на 30% слабше. Ривок відновлюється трохи повільніше.",parrot_n:"Папуга",parrot_d:"Швидкий і галасливий: ривок відновлюється швидко, але стартує меншим.",swan_n:"Лебідь",swan_d:"Елегантний планерист: великий старт і непогана стійкість до вітру, але повільний ривок.",flamingo_n:"Фламінго",flamingo_d:"Швидкий і ефектний, але вітер кидає його сильніше (+20%).",penguin_n:"Пінгвін",penguin_d:"Літає так собі, зате вітер майже не страшний (-40%). Дуже повільний.",chick_n:"Курча",chick_d:"Крихітне й найшвидше. Найменший старт; вітер кидає сильніше (+15%).",dodo_n:"Додо",dodo_d:"Легенда розмірів: найбільший старт, але повільний і з довгим відновленням ривка.",peacock_n:"Павич",peacock_d:"Позер: швидко відновлює ривок, решта збалансована.",online:"Онлайн:",offBtn:"Тренування з ботами (офлайн)",conn:"Підключення…",connFail:"Не вдалося з'єднатися з сервером. Спробуй ще раз або грай офлайн.",reconnect:"ПЕРЕПІДКЛЮЧИТИСЬ",toMenu:"МЕНЮ",respawn:"ЗНОВУ В БІЙ",discTitle:"З'єднання втрачено",discSub:"Зв'язок із сервером обірвався.",roundWin:"🏆 {n} виграв раунд!",nextIn:"Наступний раунд за {s} с",newRound:"Новий раунд! Успіхів 🐦",chatPh:"Напиши щось… (Enter — надіслати)",joined:"{n} зайшов",left:"{n} вийшов",full:"Сервер зараз повний. Спробуй за хвилину.",tutBtn:"🎓 Тутор",askT:"Хочеш швидкий тутор?",askD:"Десь хвилина. Навчишся літати, їсти, робити ривок і виживати у штормі.",yes:"ТАК, НАВЧИ МЕНЕ",no:"НІ, Я САМ",skip:"Пропустити тутор ›",step:"КРОК",
  t0t:"Політай",t0d:"Керуй через WASD або стрілки (на телефоні: веди пальцем). Облети арену.",
  t1t:"Їж зерно",t1d:"Влітай у маленькі точки та золоті яйця 🥚, щоб рости. З'їж 8 штук.",
  t2t:"Ривок!",t2d:"Натисни ПРОБІЛ або червону кнопку ДЕШ для ривка. Це коштує трохи маси й потім треба чекати.",
@@ -243,7 +244,7 @@ uk:{tipStun:"Ти оглушений, чекай!",tipPeck:"Ворог клює:
  deadStorm:"Шторм здув тебе з карти",deadEaten:"Тебе з'їли",
  subEaten:"Тебе з'їв {k}. Нічого особистого.",subStorm:"Треба було триматись ближче до центру.",
  place:"Місце:",kl:"Кіли:",tm:"Час:",ms:"Маса:"},
-ru:{tipStun:"Ты оглушён, жди!",tipPeck:"Враг клюёт: жми ПРОБЕЛ!",tipSmash:"Враг замахивается: жми E сейчас!",tipGuard:"Враг в блоке: жми R!",tipOpen:"Враг оглушён: жми R!",tipTired:"Усталость: удары слабые. Дешёвый Клюв поможет восстановиться.",tipFree:"Нападай: E быстро, R сильно.",tipPick:"Выбери ход, пока есть время. Клюв > Крылья > Когти > Клюв.",tipWait:"Выбор сделан. Ждём врага…",ready:"Готов",bleed:"Кровотечение",ev_win:"Твой ход победил!",ev_lose:"Тебя ударили!",ev_clash:"Столкновение! Больно обоим.",score:"Здоровье: ты {a}, враг {b}.",oldSrv:"Сервер устарел: обнови worker.js",a0:"Клюв",a1:"Когти",a2:"Крылья",d0:"бьёт Крылья",d1:"бьют Клюв",d2:"бьют Когти",space:"Пробел",stunned:"Оглушение",yourDmg:"Твой урон ×{a}, врага ×{b}",les0:"Шаг 1/4: Клюв бьёт Крылья. Враг машет крыльями: жми E (Клюв).",les1:"Шаг 2/4: Крылья бьют Когти. Враг хочет схватить: жми Пробел (Крылья).",les2:"Шаг 3/4: Когти бьют Клюв. Враг целится клювом: жми R (Когти).",les3:"Шаг 4/4: теперь сам угадывай его ход и добей его!",ev_hit:"Ты попал!",ev_hit_o:"Тебя ударили!",ev_block:"Ты заблокировал.",ev_block_o:"Твой клюв заблокирован.",ev_parry:"ПАРИРОВАНИЕ! Враг оглушён, бей!",ev_parry_o:"Тебя парировали! Ты оглушён.",ev_break:"Блок сломан!",ev_break_o:"Твой блок сломали!",ev_stop:"Ты сбил его Разгром!",ev_stop_o:"Твой Разгром сбили!",ev_late:"Поздно, ещё раз.",ev_late_o:"Поздно, ещё раз.",fWon:"Ты победил в бою!",fLost:"Ты проиграл бой",fightBtn:"БОЙ",chicken_n:"Курица",chicken_d:"Крепкая и тяжёлая: стартует большой и чуть меньше боится ветра, но медленнее.",duck_n:"Утка",duck_d:"Непромокаемая: ветер толкает на 30% слабее. Рывок восстанавливается чуть медленнее.",parrot_n:"Попугай",parrot_d:"Быстрый и шумный: рывок восстанавливается быстро, но стартует меньше.",swan_n:"Лебедь",swan_d:"Элегантный планерист: большой старт и неплохая устойчивость к ветру, но медленный рывок.",flamingo_n:"Фламинго",flamingo_d:"Быстрый и эффектный, но ветер бросает его сильнее (+20%).",penguin_n:"Пингвин",penguin_d:"Летает так себе, зато ветер почти не страшен (-40%). Очень медленный.",chick_n:"Цыплёнок",chick_d:"Крошечный и самый быстрый. Самый маленький старт; ветер бросает сильнее (+15%).",dodo_n:"Додо",dodo_d:"Легенда размеров: самый большой старт, но медленный и с долгим восстановлением рывка.",peacock_n:"Павлин",peacock_d:"Позёр: быстро восстанавливает рывок, остальное сбалансировано.",online:"Онлайн:",offBtn:"Тренировка с ботами (офлайн)",conn:"Подключение…",connFail:"Не удалось подключиться к серверу. Попробуй ещё раз или играй офлайн.",reconnect:"ПЕРЕПОДКЛЮЧИТЬСЯ",toMenu:"МЕНЮ",respawn:"СНОВА В БОЙ",discTitle:"Соединение потеряно",discSub:"Связь с сервером оборвалась.",roundWin:"🏆 {n} выиграл раунд!",nextIn:"Следующий раунд через {s} с",newRound:"Новый раунд! Удачи 🐦",chatPh:"Напиши что-нибудь… (Enter — отправить)",joined:"{n} зашёл",left:"{n} вышел",full:"Сервер сейчас полон. Попробуй через минуту.",tutBtn:"🎓 Туториал",askT:"Хочешь быстрый туториал?",askD:"Около минуты. Научишься летать, есть, делать рывок и выживать в шторме.",yes:"ДА, НАУЧИ МЕНЯ",no:"НЕТ, Я САМ",skip:"Пропустить туториал ›",step:"ШАГ",
+ru:{tipStun:"Ты оглушён, жди!",tipPeck:"Враг клюёт: Блок (Пробел) или Уклон (Q)!",tipSmash:"Разгром летит: Уклон (Q) или собей клювом (E)!",tipGuard:"Враг в блоке: жми R!",tipOpen:"Враг оглушён: жми R!",tipTired:"Нет выносливости, жди или блокируй.",tipFree:"Нападай: E быстро, R сильно.",a3:"Уклон",d3:"враг промахнётся",ev_dodge:"Уклонился! Враг спотыкается.",ev_dodge_o:"Твою атаку уклонили! Ты спотыкаешься.",score:"Здоровье: ты {a}, враг {b}.",oldSrv:"Сервер устарел: обнови worker.js",a0:"Клюв",a1:"Разгром",a2:"Блок",d0:"быстрый, блок останавливает",d1:"медленный, ломает блок",d2:"останавливает клюв",space:"Пробел",stunned:"Оглушение",yourDmg:"Твой урон ×{a}, врага ×{b}",les0:"Шаг 1/4: нажми E (Клюв), чтобы ударить.",les1:"Шаг 2/4: враг клюёт. Дождись, пока его красная полоска почти заполнится, и жми Пробел (Блок).",les2:"Шаг 3/4: он спрятался за блоком. Сломай его: R (Разгром).",les3:"Шаг 4/4: добей его! Разгром медленный, от него можно уклониться на Q.",ev_hit:"Ты попал!",ev_hit_o:"Тебя ударили!",ev_block:"Ты заблокировал.",ev_block_o:"Твой клюв заблокирован.",ev_parry:"ПАРИРОВАНИЕ! Враг оглушён, бей!",ev_parry_o:"Тебя парировали! Ты оглушён.",ev_break:"Блок сломан!",ev_break_o:"Твой блок сломали!",ev_stop:"Ты сбил его Разгром!",ev_stop_o:"Твой Разгром сбили!",ev_late:"Поздно, ещё раз.",ev_late_o:"Поздно, ещё раз.",fWon:"Ты победил в бою!",fLost:"Ты проиграл бой",fightBtn:"БОЙ",chicken_n:"Курица",chicken_d:"Крепкая и тяжёлая: стартует большой и чуть меньше боится ветра, но медленнее.",duck_n:"Утка",duck_d:"Непромокаемая: ветер толкает на 30% слабее. Рывок восстанавливается чуть медленнее.",parrot_n:"Попугай",parrot_d:"Быстрый и шумный: рывок восстанавливается быстро, но стартует меньше.",swan_n:"Лебедь",swan_d:"Элегантный планерист: большой старт и неплохая устойчивость к ветру, но медленный рывок.",flamingo_n:"Фламинго",flamingo_d:"Быстрый и эффектный, но ветер бросает его сильнее (+20%).",penguin_n:"Пингвин",penguin_d:"Летает так себе, зато ветер почти не страшен (-40%). Очень медленный.",chick_n:"Цыплёнок",chick_d:"Крошечный и самый быстрый. Самый маленький старт; ветер бросает сильнее (+15%).",dodo_n:"Додо",dodo_d:"Легенда размеров: самый большой старт, но медленный и с долгим восстановлением рывка.",peacock_n:"Павлин",peacock_d:"Позёр: быстро восстанавливает рывок, остальное сбалансировано.",online:"Онлайн:",offBtn:"Тренировка с ботами (офлайн)",conn:"Подключение…",connFail:"Не удалось подключиться к серверу. Попробуй ещё раз или играй офлайн.",reconnect:"ПЕРЕПОДКЛЮЧИТЬСЯ",toMenu:"МЕНЮ",respawn:"СНОВА В БОЙ",discTitle:"Соединение потеряно",discSub:"Связь с сервером оборвалась.",roundWin:"🏆 {n} выиграл раунд!",nextIn:"Следующий раунд через {s} с",newRound:"Новый раунд! Удачи 🐦",chatPh:"Напиши что-нибудь… (Enter — отправить)",joined:"{n} зашёл",left:"{n} вышел",full:"Сервер сейчас полон. Попробуй через минуту.",tutBtn:"🎓 Туториал",askT:"Хочешь быстрый туториал?",askD:"Около минуты. Научишься летать, есть, делать рывок и выживать в шторме.",yes:"ДА, НАУЧИ МЕНЯ",no:"НЕТ, Я САМ",skip:"Пропустить туториал ›",step:"ШАГ",
  t0t:"Полетай",t0d:"Управляй через WASD или стрелки (на телефоне: води пальцем). Облети арену.",
  t1t:"Ешь зерно",t1d:"Влетай в маленькие точки и золотые яйца 🥚, чтобы расти. Съешь 8 штук.",
  t2t:"Рывок!",t2d:"Нажми ПРОБЕЛ или красную кнопку ДЭШ для рывка. Это стоит немного массы, потом нужно подождать.",
@@ -299,15 +300,14 @@ function chirp(){beep(900+Math.random()*500,.08,'triangle',.05);setTimeout(funct
 // no dice: peck (0) is fast, power (1) is slow but breaks a block, block (2) stops a peck.
 // a peck interrupts a power wind-up; a block raised at the last moment parries and stuns.
 var ATK = { '🦅': 1.35, '🦤': 1.15, '🦢': 1.15, '🦉': 1.1, '🦚': 1.05, '🕊️': 1, '🦜': 1, '🦩': .95, '🐧': .95, '🦆': .95, '🐔': .9, '🐦': .8, '🐤': .7 };
-// A fight is a series of rounds. Both birds secretly commit to a move, then the moves are revealed together:
-// Peck beats Wings (a jab at the exposed body), Wings beat Talons (buffeted away mid-grab), Talons beat Peck (smothered and raked).
-// No reflexes needed: you read your enemy. Moves cost stamina, a tired bird hits weakly, claws cause bleeding.
-var MOVES = [ { cost: 8 }, { cost: 18 }, { cost: 12 } ];   // 0 peck, 1 talons, 2 wings
-var BEATS = [2, 0, 1], COUNTER = [1, 2, 0], BASE = [17, 23, 14];
-var PICK = 2.4, SHOW = 1.3, ROUNDS = 8;
+// Real-time duel with long, readable wind-ups (so ping does not decide it):
+// Peck: fast, stopped by Block (a late Block parries and stuns). Smash: slow and strong, breaks Block,
+// but it can be dodged (the attacker whiffs and stumbles) or interrupted by a Peck. Everything costs stamina.
+var MOVES = [ { cost: 14, wind: .8, dmg: 12 }, { cost: 34, wind: 1.3, dmg: 28 }, { cost: 10, hold: .9 }, { cost: 22, dur: .45 } ];
+var PARRY = .3, STUN = 1.2, LIMIT = 25, REGEN = 16;
 var clamp = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
 var power = function (b) { return (ATK[b.e] || 1) * Math.sqrt(b.m); };
-// damage multiplier: size and species matter, but are capped so that reading the enemy can beat them
+// damage multiplier: size and species matter, but are capped so that skill can beat them
 var dmgMul = function (a, b) { return clamp(Math.pow(power(a) / power(b), .3), .8, 1.25); };
 var winP = function (a, b) { var x = Math.pow(power(a), 2), y = Math.pow(power(b), 2); return x / (x + y); };
 var radF = function (m) { return 10 + Math.sqrt(m) * 2.6; };
@@ -323,39 +323,72 @@ function findTarget(me, birds) {
   }
   return best;
 }
-var mkSide = function () { return { hp: 100, st: 100, pick: -1, bleed: 0, last: -1, think: .5 + Math.random() * 1.2, skill: .3 + Math.random() * .4 }; };
+var mkSide = function () { return { hp: 100, st: 100, act: -1, at: 0, wind: 1, blk: 0, stun: 0, dod: 0, lag: 0, nr: 0, plan: -1, planT: 0, think: 1.2, skill: .45 + Math.random() * .3 }; };
 function startFight(list, a, b, emit, lesson) {
-  var f = { a: a, b: b, sa: mkSide(), sb: mkSide(), t: 0, phase: 'pick', pt: PICK, rd: 1, seq: 0, res: '', ma: 0, mb: 0, lesson: lesson ? 0 : -1 };
+  var f = { a: a, b: b, sa: mkSide(), sb: mkSide(), t: 0, phase: 'go', seq: 0, ev: '', by: null, lesson: lesson ? 0 : -1 };
   a.fight = b.fight = f; a.vx = a.vy = b.vx = b.vy = 0; a.dashT = b.dashT = 0;
   list.push(f); emit(f);
   return f;
 }
-function pickMove(bird, k) {
-  var f = bird.fight; if (!f || f.phase !== 'pick' || !(k >= 0 && k < 3)) return;
-  var s = f.a === bird ? f.sa : f.sb; if (s.pick < 0) s.pick = k;
+function say2(f, ev, by) { f.ev = ev; f.by = by; f.seq++; }
+function doMove(f, bird, k, slow) {
+  var s = f.a === bird ? f.sa : f.sb, mv = MOVES[k];
+  if (!mv || f.phase !== 'go' || s.stun > 0 || s.lag > 0 || s.act >= 0 || s.blk > 0 || s.dod > 0 || s.st < mv.cost) return;
+  s.st -= mv.cost; s.nr = .7;
+  if (k === 2) s.blk = mv.hold;
+  else if (k === 3) s.dod = mv.dur;
+  else { s.act = k; s.wind = s.at = slow || mv.wind; }
 }
-// bots can only guess: sometimes they expect you to repeat your last move, otherwise they play at random
-function botPick(s, foe, dt) {
-  s.think -= dt; if (s.pick >= 0 || s.think > 0) return;
-  var k = foe.last >= 0 && Math.random() < s.skill * .55 ? COUNTER[foe.last] : (Math.random() * 3) | 0;
-  if (s.st < MOVES[k].cost) k = 0;
-  s.pick = k;
+function pickMove(bird, k) { if (bird.fight) doMove(bird.fight, bird, k); }
+function impact(f, me, foe, bird, other) {
+  var k = me.act; me.act = -1;
+  var dmg = MOVES[k].dmg * dmgMul(bird, other);
+  if (foe.dod > 0) { me.stun = k === 1 ? 1.1 : .7; say2(f, 'dodge', other); return; }
+  if (foe.blk > 0) {
+    if (k === 0) {
+      if (foe.blk > MOVES[2].hold - PARRY) { me.stun = STUN; say2(f, 'parry', other); } else say2(f, 'block', other);
+      return;
+    }
+    foe.blk = 0; foe.lag = .3; foe.hp = Math.max(0, foe.hp - dmg * .6); say2(f, 'break', bird); return;
+  }
+  var ev = 'hit';
+  if (k === 0 && foe.act === 1) { foe.act = -1; foe.stun = .8; ev = 'stop'; }
+  foe.hp = Math.max(0, foe.hp - dmg);
+  say2(f, ev, bird);
 }
-function hitDmg(s, k, att, def) { return BASE[k] * (s.st < MOVES[k].cost ? .55 : 1) * (.7 + .3 * s.st / 100) * dmgMul(att, def); }
-function resolve(f) {
-  var A = f.sa, B = f.sb, les = f.lesson >= 0;
-  var ka = A.pick < 0 ? (Math.random() * 3) | 0 : A.pick, kb = B.pick < 0 ? (Math.random() * 3) | 0 : B.pick;
-  var da = 0, db = 0, res = 'c';
-  if (A.bleed > 0) { da += 4; A.bleed--; }
-  if (B.bleed > 0) { db += 4; B.bleed--; }
-  if (ka === kb) { da += hitDmg(B, kb, f.b, f.a) * .4; db += hitDmg(A, ka, f.a, f.b) * .4; }
-  else if (BEATS[ka] === kb) { res = 'a'; db += hitDmg(A, ka, f.a, f.b); if (ka === 1) B.bleed = 2; if (ka === 2) B.st = Math.max(0, B.st - 12); }
-  else { res = 'b'; da += hitDmg(B, kb, f.b, f.a); if (kb === 1) A.bleed = 2; if (kb === 2) A.st = Math.max(0, A.st - 12); }
-  A.st = Math.min(100, Math.max(0, A.st - MOVES[ka].cost) + 11); B.st = Math.min(100, Math.max(0, B.st - MOVES[kb].cost) + 11);
-  if (les) { da = 0; A.st = B.st = 100; if (res === 'a' && f.lesson < 3) f.lesson++; }
-  A.hp = Math.max(0, A.hp - da); B.hp = Math.max(les && f.lesson < 3 ? 30 : 0, B.hp - db);
-  A.last = ka; B.last = kb; f.ma = ka; f.mb = kb; f.res = res; f.seq++;
-  A.pick = B.pick = -1; f.phase = 'show'; f.pt = SHOW;
+// bots react to what they see, after a human-like delay, and sometimes miss it
+function botThink(f, me, foe, bird, dt) {
+  me.think -= dt;
+  if (me.plan >= 0) { me.planT -= dt; if (me.planT <= 0) { var p = me.plan; me.plan = -1; doMove(f, bird, p); } }
+  if (foe.act < 0) me.saw = false;
+  if (me.act >= 0 || me.blk > 0 || me.stun > 0 || me.dod > 0 || me.lag > 0) return;
+  var rt = .22 + (1 - me.skill) * .4;
+  if (foe.act >= 0) {
+    if (!me.saw && foe.wind - foe.at >= rt) {
+      me.saw = true;
+      if (Math.random() > .8 + me.skill * .2) return;
+      var left = foe.at, x = Math.random();
+      if (foe.act === 0) { if (x < .65) doMove(f, bird, 2); else { me.plan = 3; me.planT = Math.max(0, left - .32); } }
+      else if (x < .55) { me.plan = 3; me.planT = Math.max(0, left - .32); }
+      else if (x < .85 && left > .85) doMove(f, bird, 0);
+      else doMove(f, bird, 2);
+    }
+    return;
+  }
+  if (me.think > 0) return;
+  me.think = .3 + Math.random() * (1.0 - me.skill * .6);
+  var y = Math.random(), room = me.st >= 45;
+  if ((foe.stun > 0 || foe.lag > 0) && y < .5 + me.skill * .5) doMove(f, bird, room ? 1 : 0);
+  else if (foe.blk > .2 && room && y < .7) doMove(f, bird, 1);
+  else if (y < .55) doMove(f, bird, 0);
+  else if (y < .75 && room) doMove(f, bird, 1);
+}
+// the tutorial opponent: 0 stands still, 1 pecks slowly, 2 hides behind a block, 3 finish it
+function dummyThink(f) {
+  var me = f.sb;
+  me.st = 100;
+  if (f.lesson === 1 && me.act < 0 && me.stun <= 0 && f.sa.act < 0 && (f.wait || 0) <= 0) { doMove(f, f.b, 0, 1.6); f.wait = 2.4; }
+  if (f.lesson === 2) me.blk = .2;
 }
 function freeBird(b) { b.fight = null; b.fcd = 2; b.shield = Math.max(b.shield || 0, 1.5); b.ex = 0; }
 // human(bird) tells whether a bird is controlled by a player; done(winner, loser) applies the result
@@ -367,43 +400,53 @@ function updateFights(list, dt, human, emit, done) {
       if (b.alive) freeBird(b);
       f.phase = 'cancel'; emit(f); list.splice(i, 1); continue;
     }
-    var les = f.lesson >= 0;
-    if (f.phase === 'pick') {
-      if (les) { f.pt = PICK; if (f.sb.pick < 0) f.sb.pick = f.lesson === 3 ? (Math.random() * 3) | 0 : [2, 1, 0][f.lesson]; }
-      else {
-        f.pt -= dt;
-        if (!human(a)) botPick(f.sa, f.sb, dt);
-        if (!human(b)) botPick(f.sb, f.sa, dt);
+    var les = f.lesson >= 0, sides = [f.sa, f.sb], birds = [a, b];
+    if (!les) f.t += dt; else f.wait = (f.wait || 0) - dt;
+    for (var j = 0; j < 2; j++) {
+      var s = sides[j];
+      if (s.nr > 0) s.nr -= dt; else s.st = Math.min(100, s.st + REGEN * dt);
+      if (s.blk > 0) { s.blk -= dt; if (s.blk <= 0) s.lag = .3; }
+      if (s.dod > 0) { s.dod -= dt; if (s.dod <= 0) s.lag = .35; }
+      if (s.lag > 0) s.lag -= dt;
+      if (s.stun > 0) s.stun -= dt;
+    }
+    if (les) dummyThink(f); else if (!human(a)) botThink(f, f.sa, f.sb, a, dt);
+    if (!les && !human(b)) botThink(f, f.sb, f.sa, b, dt);
+    for (var k = 0; k < 2; k++) {
+      var me = sides[k], foe = sides[1 - k];
+      if (me.act < 0) continue;
+      me.at -= dt;
+      if (me.at > 0) continue;
+      if (les && k === 1) {   // the dummy never hurts: it only teaches the block
+        me.act = -1;
+        if (f.sa.blk > 0) { say2(f, 'block', a); f.lesson = 2; } else say2(f, 'late', b);
+        continue;
       }
-      if ((f.sa.pick >= 0 && f.sb.pick >= 0) || f.pt <= 0) resolve(f);
-    } else {
-      f.pt -= dt;
-      if (f.pt <= 0) {
-        if (f.sa.hp > 0 && f.sb.hp > 0 && f.rd < ROUNDS) {
-          f.rd++; f.phase = 'pick'; f.pt = PICK;
-          f.sa.think = .5 + Math.random() * 1.2; f.sb.think = .5 + Math.random() * 1.2;
-        } else {
-          var aw = f.sa.hp !== f.sb.hp ? f.sa.hp > f.sb.hp : power(a) >= power(b);
-          var w = aw ? a : b, l = aw ? b : a;
-          list.splice(i, 1); freeBird(w); l.fight = null;
-          f.phase = 'end'; f.won = w; emit(f); done(w, l); continue;
-        }
+      var before = f.seq;
+      impact(f, me, foe, birds[k], birds[1 - k]);
+      if (les && f.seq > before) {
+        if (f.lesson === 0 && f.ev === 'hit') f.lesson = 1;
+        else if (f.lesson === 2 && f.ev === 'break') f.lesson = 3;
+        if (f.lesson < 3) foe.hp = Math.max(30, foe.hp);
       }
     }
-    emit(f);
+    var over = f.sa.hp <= 0 || f.sb.hp <= 0 || f.t >= LIMIT;
+    if (!over) { emit(f); continue; }
+    var aw = f.sa.hp !== f.sb.hp ? f.sa.hp > f.sb.hp : power(a) >= power(b);
+    var w = aw ? a : b, l = aw ? b : a;
+    list.splice(i, 1); freeBird(w); l.fight = null;
+    f.phase = 'end'; f.won = w; emit(f); done(w, l);
   }
 }
-// what one participant gets to see (the enemy's pick stays hidden until the reveal)
+// what one participant gets to see
 function fightView(f, bird) {
   var mine = f.a === bird, me = mine ? f.sa : f.sb, foe = mine ? f.sb : f.sa, other = mine ? f.b : f.a;
   var r = function (v) { return Math.round(v * 100) / 100; };
-  var res = f.res === 'c' ? 'clash' : (((f.res === 'a') === mine) ? 'win' : 'lose');
-  return { ph: f.phase, hp: r(me.hp), ohp: r(foe.hp), st: r(me.st), ost: r(foe.st),
-    lock: me.pick >= 0 ? 1 : 0, olock: foe.pick >= 0 ? 1 : 0, pk: me.pick,
-    pt: f.phase === 'pick' ? r(f.pt / PICK) : 0, rd: f.rd, bl: me.bleed > 0 ? 1 : 0, obl: foe.bleed > 0 ? 1 : 0,
-    mm: mine ? f.ma : f.mb, om: mine ? f.mb : f.ma, res: res,
-    mul: r(dmgMul(bird, other)), omul: r(dmgMul(other, bird)), seq: f.seq,
-    left: ROUNDS - f.rd + 1, les: f.lesson, won: f.phase === 'end' && f.won === bird ? 1 : 0 };
+  return { ph: f.phase, hp: r(me.hp), ohp: r(foe.hp), st: r(me.st), ost: r(foe.st), dod: me.dod > 0 ? 1 : 0, odod: foe.dod > 0 ? 1 : 0, act: me.act, oact: foe.act,
+    prog: me.act >= 0 ? r(1 - me.at / me.wind) : 0, oprog: foe.act >= 0 ? r(1 - foe.at / foe.wind) : 0,
+    blk: me.blk > 0 ? 1 : 0, oblk: foe.blk > 0 ? 1 : 0, stun: me.stun > 0 ? 1 : 0, ostun: foe.stun > 0 ? 1 : 0,
+    mul: r(dmgMul(bird, other)), omul: r(dmgMul(other, bird)), ev: f.ev, mine: f.by === bird ? 1 : 0, seq: f.seq,
+    left: Math.ceil(LIMIT - f.t), les: f.lesson, won: f.phase === 'end' && f.won === bird ? 1 : 0 };
 }
 var fights=[],view=null;
 function myFight(){return !$('fight').classList.contains('hidden')&&view&&!view.over}
@@ -426,63 +469,62 @@ function shake(big){
   var box=$('fight'),a=big?14:6;
   if(box.animate)box.animate([0,-a,a,-a/2,a/2,0].map(function(x){return{transform:'translateX(calc(-50% + '+x+'px))'}}),{duration:big?420:260});
 }
-var MVE=['🎯','🦶','🌪️'];
-/* each move has its own way of attacking: jabs, a leaping grab, a wing buffet */
-function mvAnim(from,to,k){
-  var dx=to.offsetLeft-from.offsetLeft,s=dx>0?1:-1,F;
-  if(k===0)F=[{transform:'none'},{transform:'translateX('+dx*.7+'px) rotate('+s*18+'deg) scale(1.2)',offset:.2},{transform:'translateX('+dx*.4+'px) rotate('+s*-6+'deg)',offset:.35},{transform:'translateX('+dx*.7+'px) rotate('+s*18+'deg) scale(1.2)',offset:.5},{transform:'translateX('+dx*.4+'px)',offset:.65},{transform:'none'}];
-  else if(k===1)F=[{transform:'none'},{transform:'translate('+dx*.15+'px,-40px) scale(1.4) rotate('+s*-20+'deg)',offset:.35},{transform:'translate('+dx*.8+'px,6px) scale(1.6) rotate('+s*30+'deg)',offset:.6},{transform:'none'}];
-  else F=[{transform:'none'},{transform:'translateX('+dx*.3+'px) scale(1.5,1.15) rotate('+s*-14+'deg)',offset:.2},{transform:'translateX('+dx*.3+'px) scale(.8,1.1) rotate('+s*14+'deg)',offset:.4},{transform:'translateX('+dx*.3+'px) scale(1.5,1.15) rotate('+s*-14+'deg)',offset:.6},{transform:'none'}];
-  move(from,F,k===1?800:700);
-}
-function sideUI(el,bird,hp,st,lock,tf,bl){
-  el.classList.toggle('guard',!!lock);el.classList.toggle('danger',!!bl);
-  var c=el.children;c[1].style.scale=lock?'.9':'1';
-  setText(c[0],bl?'🩸 '+T('bleed'):(lock?'🔒 '+T('ready'):''));
+function sideUI(el,bird,hp,st,act,prog,blk,stun,dod){el.classList.toggle('dodge',!!dod);
+  el.classList.toggle('guard',!!blk);el.classList.toggle('dizzy',!!stun);el.classList.toggle('danger',act>=0);
+  var dir=el.id==='fL'?-1:1,pull=act>=0?prog:0;   /* wind-up: lean back and swell before the strike */
+  el.children[1].style.translate=(dir*pull*(act===1?22:12))+'px 0';
+  el.children[1].style.rotate=(dir*pull*(act===1?35:15))+'deg';
+  el.children[1].style.scale=String(1+pull*(act===1?.45:.15));
+  var c=el.children;
+  setText(c[0],dod?'💨 '+T('a3'):stun?'💫 '+T('stunned'):(blk?'🛡️ '+T('a2'):(act===1?'💢 '+T('a1')+'!':(act===0?'⚠️ '+T('a0')+'!':''))));
   setText(c[1],bird.e);setText(c[2],bird.name);
-  c[3].firstChild.style.width=hp+'%';c[4].firstChild.style.width=st+'%';c[5].firstChild.style.width=tf*100+'%';
+  c[3].firstChild.style.width=hp+'%';c[4].firstChild.style.width=st+'%';c[5].firstChild.style.width=(act>=0?prog*100:0)+'%';
 }
 function showFight(v){
   if(v.ph==='cancel'){hideFight();return}
   var fresh=!view||view.over||$('fight').classList.contains('hidden');
   if(fresh){view={seq:0,msg:'',until:0,foe:v.foe};$('fight').classList.remove('hidden');$('fbtn').classList.add('hidden');$('tut').classList.add('hidden');$('fL').className='side';$('fR').className='side r';view.hp=v.hp;view.ohp=v.ohp;fx($('fL'),'⚔️',null,44);fx($('fR'),'⚔️',null,44)}
-  var L=$('fL'),R=$('fR'),now=performance.now(),bs=$('acts').children,pick=v.ph==='pick',vv=view;
-  sideUI(L,player,v.hp,v.st,pick&&v.lock,v.pt,v.bl);
-  sideUI(R,view.foe,v.ohp,v.ost,pick&&v.olock,pick&&v.olock?1:0,v.obl);
-  setText($('fMid'),v.les>=0?'🎓':'⚔️ '+v.rd+'/'+ROUNDS);
-  for(var i=0;i<3;i++){
-    var label=['🎯 ','🦶 ','🌪️ '][i]+T('a'+i)+'<small>'+['E','R',T('space')][i]+' · '+T('d'+i)+'</small>';
+  var L=$('fL'),R=$('fR'),now=performance.now(),bs=$('acts').children;
+  sideUI(L,player,v.hp,v.st,v.act,v.prog,v.blk,v.stun,v.dod);
+  sideUI(R,view.foe,v.ohp,v.ost,v.oact,v.oprog,v.oblk,v.ostun,v.odod);
+  setText($('fMid'),v.les>=0?'🎓':v.left);
+  for(var i=0;i<4;i++){
+    var label=['🐦 ','💥 ','🛡️ ','💨 '][i]+T('a'+i)+'<small>'+['E','R',T('space'),'Q'][i]+' · '+T('d'+i)+'</small>';
     if(bs[i]._l!==label){bs[i]._l=label;bs[i].innerHTML=label}
-    bs[i].classList.toggle('low',v.st<MOVES[i].cost);
-    bs[i].classList.toggle('sel',pick&&v.pk===i);
-    bs[i].classList.toggle('hint',pick&&!v.lock&&((v.les===0&&i===0)||(v.les===1&&i===2)||(v.les===2&&i===1)));
+    bs[i].classList.toggle('low',v.st<MOVES[i].cost||!!v.stun);
+    bs[i].classList.toggle('hint',(v.les===0&&i===0)||(v.les===1&&i===2&&v.oact===0&&v.oprog>.65)||(v.les===2&&i===1)||(v.les===3&&i<2));
   }
   if(v.seq>view.seq){
-    view.seq=v.seq;view.until=now+1500;view.msg=T('ev_'+v.res);
-    var win=v.res==='win',cl=v.res==='clash';
-    mvAnim(L,R,v.mm);mvAnim(R,L,v.om);fx(L,MVE[v.mm],null,30);fx(R,MVE[v.om],null,30);
-    setTimeout(function(){
-      if(view!==vv)return;
-      if(cl){knock(L,-1);knock(R,1);fx(L,'💥',null,38);fx(R,'💥',null,38);shake(false);beep(300,.12,'square',.06)}
-      else{
-        var D=win?R:L,mk=win?v.mm:v.om;
-        knock(D,win?1:-1,mk===1);fx(D,['💥','🩸','🌪️'][mk],null,46);fx(D,'🪶',null,22);shake(mk===1);
-        if(D===L){$('fight').classList.add('flash');setTimeout(function(){$('fight').classList.remove('flash')},180)}
-        beep(win?520:150,mk===1?.25:.14,'square',.07);
-      }
-    },330);
+    view.seq=v.seq;view.until=now+1100;
+    view.msg=T('ev_'+v.ev+(v.mine?'':'_o'));
+    var meActs=(v.ev==='hit'||v.ev==='stop'||v.ev==='break')?!!v.mine:(v.ev==='late'?false:!v.mine);
+    var A=meActs?L:R,D=meActs?R:L,dir=meActs?1:-1,big=v.ev==='break';
+    if(v.ev==='late'){lunge(R,L);fx(L,'💨')}
+    else if(v.ev==='dodge'){var away=D===L?-1:1;lunge(A,D);move(D,[{transform:'none'},{transform:'translate('+(away*34)+'px,-30px) rotate('+(away*25)+'deg)',offset:.35},{transform:'none'}],440);fx(D,'💨',null,40);fx(A,'💫',null,30);beep(420,.1,'triangle',.05)}
+    else if(v.ev==='block'||v.ev==='parry'){   /* here "meActs" is the defender */
+      lunge(D,A);fx(A,v.ev==='parry'?'⚡🛡️⚡':'🛡️',null,v.ev==='parry'?40:34);shake(v.ev==='parry');
+      beep(v.ev==='parry'?900:240,.1,'triangle',.06);
+    }else{
+      lunge(A,D,big);knock(D,dir,big||v.ev==='stop');shake(big);
+      fx(D,v.ev==='break'?'🛡️💔':(v.ev==='stop'?'✋💥':'💥'),null,big?52:38);
+      fx(D,'🪶',null,22);
+      if(D===L){$('fight').classList.add('flash');setTimeout(function(){$('fight').classList.remove('flash')},180)}
+      beep(meActs?520:150,big?.28:.14,'square',.07);
+    }
   }
+  /* damage numbers */
   if(v.hp<view.hp-.5)fx(L,'-'+Math.round(view.hp-v.hp),'#ff4d6d',26);
   if(v.ohp<view.ohp-.5)fx(R,'-'+Math.round(view.ohp-v.ohp),'#ffd23f',26);
   view.hp=v.hp;view.ohp=v.ohp;
-  var tip=!pick?'':(v.lock?'tipWait':(v.st<20?'tipTired':'tipPick'));
-  var help=v.les>=0&&pick?T('les'+v.les):(tip?T(tip):'');
+  var tip=v.stun?'tipStun':(v.oact===0?'tipPeck':(v.oact===1?'tipSmash':(v.oblk?'tipGuard':(v.ostun?'tipOpen':(v.st<20?'tipTired':'tipFree')))));
+  var help=v.les>=0?T('les'+v.les):T(tip);
+  if(v.les<0)for(var q=0;q<4;q++)bs[q].classList.toggle('hint',(tip==='tipPeck'&&(q===2||q===3)&&v.oprog>.4)||(tip==='tipSmash'&&((q===3&&v.oprog>.5)||(q===0&&v.oprog<.35)))||((tip==='tipGuard'||tip==='tipOpen')&&q===1));
   setText($('fHelp'),now<view.until?view.msg+' '+help:help);
   if(v.ph==='end'){
     view.over=true;var done=view;
     setText($('fMid'),v.won?'🏆':'💀');setText($('fHelp'),T(v.won?'fWon':'fLost')+' '+T('score',{a:Math.round(v.hp),b:Math.round(v.ohp)}));
-    var win2=v.won?L:R,lose=v.won?R:L;lose.className=lose.className.replace(/ (guard|dizzy|danger)/g,'')+' ko';win2.classList.add('champ');
-    win2.children[1].style.rotate=lose.children[1].style.rotate='';fx(win2,'🏆',null,48);fx(lose,'🪶🪶🪶',null,28);shake(true);
+    var win=v.won?L:R,lose=v.won?R:L;lose.className=lose.className.replace(/ (guard|dizzy|danger)/g,'')+' ko';win.classList.add('champ');
+    win.children[1].style.rotate=lose.children[1].style.rotate='';fx(win,'🏆',null,48);fx(lose,'🪶🪶🪶',null,28);shake(true);
     beep(v.won?880:110,.4,v.won?'square':'sawtooth',.07);
     setTimeout(function(){if(view!==done)return;hideFight();if(tut)$('tut').classList.remove('hidden')},1800);
   }
@@ -1074,7 +1116,7 @@ addEventListener('keydown',function(e){
   if(e.key==='Enter'&&mode==='on'&&!chatOpen){e.preventDefault();openChat();return}
   if(e.target&&e.target.tagName==='INPUT')return;
   keys[e.code]=true;
-  if(myFight()){var fk={KeyE:0,KeyR:1,Space:2}[e.code];if(fk!==undefined){e.preventDefault();if(!e.repeat)act(fk);return}}
+  if(myFight()){var fk={KeyE:0,KeyR:1,Space:2,KeyQ:3}[e.code];if(fk!==undefined){e.preventDefault();if(!e.repeat)act(fk);return}}
   if(e.code==='KeyE'&&!e.repeat)doFight();
   if(e.code==='Space'){e.preventDefault();if(!e.repeat)doDash()}
   if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].indexOf(e.key)>-1)e.preventDefault();

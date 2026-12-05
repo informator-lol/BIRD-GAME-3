@@ -246,8 +246,8 @@ function zoneR(t){return Math.max(70,950-t*6.5)}
 function say(txt){var f=$('feed'),d=document.createElement('div');d.textContent=txt;f.appendChild(d);
  while(f.children.length>4)f.removeChild(f.firstChild);setTimeout(function(){if(d.parentNode)d.parentNode.removeChild(d)},4100)}
 
-function spawnPos(){var a=Math.random()*6.283,r=Math.sqrt(Math.random())*1000;return{x:CX+Math.cos(a)*r,y:CY+Math.sin(a)*r}}
-function mkSeed(){var p=spawnPos(),egg=Math.random()<.06;
+function spawnPos(R){var a=Math.random()*6.283,r=Math.sqrt(Math.random())*(R||1000);return{x:CX+Math.cos(a)*r,y:CY+Math.sin(a)*r}}
+function mkSeed(R){var p=spawnPos(R),egg=Math.random()<.06;
  return{x:p.x,y:p.y,v:egg?6:1,egg:egg,c:'hsl('+((Math.random()*360)|0)+',85%,60%)'}}
 
 function start(isTut){
@@ -264,7 +264,7 @@ function start(isTut){
     var p=spawnPos(),nm;do{nm=NAMES[(Math.random()*NAMES.length)|0]}while(used[nm]);used[nm]=1;
     birds.push({me:false,x:p.x,y:p.y,vx:0,vy:0,m:rnd(14,38),e:AIE[(Math.random()*AIE.length)|0],name:nm,alive:true,
       speed:rnd(.85,1.15),storm:1,dashT:0,dashCd:rnd(0,3),cdMax:2,kills:0,
-      aggr:rnd(.2,1),wx:p.x,wy:p.y,wt:0});
+      aggr:rnd(.2,1),risk:rnd(.2,1),flank:Math.random()<.5?-1:1,orbit:Math.random()<.5?-1:1,noRisk:0,wx:p.x,wy:p.y,wt:0});
   }
   if(!isTut){var bestD=-1,bp=null;
     for(var si=0;si<10;si++){var cx=CX+rnd(-500,500),cy=CY+rnd(-500,500),md=1e9;
@@ -536,22 +536,37 @@ function update(dt){
     }else{
       /* AI */
       var best=null,bd=1e9,threat=null,td=1e9,prey=null,pd=1e9;
-      var dc=Math.hypot(b.x-CX,b.y-CY);
+      var dc=Math.hypot(b.x-CX,b.y-CY),ux=dc>1?(b.x-CX)/dc:1,uy=dc>1?(b.y-CY)/dc:0;
+      var risk=b.risk===undefined?.5:b.risk,exLimit=.6+2*risk;
+      if(b.noRisk>0)b.noRisk-=dt;
       for(var j=0;j<birds.length;j++){
         var o=birds[j];if(o===b||!o.alive)continue;
         var d=Math.hypot(o.x-b.x,o.y-b.y),ro=rad(o.m);
         if(o.m>b.m*1.18&&d<r*3+ro*2.5+120&&d<td){td=d;threat=o}
         else if(b.m>o.m*1.25&&d<300*b.aggr+80&&d<pd){pd=d;prey=o}
       }
+      /* a bait sitting in the storm is only worth chasing for a while, and not too deep */
+      if(prey){var pdc=Math.hypot(prey.x-CX,prey.y-CY);if(pdc>zr-40&&(b.noRisk>0||pdc>zr+30+220*risk))prey=null}
       if(b.hunter){dx=player.x-b.x;dy=player.y-b.y}
-      else if(dc>zr-110){dx=CX-b.x;dy=CY-b.y}
-      else if(threat){dx=b.x-threat.x;dy=b.y-threat.y;if(td<r*2.5+120&&b.dashCd<=0)dash(b)}
-      else if(prey){dx=prey.x-b.x;dy=prey.y-b.y;if(pd<r*4&&b.dashCd<=0&&Math.random()<.02)dash(b)}
+      else if(dc>zr&&(b.ex||0)>exLimit){dx=-ux;dy=-uy;b.noRisk=3;b.flank=-(b.flank||1)}   /* had enough: back inside */
+      else if(threat){
+        var fx=b.x-threat.x,fy=b.y-threat.y,fl=Math.hypot(fx,fy)||1;fx/=fl;fy/=fl;
+        if(dc>zr-160){var fdot=fx*ux+fy*uy;if(fdot>0){fx-=fdot*ux;fy-=fdot*uy}fx-=ux*.6;fy-=uy*.6}   /* slide along the circle */
+        dx=fx;dy=fy;if(td<r*2.5+120&&b.dashCd<=0)dash(b);
+      }
+      else if(prey){   /* hunt: lead the target and curve in from the side */
+        var hx=prey.x+prey.vx*.4-b.x,hy=prey.y+prey.vy*.4-b.y,hd=Math.hypot(hx,hy)||1;hx/=hd;hy/=hd;
+        if(hd>(r+rad(prey.m))*2.5){var ang=(b.flank||1)*Math.min(.7,hd/500),ca=Math.cos(ang),sa=Math.sin(ang),nx2=hx*ca-hy*sa;hy=hx*sa+hy*ca;hx=nx2}
+        dx=hx;dy=hy;if(pd<r*4&&b.dashCd<=0&&Math.random()<.03)dash(b);
+      }
+      else if(dc>zr){dx=-ux;dy=-uy}
       else{
-        for(var k=0;k<seeds.length;k+=3){var s=seeds[k];var d2=(s.x-b.x)*(s.x-b.x)+(s.y-b.y)*(s.y-b.y);if(d2<bd){bd=d2;best=s}}
+        var lim2=(zr-90)*(zr-90);
+        for(var k=0;k<seeds.length;k+=3){var s=seeds[k];if((s.x-CX)*(s.x-CX)+(s.y-CY)*(s.y-CY)>lim2)continue;var d2=(s.x-b.x)*(s.x-b.x)+(s.y-b.y)*(s.y-b.y);if(d2<bd){bd=d2;best=s}}
         if(best&&bd<420*420){dx=best.x-b.x;dy=best.y-b.y}
         else{b.wt-=dt;if(b.wt<=0){var p=spawnPos();var pr=Math.hypot(p.x-CX,p.y-CY);if(pr>zr-150){p.x=CX+rnd(-zr/2,zr/2);p.y=CY+rnd(-zr/2,zr/2)}b.wx=p.x;b.wy=p.y;b.wt=rnd(2,5)}
           dx=b.wx-b.x;dy=b.wy-b.y}
+        if(dc>zr-110){var l0=Math.hypot(dx,dy)||1;if((dx*ux+dy*uy)/l0>0){var og=b.orbit||1;dx=-ux-uy*og*.5;dy=-uy+ux*og*.5}}   /* soft edge */
       }
       var l2=Math.hypot(dx,dy)||1;dx/=l2;dy/=l2;
     }
@@ -580,7 +595,7 @@ function update(dt){
       var sd=seeds[q],ddx=sd.x-b.x,ddy=sd.y-b.y;
       if(ddx*ddx+ddy*ddy<(r+4)*(r+4)){
         b.m+=sd.v;if(b.me&&tut)tut.eaten++;if(b.me&&Math.random()<.5)chirp();
-        seeds[q]=mkSeed();
+        seeds[q]=mkSeed(Math.max(80,zr));
       }
     }
   }
@@ -611,7 +626,7 @@ function update(dt){
       var free2=NAMES.filter(function(n){return !used2[n]});
       var rx=CX+Math.cos(ra2)*rr2,ry=CY+Math.sin(ra2)*rr2;
       birds.push({me:false,x:rx,y:ry,vx:0,vy:0,m:rnd(9,13),e:AIE[(Math.random()*AIE.length)|0],name:free2.length?free2[(Math.random()*free2.length)|0]:'Bot'+((Math.random()*900+100)|0),alive:true,
-        speed:rnd(.85,1.15),storm:1,dashT:0,dashCd:rnd(0,3),cdMax:2,kills:0,aggr:rnd(.2,1),wx:rx,wy:ry,wt:0});
+        speed:rnd(.85,1.15),storm:1,dashT:0,dashCd:rnd(0,3),cdMax:2,kills:0,aggr:rnd(.2,1),risk:rnd(.2,1),flank:Math.random()<.5?-1:1,orbit:Math.random()<.5?-1:1,noRisk:0,wx:rx,wy:ry,wt:0});
     }
   }
 

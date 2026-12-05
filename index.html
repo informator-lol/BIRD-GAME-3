@@ -24,12 +24,13 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 h1{font-size:clamp(40px,11vw,68px);line-height:.95;margin:12px 0 4px;font-weight:900;letter-spacing:-1px;text-shadow:0 4px 0 #0c3a78}
 h1 span{color:var(--sun)}
 .sub{opacity:.85;margin:0 0 16px;font-size:15px}
-.chars{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:10px 0 14px}
-.ch{background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.2);border-radius:14px;padding:10px;color:#fff;cursor:pointer;text-align:left;font:inherit;display:flex;gap:10px;align-items:center}
-.ch .e{font-size:38px;line-height:1}
-.ch strong{display:block;font-size:16px}
-.ch small{opacity:.8;font-size:12px;line-height:1.25;display:block}
-.ch.on{border-color:var(--sun);background:rgba(255,210,63,.18)}
+.chars{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:10px 0 8px}
+.ch{background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.2);border-radius:12px;padding:6px 2px 5px;color:#fff;cursor:pointer;font:inherit;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0}
+.ch .e{font-size:30px;line-height:1.1}
+.ch .n{font-size:11px;font-weight:700;opacity:.9;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ch.on{border-color:var(--sun);background:rgba(255,210,63,.2);box-shadow:0 0 0 2px rgba(255,210,63,.25)}
+.cdesc{min-height:40px;font-size:13px;line-height:1.35;margin:0 0 12px;padding:8px 10px;border-radius:10px;background:rgba(0,0,0,.28);text-align:left}
+.cdesc b{color:var(--sun)}
 .name{width:100%;padding:12px 14px;border-radius:12px;border:2px solid rgba(255,255,255,.25);background:rgba(0,0,0,.3);color:#fff;font:inherit;font-size:16px;margin-bottom:12px;text-align:center}
 .go{width:100%;border:0;border-radius:14px;padding:16px;font:inherit;font-weight:900;font-size:20px;background:var(--sun);color:var(--ink);cursor:pointer;box-shadow:0 6px 0 #b38b00}
 .go:active{transform:translateY(3px);box-shadow:0 3px 0 #b38b00}
@@ -91,6 +92,7 @@ h1 span{color:var(--sun)}
     <h1>BIRD<br><span>GAME 3</span></h1>
     <p class="sub" data-i="sub"></p>
     <div class="chars" id="chars"></div>
+    <div class="cdesc" id="charDesc"></div>
     <input class="name" id="nick" maxlength="14" data-ph="nick">
     <button class="go" id="play" data-i="play"></button>
     <button class="go alt" id="tutBtn" data-i="tutBtn" style="padding:10px;margin-top:10px"></button>
@@ -132,22 +134,32 @@ addEventListener('resize',resize);resize();
 
 var $=function(id){return document.getElementById(id)};
 var CHARS=[
- {id:'pigeon',e:'🕊️',n:'Голуб',d:'Універсал. Нічого особливого, але й слабких місць нема.',speed:1,storm:1,start:22},
- {id:'eagle',e:'🦅',n:'Орел',d:'Великий і сильний, але повільніший. Починає з більшою масою.',speed:.86,storm:1,start:32},
- {id:'hummer',e:'🐦',n:'Колібрі',d:'Дрібний і дуже швидкий. Ривок відновлюється швидше.',speed:1.22,storm:1,start:15,dashCd:.9},
- {id:'owl',e:'🦉',n:'Сова',d:'Шторм б’є вдвічі слабше. Пережиде будь-яку бурю.',speed:.97,storm:.5,start:22}
+ {id:'pigeon',e:'🕊️',speed:1,storm:1,start:22},
+ {id:'eagle',e:'🦅',speed:.86,storm:1,start:32},
+ {id:'hummer',e:'🐦',speed:1.22,storm:1,start:15,dashCd:.9},
+ {id:'owl',e:'🦉',speed:.97,storm:.5,start:22},
+ {id:'chicken',e:'🐔',speed:.9,storm:.85,start:28,dashCd:1.4},
+ {id:'duck',e:'🦆',speed:1,storm:.7,start:22,dashCd:1.7},
+ {id:'parrot',e:'🦜',speed:1.08,storm:1,start:18,dashCd:1.1},
+ {id:'swan',e:'🦢',speed:.95,storm:.8,start:27,dashCd:1.6},
+ {id:'flamingo',e:'🦩',speed:1.12,storm:1.2,start:17,dashCd:1.3},
+ {id:'penguin',e:'🐧',speed:.8,storm:.6,start:30,dashCd:1.5},
+ {id:'chick',e:'🐤',speed:1.25,storm:1.15,start:13,dashCd:.85},
+ {id:'dodo',e:'🦤',speed:.78,storm:.9,start:36,dashCd:1.8},
+ {id:'peacock',e:'🦚',speed:1,storm:1,start:24,dashCd:1.2}
 ];
 var AIE=['🐦','🐔','🦆','🦜','🦢','🦩','🦉','🦅','🐧','🕊️','🐤','🦤','🦚'];
 var NAMES=['BirdFan67','Pigeon Pete','Quantum Flock','Kevin','Xbox50Dev','Дзьоб','Крук Гена','Sparrow_UA','NotABot','Ptah228','GlideKing','Feathers','ТопПтах','EggLord','Chirpzilla','Валєра','CityPigeon','Bird1Legacy','Курка Ніна','OwlGod'];
 var selected=0,best=0,tutSeen=false;
 try{tutSeen=!!localStorage.getItem('bg3tut')}catch(e){}
+try{var sc=localStorage.getItem('bg3char');for(var ci=0;ci<CHARS.length;ci++)if(CHARS[ci].id===sc)selected=ci}catch(e){}
 function markTut(){tutSeen=true;try{localStorage.setItem('bg3tut','1')}catch(e){}}
 try{best=+localStorage.getItem('bg3best')||0}catch(e){}
 
 var chars=$('chars');
 /* ---- i18n ---- */
 var I18N={
-en:{online:"Online:",offBtn:"Practice vs bots (offline)",conn:"Connecting…",connFail:"Can't reach the server. Try again, or play offline.",reconnect:"RECONNECT",toMenu:"MENU",respawn:"BACK IN",discTitle:"Disconnected",discSub:"The connection to the server was lost.",roundWin:"🏆 {n} won the round!",nextIn:"Next round in {s}s",newRound:"New round! Good luck 🐦",chatPh:"Say something… (Enter to send)",joined:"{n} joined",left:"{n} left",full:"The server is full right now. Try again in a minute.",tutBtn:"🎓 Tutorial",askT:"Want a quick tutorial?",askD:"About a minute. Learn to fly, eat, dash and survive the storm.",yes:"YES, TEACH ME",no:"NO, LET ME FLY",skip:"Skip tutorial ›",step:"STEP",
+en:{chicken_n:"Chicken",chicken_d:"Sturdy and heavy: starts big and shrugs off a bit of wind, but a little slower.",duck_n:"Duck",duck_d:"Waterproof: the wind pushes it 30% less. Dash recharges a bit slower.",parrot_n:"Parrot",parrot_d:"Quick and loud: fast dash recharge, but starts a bit smaller.",swan_n:"Swan",swan_d:"Elegant glider: big start and good wind resistance, but a slow dash.",flamingo_n:"Flamingo",flamingo_d:"Fast and flashy, but the wind throws it around more (+20%).",penguin_n:"Penguin",penguin_d:"Can't really fly, but wind barely bothers it (-40%). Very slow.",chick_n:"Chick",chick_d:"Tiny and the fastest. Smallest start; the wind throws it around (+15%).",dodo_n:"Dodo",dodo_d:"A legend of size: biggest start, but slow with a long dash recharge.",peacock_n:"Peacock",peacock_d:"A show-off: quick dash recharge, everything else balanced.",online:"Online:",offBtn:"Practice vs bots (offline)",conn:"Connecting…",connFail:"Can't reach the server. Try again, or play offline.",reconnect:"RECONNECT",toMenu:"MENU",respawn:"BACK IN",discTitle:"Disconnected",discSub:"The connection to the server was lost.",roundWin:"🏆 {n} won the round!",nextIn:"Next round in {s}s",newRound:"New round! Good luck 🐦",chatPh:"Say something… (Enter to send)",joined:"{n} joined",left:"{n} left",full:"The server is full right now. Try again in a minute.",tutBtn:"🎓 Tutorial",askT:"Want a quick tutorial?",askD:"About a minute. Learn to fly, eat, dash and survive the storm.",yes:"YES, TEACH ME",no:"NO, LET ME FLY",skip:"Skip tutorial ›",step:"STEP",
  t0t:"Fly around",t0d:"Use WASD or the arrow keys (on a phone: drag your finger). Fly around the arena.",
  t1t:"Eat seeds",t1d:"Fly into the little dots and golden eggs 🥚 to grow. Eat 8 of them.",
  t2t:"Dash!",t2d:"Press SPACE or the red DASH button for a burst of speed. It costs a bit of mass and needs time to recharge.",
@@ -167,7 +179,7 @@ en:{online:"Online:",offBtn:"Practice vs bots (offline)",conn:"Connecting…",co
  deadStorm:"The storm blew you off the map",deadEaten:"You got eaten",
  subEaten:"{k} ate you. Nothing personal.",subStorm:"Should have stayed closer to the center.",
  place:"Place:",kl:"Kills:",tm:"Time:",ms:"Mass:"},
-uk:{online:"Онлайн:",offBtn:"Тренування з ботами (офлайн)",conn:"Підключення…",connFail:"Не вдалося з'єднатися з сервером. Спробуй ще раз або грай офлайн.",reconnect:"ПЕРЕПІДКЛЮЧИТИСЬ",toMenu:"МЕНЮ",respawn:"ЗНОВУ В БІЙ",discTitle:"З'єднання втрачено",discSub:"Зв'язок із сервером обірвався.",roundWin:"🏆 {n} виграв раунд!",nextIn:"Наступний раунд за {s} с",newRound:"Новий раунд! Успіхів 🐦",chatPh:"Напиши щось… (Enter — надіслати)",joined:"{n} зайшов",left:"{n} вийшов",full:"Сервер зараз повний. Спробуй за хвилину.",tutBtn:"🎓 Тутор",askT:"Хочеш швидкий тутор?",askD:"Десь хвилина. Навчишся літати, їсти, робити ривок і виживати у штормі.",yes:"ТАК, НАВЧИ МЕНЕ",no:"НІ, Я САМ",skip:"Пропустити тутор ›",step:"КРОК",
+uk:{chicken_n:"Курка",chicken_d:"Міцна й важка: стартує великою, трохи менше боїться вітру, але повільніша.",duck_n:"Качка",duck_d:"Непромокальна: вітер штовхає на 30% слабше. Ривок відновлюється трохи повільніше.",parrot_n:"Папуга",parrot_d:"Швидкий і галасливий: ривок відновлюється швидко, але стартує меншим.",swan_n:"Лебідь",swan_d:"Елегантний планерист: великий старт і непогана стійкість до вітру, але повільний ривок.",flamingo_n:"Фламінго",flamingo_d:"Швидкий і ефектний, але вітер кидає його сильніше (+20%).",penguin_n:"Пінгвін",penguin_d:"Літає так собі, зате вітер майже не страшний (-40%). Дуже повільний.",chick_n:"Курча",chick_d:"Крихітне й найшвидше. Найменший старт; вітер кидає сильніше (+15%).",dodo_n:"Додо",dodo_d:"Легенда розмірів: найбільший старт, але повільний і з довгим відновленням ривка.",peacock_n:"Павич",peacock_d:"Позер: швидко відновлює ривок, решта збалансована.",online:"Онлайн:",offBtn:"Тренування з ботами (офлайн)",conn:"Підключення…",connFail:"Не вдалося з'єднатися з сервером. Спробуй ще раз або грай офлайн.",reconnect:"ПЕРЕПІДКЛЮЧИТИСЬ",toMenu:"МЕНЮ",respawn:"ЗНОВУ В БІЙ",discTitle:"З'єднання втрачено",discSub:"Зв'язок із сервером обірвався.",roundWin:"🏆 {n} виграв раунд!",nextIn:"Наступний раунд за {s} с",newRound:"Новий раунд! Успіхів 🐦",chatPh:"Напиши щось… (Enter — надіслати)",joined:"{n} зайшов",left:"{n} вийшов",full:"Сервер зараз повний. Спробуй за хвилину.",tutBtn:"🎓 Тутор",askT:"Хочеш швидкий тутор?",askD:"Десь хвилина. Навчишся літати, їсти, робити ривок і виживати у штормі.",yes:"ТАК, НАВЧИ МЕНЕ",no:"НІ, Я САМ",skip:"Пропустити тутор ›",step:"КРОК",
  t0t:"Політай",t0d:"Керуй через WASD або стрілки (на телефоні: веди пальцем). Облети арену.",
  t1t:"Їж зерно",t1d:"Влітай у маленькі точки та золоті яйця 🥚, щоб рости. З'їж 8 штук.",
  t2t:"Ривок!",t2d:"Натисни ПРОБІЛ або червону кнопку ДЕШ для ривка. Це коштує трохи маси й потім треба чекати.",
@@ -187,7 +199,7 @@ uk:{online:"Онлайн:",offBtn:"Тренування з ботами (офл�
  deadStorm:"Шторм здув тебе з карти",deadEaten:"Тебе з'їли",
  subEaten:"Тебе з'їв {k}. Нічого особистого.",subStorm:"Треба було триматись ближче до центру.",
  place:"Місце:",kl:"Кіли:",tm:"Час:",ms:"Маса:"},
-ru:{online:"Онлайн:",offBtn:"Тренировка с ботами (офлайн)",conn:"Подключение…",connFail:"Не удалось подключиться к серверу. Попробуй ещё раз или играй офлайн.",reconnect:"ПЕРЕПОДКЛЮЧИТЬСЯ",toMenu:"МЕНЮ",respawn:"СНОВА В БОЙ",discTitle:"Соединение потеряно",discSub:"Связь с сервером оборвалась.",roundWin:"🏆 {n} выиграл раунд!",nextIn:"Следующий раунд через {s} с",newRound:"Новый раунд! Удачи 🐦",chatPh:"Напиши что-нибудь… (Enter — отправить)",joined:"{n} зашёл",left:"{n} вышел",full:"Сервер сейчас полон. Попробуй через минуту.",tutBtn:"🎓 Туториал",askT:"Хочешь быстрый туториал?",askD:"Около минуты. Научишься летать, есть, делать рывок и выживать в шторме.",yes:"ДА, НАУЧИ МЕНЯ",no:"НЕТ, Я САМ",skip:"Пропустить туториал ›",step:"ШАГ",
+ru:{chicken_n:"Курица",chicken_d:"Крепкая и тяжёлая: стартует большой и чуть меньше боится ветра, но медленнее.",duck_n:"Утка",duck_d:"Непромокаемая: ветер толкает на 30% слабее. Рывок восстанавливается чуть медленнее.",parrot_n:"Попугай",parrot_d:"Быстрый и шумный: рывок восстанавливается быстро, но стартует меньше.",swan_n:"Лебедь",swan_d:"Элегантный планерист: большой старт и неплохая устойчивость к ветру, но медленный рывок.",flamingo_n:"Фламинго",flamingo_d:"Быстрый и эффектный, но ветер бросает его сильнее (+20%).",penguin_n:"Пингвин",penguin_d:"Летает так себе, зато ветер почти не страшен (-40%). Очень медленный.",chick_n:"Цыплёнок",chick_d:"Крошечный и самый быстрый. Самый маленький старт; ветер бросает сильнее (+15%).",dodo_n:"Додо",dodo_d:"Легенда размеров: самый большой старт, но медленный и с долгим восстановлением рывка.",peacock_n:"Павлин",peacock_d:"Позёр: быстро восстанавливает рывок, остальное сбалансировано.",online:"Онлайн:",offBtn:"Тренировка с ботами (офлайн)",conn:"Подключение…",connFail:"Не удалось подключиться к серверу. Попробуй ещё раз или играй офлайн.",reconnect:"ПЕРЕПОДКЛЮЧИТЬСЯ",toMenu:"МЕНЮ",respawn:"СНОВА В БОЙ",discTitle:"Соединение потеряно",discSub:"Связь с сервером оборвалась.",roundWin:"🏆 {n} выиграл раунд!",nextIn:"Следующий раунд через {s} с",newRound:"Новый раунд! Удачи 🐦",chatPh:"Напиши что-нибудь… (Enter — отправить)",joined:"{n} зашёл",left:"{n} вышел",full:"Сервер сейчас полон. Попробуй через минуту.",tutBtn:"🎓 Туториал",askT:"Хочешь быстрый туториал?",askD:"Около минуты. Научишься летать, есть, делать рывок и выживать в шторме.",yes:"ДА, НАУЧИ МЕНЯ",no:"НЕТ, Я САМ",skip:"Пропустить туториал ›",step:"ШАГ",
  t0t:"Полетай",t0d:"Управляй через WASD или стрелки (на телефоне: води пальцем). Облети арену.",
  t1t:"Ешь зерно",t1d:"Влетай в маленькие точки и золотые яйца 🥚, чтобы расти. Съешь 8 штук.",
  t2t:"Рывок!",t2d:"Нажми ПРОБЕЛ или красную кнопку ДЭШ для рывка. Это стоит немного массы, потом нужно подождать.",
@@ -212,14 +224,17 @@ var lang='en';
 try{var sl=localStorage.getItem('bg3lang');if(sl&&I18N[sl])lang=sl}catch(e){}
 function T(k,o){var v=(I18N[lang][k]!==undefined?I18N[lang][k]:I18N.en[k])||k;
  if(o)for(var x in o)v=v.split('{'+x+'}').join(o[x]);return v}
+function showDesc(){var c=CHARS[selected];$('charDesc').innerHTML='<b></b> — <span></span>';$('charDesc').firstChild.textContent=c.e+' '+T(c.id+'_n');$('charDesc').lastChild.textContent=T(c.id+'_d')}
+function saveChar(){try{localStorage.setItem('bg3char',CHARS[selected].id)}catch(e){}}
 function buildChars(){
   chars.innerHTML='';
   CHARS.forEach(function(c,i){
-    var b=document.createElement('button');b.className='ch'+(i===selected?' on':'');
-    b.innerHTML='<span class="e">'+c.e+'</span><span><strong>'+T(c.id+'_n')+'</strong><small>'+T(c.id+'_d')+'</small></span>';
-    b.onclick=function(){selected=i;[].forEach.call(chars.children,function(x,j){x.classList.toggle('on',j===i)})};
+    var b=document.createElement('button');b.type='button';b.className='ch'+(i===selected?' on':'');
+    b.innerHTML='<span class="e">'+c.e+'</span><span class="n">'+T(c.id+'_n')+'</span>';
+    b.onclick=function(){selected=i;saveChar();[].forEach.call(chars.children,function(x,k){x.classList.toggle('on',k===i)});showDesc()};
     chars.appendChild(b);
   });
+  showDesc();
 }
 function applyLang(){
   document.documentElement.lang=lang;
@@ -780,12 +795,14 @@ $('chatIn').addEventListener('keyup',function(e){e.stopPropagation()});
 $('tutSkip').onclick=function(){markTut();startOnline()};
 $('again').onclick=function(){stopOnline();$('tut').classList.add('hidden');$('over').classList.add('hidden');$('menu').classList.remove('hidden');$('hud').classList.add('hidden')};
 [].forEach.call(document.querySelectorAll('#langs button'),function(b){b.onclick=function(){lang=b.getAttribute('data-l');try{localStorage.setItem('bg3lang',lang)}catch(e){}applyLang()}});
+$('nick').addEventListener('input',function(){try{localStorage.setItem('bg3nick',$('nick').value)}catch(e){}});
 $('nick').addEventListener('keydown',function(e){e.stopPropagation()});
 $('nick').addEventListener('keyup',function(e){e.stopPropagation()});
 
 /* menu backdrop: a few idle birds so the page isn't dead */
 birds=[];seeds=[];parts=[];tNow=0;t0=performance.now()/1000;lastT=t0;
 player={x:CX,y:CY,m:20,alive:false,me:true};
+try{$('nick').value=localStorage.getItem('bg3nick')||''}catch(e){}
 applyLang();
 requestAnimationFrame(loop);
 })();

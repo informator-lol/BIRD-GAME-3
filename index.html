@@ -564,8 +564,8 @@ function doMove(f, bird, k) {
   if (s.h > 0 && k !== 2) return;   // while healing you can only walk (slowly) and dodge with Space; the dodge does not cancel the heal
   var tx = o.x - s.x, ty = o.y - s.y, td = Math.hypot(tx, ty) || 1; tx /= td; ty /= td;
   var il = Math.hypot(s.inx, s.iny), ix = il > .2 ? s.inx / il : 0, iy = il > .2 ? s.iny / il : 0;
-  if (k === 0) { if (s.pcd > 0) return; s.tr = 0; s.p = PK.dur; s.pcd = PK.dur + PK.cd; s.px = il > .2 ? ix : tx; s.py = il > .2 ? iy : ty; }
-  else if (k === 1) { if (s.qcd > 0) return; s.tr = 0; s.q = QD.dur; s.qcd = QD.cd; s.qx = il > .2 ? ix : tx; s.qy = il > .2 ? iy : ty; }
+  if (k === 0) { if (s.pcd > 0) return; s.p = PK.dur; s.pcd = PK.dur + PK.cd; s.px = il > .2 ? ix : tx; s.py = il > .2 ? iy : ty; }
+  else if (k === 1) { if (s.qcd > 0) return; s.q = QD.dur; s.qcd = QD.cd; s.qx = il > .2 ? ix : tx; s.qy = il > .2 ? iy : ty; }
   else if (k === 2) { if (s.scd > 0) return; s.sd = SP.dur; s.scd = SP.cd; s.sx = il > .2 ? ix : -tx; s.sy = il > .2 ? iy : -ty; }
 }
 function pickMove(bird, k) {
@@ -670,7 +670,7 @@ function botThink(f, s, o, dt, bird) {
           s.trw = -1;
         }
       }
-      if (s.tr || s.trw >= 0) calm = 1;
+      if (s.tr) calm = 1;   // (while it is still thinking it keeps fighting)
     }
   } else {
     s.trw = -1;

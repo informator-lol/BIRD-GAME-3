@@ -545,7 +545,7 @@ var mkSide = function (bird, cx, cy) {
     q: 0, qcd: 0, qx: 0, qy: 0, p: 0, pcd: 0, px: 0, py: 0, sd: 0, scd: 0, sx: 0, sy: 0, h: 0, hcd: 0,
     spd: WALK * Math.sqrt(bird.speed || 1), sk: bird.storm || 1,
     tr: 0, trOwn: false, trAge: 0, trw: -1, trNoT: 0,
-    think: .6, saw: 0, did: false, skill: bird.iq !== undefined ? .3 + .65 * bird.iq : .45 + Math.random() * .35, style: bird.kind || 'bal', strafe: Math.random() < .5 ? -1 : 1 };
+    think: .6, saw: 0, did: false, skill: bird.iq !== undefined ? .4 + .55 * bird.iq : .55 + Math.random() * .3, style: bird.kind || 'bal', strafe: Math.random() < .5 ? -1 : 1 };
 };
 function startFight(list, a, b, emit, lesson, storm) {
   var cx = clamp((a.x + b.x) / 2, AW / 2, WORLD - AW / 2), cy = clamp((a.y + b.y) / 2, AH / 2, WORLD - AH / 2);
@@ -637,23 +637,49 @@ function stepFight(f, dt) {
     if (s.p > 0) { s.p -= dt; if (s.p <= 0) { s.p = 0; s.slow = Math.max(s.slow, PK.miss); pushEv(f, 'pm', i, s); } }
   }
 }
-// bot personalities in a duel. near/far: preferred distance (x reach), back: retreat speed, strafe: side-stepping, think: decision speed (lower = faster),
-// dodge: how often it dodges a charge, heal: hp below which it heals, pAtk/pOpen: peck chance normally / when the enemy is open, q: charge appetite,
-// qOpen: charge chance when the enemy is open, lead: aims ahead of a moving enemy (seconds), truce: bonus to accept a truce, offer: hp below which it begs for one
+// bot personalities in a duel. They differ in how they move and when they strike, not just in numbers:
+//   dist: preferred spacing in px, adv: 'always' walks in, 'cd' walks in while the enemy's charge is on cooldown, 'never' waits for you
+//   juke: how hard it side-steps while you can charge, dq/dp: chance to dodge a charge / a peck it reacts to, react: reaction time (seconds, scaled by skill)
+//   pAtk / q: peck / charge appetite per second, pr: peck range, lead: how well it aims ahead, heal / hs: hp below which it heals and the safe distance for it
+//   rage: hp below which it goes all in, flip: seconds between side changes, combo: appetite for dash + peck chains, think: decision speed (lower = faster)
+//   truce: bonus to accept a truce, offer: hp below which it begs for one. punish: only strikes when you are open. camp: stands its ground. kite: hit and run.
 var STY = {
-  bal:    { near: .8, far: .45, back: -.6,  strafe: .55, think: 1,  dodge: 1,   heal: 60, pAtk: .5,  pOpen: .9,  q: 1,   qOpen: 0,  lead: 0,   truce: 0,   offer: 25 },
-  rush:   { near: .6, far: .3,  back: -.35, strafe: .4,  think: .85, dodge: .8, heal: 45, pAtk: .5,  pOpen: .95, q: 1,   qOpen: .35, lead: 0,   truce: -.25, offer: 12 },
-  ambush: { near: 1.6, far: .9, back: -.8,  strafe: .8,  think: .8, dodge: 1.3, heal: 50, pAtk: .12, pOpen: .95, q: .4,  qOpen: .65, lead: .1, truce: 0,   offer: 25 },
-  farm:   { near: 1.8, far: 1.1, back: -1,  strafe: .9,  think: 1.2, dodge: 1.5, heal: 80, pAtk: .2,  pOpen: .6,  q: .3,  qOpen: .3, lead: 0,   truce: .4,  offer: 55 },
-  hunt:   { near: .9, far: .5,  back: -.5,  strafe: .5,  think: .9, dodge: 1.1, heal: 55, pAtk: .55, pOpen: .95, q: 1.5, qOpen: .7, lead: .18, truce: 0,   offer: 25 },
+  bal:    { dist: [100, 180], adv: 'cd',     juke: .8,  dq: .4,  dp: .3,  react: .14, pAtk: 1.6, q: .8,  pr: 140, lead: .9,  heal: 55, hs: 300, rage: 22, flip: [.5, 1.1], combo: .5, think: 1,    truce: 0,    offer: 25 },
+  rush:   { dist: [50, 120],  adv: 'always', juke: .2, dq: .2, dp: .15,  react: .16, pAtk: 1.7, q: 1.1, pr: 150, lead: .6,  heal: 35, hs: 240, rage: 45, flip: [.35, .8], combo: .9, think: .85,  truce: -.25, offer: 10 },
+  ambush: { dist: [190, 270], adv: 'never',  juke: .6,  dq: .65, dp: .5,  react: .09, pAtk: .6,  q: 1.5, pr: 130, lead: 1,   heal: 50, hs: 330, rage: 15, flip: [.6, 1.3], combo: .6, think: .8,   truce: 0,    offer: 25, camp: true },
+  farm:   { dist: [220, 320], adv: 'never',  juke: 1,   dq: .6,  dp: .5,  react: .12, pAtk: .9,  q: 1.1,  pr: 110, lead: .8,  heal: 80, hs: 320, rage: 0,  flip: [.4, .9],  combo: .2, think: 1.1,  truce: .4,   offer: 55, kite: true },
+  hunt:   { dist: [90, 160],  adv: 'cd',     juke: .5,  dq: .45, dp: .35, react: .1,  pAtk: 1.8, q: 1.6, pr: 145, lead: 1.25, heal: 55, hs: 300, rage: 30, flip: [.4, .9],  combo: .8, think: .9,   truce: 0,    offer: 25 },
+  duel:   { dist: [150, 230], adv: 'never',  juke: .9,  dq: .75, dp: .65, react: .08, pAtk: 1.2, q: 1,   pr: 130, lead: 1,   heal: 60, hs: 320, rage: 18, flip: [.45, 1],  combo: 1,  think: .8,   truce: 0,    offer: 20, punish: true },
+  brute:  { dist: [30, 90],   adv: 'always', juke: 0,   dq: .04, dp: .04, react: .24, pAtk: 1.9, q: .3,  pr: 120, lead: .3,  heal: 30, hs: 200, rage: 60, flip: [.7, 1.4], combo: .1, think: .95,  truce: -.4,  offer: 8 },
+  kite:   { dist: [230, 330], adv: 'never',  juke: 1,   dq: .6,  dp: .45, react: .1,  pAtk: 1.2, q: 2.2, pr: 125, lead: 1.1, heal: 65, hs: 330, rage: 10, flip: [.35, .8], combo: .3, think: .85,  truce: .1,   offer: 30, kite: true },
 };
-function pickKind() { var r = Math.random() * 100; return r < 22 ? 'rush' : r < 42 ? 'ambush' : r < 64 ? 'farm' : r < 80 ? 'hunt' : 'bal'; }
-// bots: walk up, strafe, charge from a distance, peck when close, and sometimes dodge a charge they saw coming. Each bot has a style (STY) and a skill (its IQ).
+STY.trick = STY.bal;   // a trickster swaps between the other styles every few seconds (see botThink)
+var TRICKS = ['rush', 'ambush', 'duel', 'kite', 'bal', 'brute', 'hunt'];
+function pickKind() { var r = Math.random() * 100; return r < 14 ? 'rush' : r < 25 ? 'ambush' : r < 34 ? 'farm' : r < 46 ? 'hunt' : r < 60 ? 'bal' : r < 73 ? 'duel' : r < 84 ? 'brute' : r < 93 ? 'kite' : 'trick'; }
+// aim at where the enemy will be (spd = how fast my move travels, lead 0..1 = how much of that prediction I use, err = aiming mistake in radians)
+function aimAt(s, o, spd, lead, err) {
+  var dd = Math.hypot(o.x - s.x, o.y - s.y) || 1, t = Math.min(.5, dd / spd) * lead;
+  var ax = o.x + (o.vx + o.kx) * t - s.x, ay = o.y + (o.vy + o.ky) * t - s.y, al = Math.hypot(ax, ay) || 1;
+  ax /= al; ay /= al;
+  if (err) { var c = Math.cos(err), sn = Math.sin(err), nx = ax * c - ay * sn; ay = ax * sn + ay * c; ax = nx; }
+  return [ax, ay];
+}
+// how likely a charge along direction a is to connect: a target that slides sideways, or still has a dodge ready, is harder to hit
+function chargeOdds(o, a) {
+  var lv = Math.abs((o.vx + o.kx) * a[1] - (o.vy + o.ky) * a[0]);
+  var c = clamp(1 - lv / 320, .12, 1);
+  if (o.scd <= 0 && o.stun <= 0) c *= .75;
+  return c;
+}
+// bots read the fight: they see your cooldowns, side-step while your charge is ready, only walk in when it is not, dodge along the line of your attack,
+// punish every miss with dash + peck combos, protect a lead near the end and go all in when behind. Style (STY) and skill (the bird's IQ) make each one different.
 function botThink(f, s, o, dt, bird) {
   if (f.phase !== 'go') { s.inx = s.iny = 0; return; }
-  var P = STY[s.style] || STY.bal;
+  if (s.sq === undefined) { s.sq = 0; s.sp = 0; s.dq = false; s.dp = false; s.k = s.strafe || 1; s.flipT = 0; s.dgT = 0; s.dgx = 0; s.dgy = 0; s.idle = 0; s.lh = s.hp; s.lo = o.hp; s.qT = 0; s.wo = false; s.sub = ''; s.subT = 0; s.runT = 0; }
+  var P = STY[s.style] || STY.bal, sk = s.skill;
+  if (s.style === 'trick') { s.subT -= dt; if (!s.sub || s.subT <= 0) { s.sub = TRICKS[(Math.random() * TRICKS.length) | 0]; s.subT = 2.5 + Math.random() * 3.5; } P = STY[s.sub]; }
   // truce: a bot sometimes accepts an offer (more likely when hurt), and a badly beaten bot sometimes asks for one
-  var calm = 0;   // 1: stand still, 2: back off. Either way the bot still dodges a charge it sees coming
+  var calm = 0;   // 1: stand still, 2: back off. Either way the bot still dodges what it sees coming
   if (s.trNoT > 0) s.trNoT -= dt;
   if (s.tr) {
     calm = s.trOwn ? 2 : 1;
@@ -676,29 +702,86 @@ function botThink(f, s, o, dt, bird) {
     s.trw = -1;
     if (s.hp < P.offer && o.hp > s.hp + 30 && s.trNoT <= 0 && Math.random() < dt * .5) { s.tr = 1; s.trOwn = true; s.trAge = 0; calm = 2; }
   }
-  var tx = o.x - s.x, ty = o.y - s.y, d = Math.hypot(tx, ty) || 1, ux = tx / d, uy = ty / d, reach = AR * 2 + PK.reach;
+  var tx = o.x - s.x, ty = o.y - s.y, d = Math.hypot(tx, ty) || 1, ux = tx / d, uy = ty / d;
   s.think -= dt;
+  if (s.hp !== s.lh || o.hp !== s.lo) { if (o.hp < s.lo && P.kite) s.runT = 1.2; s.idle = 0; s.lh = s.hp; s.lo = o.hp; } else s.idle += dt;   // hit and run after landing a hit
+  if (s.runT > 0) s.runT -= dt;
+  var left = FLIMIT - f.t, impatient = s.idle > 6, safe = left < 16 && s.hp > o.hp + 6 && s.hp > 18, allIn = left < 9 && s.hp <= o.hp, rage = s.hp <= P.rage;
+  var open = o.slow > .25 || o.stun > 0, oRec = o.pcd > .22, eQ = o.qcd <= 0 && o.stun <= 0 && o.q <= 0, rt = P.react * (1.35 - sk);
+  // --- reactive defence: read the line of the attack and step out of it (a charge needs a sideways dash, a peck can be side-stepped) ---
   if (o.q > 0) {
-    s.saw += dt;
-    if (!s.did && s.saw > .18 + (1 - s.skill) * .35) {
-      s.did = true;
-      if (Math.random() < clamp((.3 + s.skill * .55) * P.dodge, 0, .97) && s.scd <= 0) { var sg = Math.random() < .5 ? -1 : 1; s.inx = -uy * sg; s.iny = ux * sg; doMove(f, bird, 2); }
+    s.sq += dt;
+    if (!s.dq && s.sq >= rt) {
+      s.dq = true;
+      var qrx = s.x - o.x, qry = s.y - o.y, qal = qrx * o.qx + qry * o.qy, qlt = qrx * o.qy - qry * o.qx;
+      if (qal > 0 && Math.abs(qlt) < AR * 2 + 24 && Math.random() < clamp(P.dq + sk * .5, 0, .96)) {
+        var qsg = qlt >= 0 ? 1 : -1; s.dgx = o.qy * qsg; s.dgy = -o.qx * qsg; s.inx = s.dgx; s.iny = s.dgy; s.dgT = .3;
+        if (s.scd <= 0) doMove(f, bird, 2);
+      }
     }
-  } else { s.saw = 0; s.did = false; }
+  } else { s.sq = 0; s.dq = false; }
+  if (o.p > 0) {
+    s.sp += dt;
+    if (!s.dp && s.sp >= rt * .7) {
+      s.dp = true;
+      var prx = s.x - o.x, pry = s.y - o.y, pal = prx * o.px + pry * o.py, plt = prx * o.py - pry * o.px;
+      if (pal > 0 && pal < 240 && Math.abs(plt) < AR * 2 + 40 && Math.random() < clamp(P.dp + sk * .45, 0, .95)) {
+        var psg = plt >= 0 ? 1 : -1; s.dgx = o.py * psg; s.dgy = -o.px * psg; s.inx = s.dgx; s.iny = s.dgy; s.dgT = .25;
+        if (s.scd <= 0) doMove(f, bird, 2);
+      }
+    }
+  } else { s.sp = 0; s.dp = false; }
   if (calm) { s.inx = calm === 2 ? -ux * .6 : 0; s.iny = calm === 2 ? -uy * .6 : 0; return; }   // truce talk: stand or back off, but dodges above still happen
-  if (s.h > 0) { s.inx = -ux * .8; s.iny = -uy * .8; return; }   // healing: back off (a healing bot can still dodge a charge)
-  var want = d > reach * P.near ? 1 : (d < reach * P.far ? P.back : 0);
-  if (P.near > 1 && (o.slow > 0 || o.stun > 0)) want = 1;   // patient styles jump in the moment the enemy is open
-  s.inx = ux * want - uy * s.strafe * P.strafe; s.iny = uy * want + ux * s.strafe * P.strafe;
+  if (s.dgT > 0) { s.dgT -= dt; s.inx = s.dgx; s.iny = s.dgy; return; }                          // finish the side-step
+  if (s.qT > 0) {   // follow-up of a dash: peck as it ends
+    s.qT -= dt;
+    if (s.qT <= 0 && s.pcd <= 0 && d < 200) { var fa = aimAt(s, o, 480, .8, 0); s.inx = fa[0]; s.iny = fa[1]; doMove(f, bird, 0); return; }
+  }
+  if (s.h > 0) { s.inx = -ux * .8; s.iny = -uy * .8; return; }   // healing: back off (a healing bot can still dodge)
+  // --- movement: where does it want to stand? ---
+  var dmin = P.dist[0], dmax = P.dist[1], want;
+  if (safe) want = d < 360 ? -1 : 0;                                                      // protecting a lead: stay away
+  else if (open) want = d > 60 ? 1 : 0;                                                   // the enemy missed or is hit: go get it
+  else if (s.runT > 0) want = d < 320 ? -1 : 0;
+  else if (P.adv === 'always' || impatient || allIn || rage) want = d > dmax ? 1 : (d < dmin ? -.5 : 0);
+  else if (P.adv === 'cd') want = !eQ ? (d > dmax ? 1 : (d < dmin ? -.6 : 0)) : (d > 260 ? .45 : (d < dmin ? -.8 : 0));   // walk in only while your charge is on cooldown
+  else want = d < dmin ? -1 : (d > dmax + 140 && !P.camp ? .5 : 0);
+  s.flipT -= dt; if (s.flipT <= 0) { s.k = -s.k; s.flipT = P.flip[0] + Math.random() * (P.flip[1] - P.flip[0]); }
+  var jk = P.juke * ((eQ && d < 470 && d > 80) ? 1 : .3);   // side-step hard while the enemy can charge
+  if (want > .9) jk *= .55; if (open) jk *= .3; if (P.camp && want === 0) jk *= .4;
+  var mx = ux * want - uy * s.k * jk, my = uy * want + ux * s.k * jk, mg = AR * 2.4;
+  if ((s.x < mg && mx < 0) || (s.x > AW - mg && mx > 0) || (s.y < mg && my < 0) || (s.y > AH - mg && my > 0)) { s.k = -s.k; s.flipT = .5; }   // do not get pinned on a wall
+  mx += clamp((mg - s.x) / mg, 0, 1) * 1.3 - clamp((s.x - (AW - mg)) / mg, 0, 1) * 1.3;
+  my += clamp((mg - s.y) / mg, 0, 1) * 1.3 - clamp((s.y - (AH - mg)) / mg, 0, 1) * 1.3;
+  var ml = Math.hypot(mx, my); if (ml > 1) { mx /= ml; my /= ml; }
+  s.inx = mx; s.iny = my;
+  // --- decisions ---
   if (s.think <= 0) {
-    s.think = (.25 + Math.random() * (.9 - s.skill * .5)) * P.think;
-    if (Math.random() < .2) s.strafe = -s.strafe;
-    var open = o.slow > 0 || o.stun > 0;
-    var ax = o.x + (o.vx + o.kx) * P.lead * s.skill - s.x, ay = o.y + (o.vy + o.ky) * P.lead * s.skill - s.y, al = Math.hypot(ax, ay) || 1;
-    s.inx = ax / al; s.iny = ay / al;   // aim at the enemy (good hunters aim ahead of a moving one)
-    if (s.hcd <= 0 && s.hp <= P.heal && d > 220 && Math.random() < .5) { doMove(f, bird, 3); s.inx = -ux; s.iny = -uy; }
-    else if (s.qcd <= 0 && d > 200 && d < 440 && Math.random() < Math.max((.35 + s.skill * .35) * P.q, open ? P.qOpen : 0)) doMove(f, bird, 1);
-    else if (s.pcd <= 0 && d < reach + 8 && Math.random() < (open ? P.pOpen : P.pAtk)) doMove(f, bird, 0);
+    var ti = (.06 + (1 - sk) * .26 + Math.random() * .07) * P.think;
+    if (open && !s.wo) ti = Math.min(ti, .03 + (1 - sk) * .1);   // spot an opening fast
+    s.wo = open; s.think = ti;
+    var rate = function (r) { return Math.random() < 1 - Math.exp(-r * Math.max(ti, .05)); };
+    var mul = (rage ? 1.8 : 1) * (.65 + .6 * sk), cs = -((o.vx + o.kx) * ux + (o.vy + o.ky) * uy);   // cs: how fast the enemy is coming at me
+    if (cs > 120 && P.camp) mul *= 2.2;                                           // an ambusher strikes when you walk into it
+    if (s.hcd <= 0 && s.h <= 0 && s.hp <= P.heal && s.hp <= 78 && !rage && ((d > P.hs && (!eQ || o.slow > .8 || d > 420)) || (o.stun > .2 && d > 200)) && rate(2.5)) {
+      doMove(f, bird, 3); s.inx = -ux; s.iny = -uy; return;
+    }
+    if (o.stun > .08 && d > 100 && d < 300 && s.scd <= 0 && s.pcd <= 0 && rate(P.combo * 12)) {   // combo: dash in while the enemy is stunned, peck as the dash ends
+      var ca = aimAt(s, o, 780, .9, 0); s.inx = ca[0]; s.iny = ca[1]; doMove(f, bird, 2); s.qT = .15; return;
+    }
+    var perr = (Math.random() - .5) * (1 - sk) * .5;
+    if (s.pcd <= 0 && d <= P.pr) {
+      var pr = P.pAtk * mul * (open ? 3.2 : oRec ? 2.2 : 1) * (o.q > 0 ? .2 : 1) * (P.punish && !open && !oRec && !rage ? .25 : 1) * (d < 100 ? 1.2 : .8);
+      if (rate(pr)) { var pa = aimAt(s, o, 480, P.lead * (.3 + .7 * sk), perr); s.inx = pa[0]; s.iny = pa[1]; doMove(f, bird, 0); return; }
+    }
+    if (s.qcd <= 0 && d > 130 && d < 440 && s.q <= 0) {
+      var qa = aimAt(s, o, 1050, P.lead * (.4 + .6 * sk), perr), qc = open ? 1 : chargeOdds(o, qa);
+      var qr = P.q * mul * (open ? 7 : .9) * qc * qc * (d < 200 && !open ? .5 : 1) * (P.punish && !open ? .35 : 1);
+      if (rate(qr)) { s.inx = qa[0]; s.iny = qa[1]; doMove(f, bird, 1); return; }
+    }
+    if (P.adv === 'always' && !open && d > 190 && d < 330 && s.scd <= 0 && s.pcd <= 0 && rate(.35 * P.combo)) {   // rushers close the gap with a dash
+      var ga = aimAt(s, o, 780, .6, 0); s.inx = ga[0]; s.iny = ga[1]; doMove(f, bird, 2); s.qT = .15; return;
+    }
   }
 }
 // truce: both walk away alive, a little smaller the more health they lost (100 hp = no change, 0 hp = -30% mass)
@@ -918,7 +1001,7 @@ function start(isTut){
     var p=spawnPos(),nm;do{nm=NAMES[(Math.random()*NAMES.length)|0]}while(used[nm]);used[nm]=1;
     birds.push({me:false,x:p.x,y:p.y,vx:0,vy:0,m:rnd(14,38),e:AIE[(Math.random()*AIE.length)|0],name:nm,alive:true,
       speed:rnd(.85,1.15),storm:1,dashT:0,dashCd:rnd(0,3),cdMax:2,kills:0,
-      aggr:rnd(.2,1),risk:rnd(.2,1),kind:pickKind(),iq:rnd(.1,1),flank:Math.random()<.5?-1:1,orbit:Math.random()<.5?-1:1,noRisk:0,wx:p.x,wy:p.y,wt:0});
+      aggr:rnd(.2,1),risk:rnd(.2,1),kind:pickKind(),iq:rnd(.3,1),flank:Math.random()<.5?-1:1,orbit:Math.random()<.5?-1:1,noRisk:0,wx:p.x,wy:p.y,wt:0});
   }
   if(!isTut){var bestD=-1,bp=null;
     for(var si=0;si<10;si++){var cx=CX+rnd(-500,500),cy=CY+rnd(-500,500),md=1e9;
@@ -1346,7 +1429,7 @@ function update(dt){
       var free2=NAMES.filter(function(n){return !used2[n]});
       var rx=CX+Math.cos(ra2)*rr2,ry=CY+Math.sin(ra2)*rr2;
       birds.push({me:false,x:rx,y:ry,vx:0,vy:0,m:rnd(9,13),e:AIE[(Math.random()*AIE.length)|0],name:free2.length?free2[(Math.random()*free2.length)|0]:'Bot'+((Math.random()*900+100)|0),alive:true,
-        speed:rnd(.85,1.15),storm:1,dashT:0,dashCd:rnd(0,3),cdMax:2,kills:0,aggr:rnd(.2,1),risk:rnd(.2,1),kind:pickKind(),iq:rnd(.1,1),flank:Math.random()<.5?-1:1,orbit:Math.random()<.5?-1:1,noRisk:0,wx:rx,wy:ry,wt:0});
+        speed:rnd(.85,1.15),storm:1,dashT:0,dashCd:rnd(0,3),cdMax:2,kills:0,aggr:rnd(.2,1),risk:rnd(.2,1),kind:pickKind(),iq:rnd(.3,1),flank:Math.random()<.5?-1:1,orbit:Math.random()<.5?-1:1,noRisk:0,wx:rx,wy:ry,wt:0});
     }
   }
 

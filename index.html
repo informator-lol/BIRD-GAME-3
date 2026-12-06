@@ -409,7 +409,7 @@ function muInit(){
   MU.bus={play:AC.createGain(),fight:AC.createGain(),storm:AC.createGain()};
   MU.bus.play.gain.value=0;MU.bus.fight.gain.value=0;MU.bus.storm.gain.value=0;
   MU.lp=AC.createBiquadFilter();MU.lp.type='lowpass';MU.lp.frequency.value=18000;MU.lp.Q.value=.4;   /* the storm muffles the music */
-  MU.bus.play.connect(MU.lp);MU.bus.fight.connect(MU.lp);MU.lp.connect(MU.mg);
+  MU.bus.play.connect(MU.lp);MU.bus.fight.connect(MU.lp);MU.mus=AC.createGain();MU.mus.gain.value=2.6;MU.lp.connect(MU.mus);MU.mus.connect(MU.mg);   /* music has its own level, louder than the wind */
   try{   /* storm duel bus: dry + a dark echo (delay ~ 3/8 of a beat at fight tempo) */
     var ed=AC.createDelay(1.5),ef=AC.createGain(),el=AC.createBiquadFilter(),ew=AC.createGain();
     ed.delayTime.value=.27;ef.gain.value=.45;el.type='lowpass';el.frequency.value=2200;ew.gain.value=.6;
@@ -535,14 +535,15 @@ function muWake(){
 function muSync(){   /* called every frame: pick calm or fight music */
   var f=!!(view&&!view.over);
   var sf=!!(f&&view.st);
-  if(MU.mg)muSet(f?(sf?'storm':'fight'):'play');
+  if(MU.st>.5)MU.sm=true;else if(MU.st<.15)MU.sm=false;   /* outside the circle the tense storm track plays (with a little hysteresis at the edge) */
+  if(MU.mg)muSet(f?(sf?'storm':'fight'):(MU.sm?'storm':'play'));
   MU.hp=!!(f&&view.me&&view.o&&(view.me.hp<=40||view.o.hp<=40));
   /* storm: outside the circle the music slowly dulls and the wind comes in; back inside it clears up again */
   var now=performance.now(),dt=Math.min(.1,Math.max(0,(now-(MU.lt||now))/1000));MU.lt=now;
   var out=!!(running&&!f&&player&&player.alive&&Math.hypot(player.x-CX,player.y-CY)>curZone());
   MU.stT=sf?.3:(out?1:0);   /* storm duel: wind + a softly dulled mix */
   MU.st+=(MU.stT-MU.st)*Math.min(1,dt*(out?1.6:1.3));if(Math.abs(MU.stT-MU.st)<.003)MU.st=MU.stT;
-  if(MU.mg&&MU.lp){var tt=AC.currentTime;MU.lp.frequency.setTargetAtTime(18000*Math.pow(600/18000,MU.st),tt,.08);if(MU.wg)MU.wg.gain.setTargetAtTime(sf?.1:MU.st*(.03+.05*(windS||0)),tt,.15)}
+  if(MU.mg&&MU.lp){var tt=AC.currentTime;MU.lp.frequency.setTargetAtTime(18000*Math.pow(2800/18000,MU.st),tt,.08);if(MU.wg)MU.wg.gain.setTargetAtTime(sf?.025:MU.st*(.01+.018*(windS||0)),tt,.15)}
   var pb=document.getElementById('pbtn');if(pb){var ph=(f||!running)?'hidden':'';if(pb.style.visibility!==ph)pb.style.visibility=ph}
   var mb=document.getElementById('mus');if(mb){var hid=f?'hidden':'';if(mb.style.visibility!==hid)mb.style.visibility=hid}
 }

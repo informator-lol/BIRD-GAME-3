@@ -1518,7 +1518,7 @@ function update(dt){
       var sd=seeds[q],ddx=sd.x-b.x,ddy=sd.y-b.y;
       if(ddx*ddx+ddy*ddy<(r+4)*(r+4)){
         b.m+=sd.v;if(b.me&&tut)tut.eaten++;if(b.me&&Math.random()<.5)chirp();
-        seeds[q]=mkSeed(Math.max(80,zr));
+        seeds[q]=mkSeed(Math.max(700,zr));
       }
     }
   }

@@ -755,7 +755,7 @@ function botThink(f, s, o, dt, bird) {
   if (s.hp !== s.lh || o.hp !== s.lo) { if (o.hp < s.lo && P.kite) s.runT = 1.2; s.idle = 0; s.lh = s.hp; s.lo = o.hp; } else s.idle += dt;   // hit and run after landing a hit
   if (s.runT > 0) s.runT -= dt;
   var left = FLIMIT - f.t, impatient = s.idle > 6, safe = left < 16 && s.hp > o.hp + 6 && s.hp > 18, allIn = left < 9 && s.hp <= o.hp, rage = s.hp <= P.rage;
-  var open = o.slow > .25 || o.stun > 0, oRec = o.pcd > .22, eQ = o.qcd <= 0 && o.stun <= 0 && o.q <= 0, rt = P.react * (1.35 - sk);
+  var open = o.slow > .25 || o.stun > 0, oRec = o.pcd > .22, eQ = o.qcd <= 0 && o.stun <= 0 && o.q <= 0, rt = P.react * (1.35 - sk) * 1.7 + .08;
   var plead = s.tr && s.trOwn;   // asking for a truce but still fighting
   var surv = !allIn && (plead || (s.hp < 40 && o.hp > s.hp + 5 && P !== STY.brute));   // survival mode (brutes never run)
   // --- reactive defence: read the line of the attack and step out of it (a charge needs a sideways dash, a peck can be side-stepped) ---
@@ -764,7 +764,7 @@ function botThink(f, s, o, dt, bird) {
     if (!s.dq && s.sq >= rt) {
       s.dq = true;
       var qrx = s.x - o.x, qry = s.y - o.y, qal = qrx * o.qx + qry * o.qy, qlt = qrx * o.qy - qry * o.qx;
-      if (qal > 0 && Math.abs(qlt) < AR * 2 + 24 && Math.random() < clamp((P.dq + sk * .5) * Math.min(1, s.lv), 0, .96)) {
+      if (qal > 0 && Math.abs(qlt) < AR * 2 + 24 && Math.random() < clamp((P.dq + sk * .5) * .55 * Math.min(1, s.lv), 0, .6)) {
         var qsg = qlt >= 0 ? 1 : -1; s.dgx = o.qy * qsg; s.dgy = -o.qx * qsg; s.inx = s.dgx; s.iny = s.dgy; s.dgT = .3;
         if (s.scd <= 0) doMove(f, bird, 2);
       }
@@ -775,7 +775,7 @@ function botThink(f, s, o, dt, bird) {
     if (!s.dp && s.sp >= rt * .7) {
       s.dp = true;
       var prx = s.x - o.x, pry = s.y - o.y, pal = prx * o.px + pry * o.py, plt = prx * o.py - pry * o.px;
-      if (pal > 0 && pal < 240 && Math.abs(plt) < AR * 2 + 40 && Math.random() < clamp((P.dp + sk * .45) * Math.min(1, s.lv), 0, .95)) {
+      if (pal > 0 && pal < 240 && Math.abs(plt) < AR * 2 + 40 && Math.random() < clamp((P.dp + sk * .45) * .5 * Math.min(1, s.lv), 0, .55)) {
         var psg = plt >= 0 ? 1 : -1; s.dgx = o.py * psg; s.dgy = -o.px * psg; s.inx = s.dgx; s.iny = s.dgy; s.dgT = .25;
         if (s.scd <= 0) doMove(f, bird, 2);
       }
@@ -809,20 +809,20 @@ function botThink(f, s, o, dt, bird) {
   s.inx = mx; s.iny = my;
   // --- decisions ---
   if (s.think <= 0) {
-    var ti = (.06 + (1 - sk) * .26 + Math.random() * .07) * P.think;
+    var ti = (.06 + (1 - sk) * .26 + Math.random() * .07) * P.think * 1.4;
     if (open && !s.wo) ti = Math.min(ti, .03 + (1 - sk) * .1);   // spot an opening fast
     s.wo = open; s.think = ti;
     var rate = function (r) { return Math.random() < 1 - Math.exp(-r * Math.max(ti, .05)); };
     var mul = (rage ? 1.8 : 1) * (.65 + .6 * sk) * (surv && (open || oRec || d < 140) ? 1.7 : 1) * s.lv, cs = -((o.vx + o.kx) * ux + (o.vy + o.ky) * uy);   // cs: how fast the enemy is coming at me
     if (cs > 120 && P.camp) mul *= 2.2;                                           // an ambusher strikes when you walk into it
-    if (s.hcd <= 0 && s.h <= 0 && s.hp <= (surv ? 78 : P.heal) && s.hp <= 78 && (!rage || surv) && ((d > P.hs * (surv ? .75 : 1) && (!eQ || o.slow > .8 || d > 420)) || (o.stun > .2 && d > 200)) && rate(surv ? 4 : 2.5)) {
+    if (s.hcd <= 0 && s.h <= 0 && s.hp <= (surv ? 60 : Math.min(P.heal, 45)) && s.hp <= 60 && (!rage || surv) && ((d > P.hs * (surv ? .75 : 1) && (!eQ || o.slow > .8 || d > 420)) || (o.stun > .2 && d > 200)) && rate(surv ? 1.5 : .9)) {
       doMove(f, bird, 3); s.inx = -ux; s.iny = -uy; return;
     }
     if (o.stun > .08 && d > 100 && d < 300 && s.scd <= 0 && s.pcd <= 0 && rate(P.combo * 12)) {   // combo: dash in while the enemy is stunned, peck as the dash ends
       var ca = aimAt(s, o, 780, .9, 0); s.inx = ca[0]; s.iny = ca[1]; doMove(f, bird, 2); s.qT = .15; return;
     }
-    var perr = (Math.random() - .5) * (1 - sk) * .5;
-    if (breathE(s) < .05) s.ign = Math.random() < (1 - sk) * .8 + (rage ? .2 : 0);   // each time it has caught its breath, a clumsy / enraged bot may decide to ignore its breath this round and overdo it
+    var perr = (Math.random() - .5) * ((1 - sk) * .5 + .35);
+    if (breathE(s) < .05) s.ign = Math.random() < (1 - sk) * 1.1 + .15 + (rage ? .2 : 0);   // each time it has caught its breath, a clumsy / enraged bot may decide to ignore its breath this round and overdo it
     if (s.pcd <= 0 && s.lk <= 0 && (s.ign || breathE(s) < (open ? .3 : rage ? .22 : .1)) && d <= P.pr) {   // out of breath: a bot stops pecking until it has recovered (a bigger opening or rage makes it push on a little longer)
       var pr = P.pAtk * mul * (1 - .85 * breathE(s)) * (open ? 3.2 : oRec ? 2.2 : 1) * (o.q > 0 ? .2 : 1) * (P.punish && !open && !oRec && !rage && !(surv && d < 140) ? .25 : 1) * (d < 100 ? 1.2 : .8);
       if (rate(pr)) { var pa = aimAt(s, o, 480, P.lead * (.3 + .7 * sk), perr); s.inx = pa[0]; s.iny = pa[1]; doMove(f, bird, 0); return; }

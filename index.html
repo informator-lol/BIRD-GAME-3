@@ -682,7 +682,7 @@ function botThink(f, s, o, dt, bird) {
   var calm = 0;   // 1: stand still, 2: back off. Either way the bot still dodges what it sees coming
   if (s.trNoT > 0) s.trNoT -= dt;
   if (s.tr) {
-    calm = s.trOwn ? 2 : 1;
+    calm = s.trOwn ? 0 : 1;   // own offer: keep fighting; only the one who ACCEPTED stands still
     if (s.trOwn) { s.trAge += dt; if (s.trAge > 3.5) { s.tr = 0; s.trOwn = false; s.trNoT = 12; calm = 0; } }   // nobody took the offer: back to fighting
     else if (!o.tr) { s.tr = 0; calm = 0; }
   } else if (o.tr) {
@@ -700,7 +700,7 @@ function botThink(f, s, o, dt, bird) {
     }
   } else {
     s.trw = -1;
-    if (s.hp < P.offer && o.hp > s.hp + 30 && s.trNoT <= 0 && Math.random() < dt * .5) { s.tr = 1; s.trOwn = true; s.trAge = 0; calm = 2; }
+    if (s.hp < P.offer && o.hp > s.hp + 30 && s.trNoT <= 0 && Math.random() < dt * .5) { s.tr = 1; s.trOwn = true; s.trAge = 0; }
   }
   var tx = o.x - s.x, ty = o.y - s.y, d = Math.hypot(tx, ty) || 1, ux = tx / d, uy = ty / d;
   s.think -= dt;
@@ -708,6 +708,8 @@ function botThink(f, s, o, dt, bird) {
   if (s.runT > 0) s.runT -= dt;
   var left = FLIMIT - f.t, impatient = s.idle > 6, safe = left < 16 && s.hp > o.hp + 6 && s.hp > 18, allIn = left < 9 && s.hp <= o.hp, rage = s.hp <= P.rage;
   var open = o.slow > .25 || o.stun > 0, oRec = o.pcd > .22, eQ = o.qcd <= 0 && o.stun <= 0 && o.q <= 0, rt = P.react * (1.35 - sk);
+  var plead = s.tr && s.trOwn;   // asking for a truce but still fighting
+  var surv = !allIn && (plead || (s.hp < 40 && o.hp > s.hp + 5 && P !== STY.brute));   // survival mode (brutes never run)
   // --- reactive defence: read the line of the attack and step out of it (a charge needs a sideways dash, a peck can be side-stepped) ---
   if (o.q > 0) {
     s.sq += dt;
@@ -731,7 +733,7 @@ function botThink(f, s, o, dt, bird) {
       }
     }
   } else { s.sp = 0; s.dp = false; }
-  if (calm) { s.inx = calm === 2 ? -ux * .6 : 0; s.iny = calm === 2 ? -uy * .6 : 0; return; }   // truce talk: stand or back off, but dodges above still happen
+  if (calm) { s.inx = 0; s.iny = 0; return; }   // truce talk: stand or back off, but dodges above still happen
   if (s.dgT > 0) { s.dgT -= dt; s.inx = s.dgx; s.iny = s.dgy; return; }                          // finish the side-step
   if (s.qT > 0) {   // follow-up of a dash: peck as it ends
     s.qT -= dt;
@@ -741,13 +743,15 @@ function botThink(f, s, o, dt, bird) {
   // --- movement: where does it want to stand? ---
   var dmin = P.dist[0], dmax = P.dist[1], want;
   if (safe) want = d < 360 ? -1 : 0;                                                      // protecting a lead: stay away
-  else if (open) want = d > 60 ? 1 : 0;                                                   // the enemy missed or is hit: go get it
+  else if (open) want = d > 60 ? 1 : 0;
+  else if (surv) want = d < 130 ? 0 : (d < 360 ? -1 : 0);   // keep distance; if cornered up close, stand and fight                                                   // the enemy missed or is hit: go get it
   else if (s.runT > 0) want = d < 320 ? -1 : 0;
   else if (P.adv === 'always' || impatient || allIn || rage) want = d > dmax ? 1 : (d < dmin ? -.5 : 0);
   else if (P.adv === 'cd') want = !eQ ? (d > dmax ? 1 : (d < dmin ? -.6 : 0)) : (d > 260 ? .45 : (d < dmin ? -.8 : 0));   // walk in only while your charge is on cooldown
   else want = d < dmin ? -1 : (d > dmax + 140 && !P.camp ? .5 : 0);
   s.flipT -= dt; if (s.flipT <= 0) { s.k = -s.k; s.flipT = P.flip[0] + Math.random() * (P.flip[1] - P.flip[0]); }
   var jk = P.juke * ((eQ && d < 470 && d > 80) ? 1 : .3);   // side-step hard while the enemy can charge
+  if (surv) jk = Math.max(jk, .9);   // dodge actively
   if (want > .9) jk *= .55; if (open) jk *= .3; if (P.camp && want === 0) jk *= .4;
   var mx = ux * want - uy * s.k * jk, my = uy * want + ux * s.k * jk, mg = AR * 2.4;
   if ((s.x < mg && mx < 0) || (s.x > AW - mg && mx > 0) || (s.y < mg && my < 0) || (s.y > AH - mg && my > 0)) { s.k = -s.k; s.flipT = .5; }   // do not get pinned on a wall
@@ -761,9 +765,9 @@ function botThink(f, s, o, dt, bird) {
     if (open && !s.wo) ti = Math.min(ti, .03 + (1 - sk) * .1);   // spot an opening fast
     s.wo = open; s.think = ti;
     var rate = function (r) { return Math.random() < 1 - Math.exp(-r * Math.max(ti, .05)); };
-    var mul = (rage ? 1.8 : 1) * (.65 + .6 * sk), cs = -((o.vx + o.kx) * ux + (o.vy + o.ky) * uy);   // cs: how fast the enemy is coming at me
+    var mul = (rage ? 1.8 : 1) * (.65 + .6 * sk) * (surv && (open || oRec || d < 140) ? 1.7 : 1), cs = -((o.vx + o.kx) * ux + (o.vy + o.ky) * uy);   // cs: how fast the enemy is coming at me
     if (cs > 120 && P.camp) mul *= 2.2;                                           // an ambusher strikes when you walk into it
-    if (s.hcd <= 0 && s.h <= 0 && s.hp <= P.heal && s.hp <= 78 && !rage && ((d > P.hs && (!eQ || o.slow > .8 || d > 420)) || (o.stun > .2 && d > 200)) && rate(2.5)) {
+    if (s.hcd <= 0 && s.h <= 0 && s.hp <= (surv ? 78 : P.heal) && s.hp <= 78 && (!rage || surv) && ((d > P.hs * (surv ? .75 : 1) && (!eQ || o.slow > .8 || d > 420)) || (o.stun > .2 && d > 200)) && rate(surv ? 4 : 2.5)) {
       doMove(f, bird, 3); s.inx = -ux; s.iny = -uy; return;
     }
     if (o.stun > .08 && d > 100 && d < 300 && s.scd <= 0 && s.pcd <= 0 && rate(P.combo * 12)) {   // combo: dash in while the enemy is stunned, peck as the dash ends
@@ -771,7 +775,7 @@ function botThink(f, s, o, dt, bird) {
     }
     var perr = (Math.random() - .5) * (1 - sk) * .5;
     if (s.pcd <= 0 && d <= P.pr) {
-      var pr = P.pAtk * mul * (open ? 3.2 : oRec ? 2.2 : 1) * (o.q > 0 ? .2 : 1) * (P.punish && !open && !oRec && !rage ? .25 : 1) * (d < 100 ? 1.2 : .8);
+      var pr = P.pAtk * mul * (open ? 3.2 : oRec ? 2.2 : 1) * (o.q > 0 ? .2 : 1) * (P.punish && !open && !oRec && !rage && !(surv && d < 140) ? .25 : 1) * (d < 100 ? 1.2 : .8);
       if (rate(pr)) { var pa = aimAt(s, o, 480, P.lead * (.3 + .7 * sk), perr); s.inx = pa[0]; s.iny = pa[1]; doMove(f, bird, 0); return; }
     }
     if (s.qcd <= 0 && d > 130 && d < 440 && s.q <= 0) {

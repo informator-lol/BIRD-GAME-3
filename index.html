@@ -822,7 +822,8 @@ function botThink(f, s, o, dt, bird) {
       var ca = aimAt(s, o, 780, .9, 0); s.inx = ca[0]; s.iny = ca[1]; doMove(f, bird, 2); s.qT = .15; return;
     }
     var perr = (Math.random() - .5) * (1 - sk) * .5;
-    if (s.pcd <= 0 && s.lk <= 0 && breathE(s) < (open ? .3 : rage ? .22 : .1) && d <= P.pr) {   // out of breath: a bot stops pecking until it has recovered (a bigger opening or rage makes it push on a little longer)
+    if (breathE(s) < .05) s.ign = Math.random() < (1 - sk) * .8 + (rage ? .2 : 0);   // each time it has caught its breath, a clumsy / enraged bot may decide to ignore its breath this round and overdo it
+    if (s.pcd <= 0 && s.lk <= 0 && (s.ign || breathE(s) < (open ? .3 : rage ? .22 : .1)) && d <= P.pr) {   // out of breath: a bot stops pecking until it has recovered (a bigger opening or rage makes it push on a little longer)
       var pr = P.pAtk * mul * (1 - .85 * breathE(s)) * (open ? 3.2 : oRec ? 2.2 : 1) * (o.q > 0 ? .2 : 1) * (P.punish && !open && !oRec && !rage && !(surv && d < 140) ? .25 : 1) * (d < 100 ? 1.2 : .8);
       if (rate(pr)) { var pa = aimAt(s, o, 480, P.lead * (.3 + .7 * sk), perr); s.inx = pa[0]; s.iny = pa[1]; doMove(f, bird, 0); return; }
     }

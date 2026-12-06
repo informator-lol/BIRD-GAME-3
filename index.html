@@ -563,7 +563,7 @@ var WALK = 235, SLOWK = .4;
 var clamp = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
 // breath: every peck adds BR.add. The first pecks are free (BR.free), after that the peck cooldown grows towards BR.maxcd seconds.
 // Breath only drains while the peck is ready and not being used, and a full bar is gone after BR.rec seconds of rest.
-var BR = { add: .22, free: .25, rec: 1.5, maxcd: 2, lock: 2.5 };   // lock: if you keep pecking at full breath and a 2s cooldown, the peck shuts down for this long
+var BR = { add: .22, free: .25, rec: 1.5, maxcd: 2, lock: 2.5, lockAt: .4 };   // lockAt: pressing peck the moment it is ready while this out of breath (0..1) shuts the peck down for BR.lock seconds
 var breathE = function (s) { return clamp((s.br - BR.free) / (1 - BR.free), 0, 1); };
 var power = function (b) { return (ATK[b.e] || 1) * Math.sqrt(b.m); };
 var dmgMul = function (a, b) { return clamp(Math.pow(power(a) / power(b), .3), .8, 1.25); };
@@ -585,7 +585,7 @@ function findTarget(me, birds) {
 // one fighter inside the arena (x, y are arena coordinates, 0..AW and 0..AH)
 var mkSide = function (bird, cx, cy) {
   return { x: clamp(AW / 2 + bird.x - cx, AR, AW - AR), y: clamp(AH / 2 + bird.y - cy, AR, AH - AR), vx: 0, vy: 0, kx: 0, ky: 0,
-    hp: 100, br: 0, lk: 0, full: 0, pm: PK.dur + PK.cd, pw: power(bird), slow: 0, stun: 0, inx: 0, iny: 0, fa: 0,
+    hp: 100, br: 0, lk: 0, pm: PK.dur + PK.cd, pw: power(bird), slow: 0, stun: 0, inx: 0, iny: 0, fa: 0,
     q: 0, qcd: 0, qx: 0, qy: 0, p: 0, pcd: 0, px: 0, py: 0, sd: 0, scd: 0, sx: 0, sy: 0, h: 0, hcd: 0,
     spd: WALK * Math.sqrt(bird.speed || 1), sk: bird.storm || 1,
     tr: 0, trOwn: false, trAge: 0, trw: -1, trNoT: 0,
@@ -609,8 +609,7 @@ function doMove(f, bird, k) {
   var tx = o.x - s.x, ty = o.y - s.y, td = Math.hypot(tx, ty) || 1; tx /= td; ty /= td;
   var il = Math.hypot(s.inx, s.iny), ix = il > .2 ? s.inx / il : 0, iy = il > .2 ? s.iny / il : 0;
   if (k === 0) { if (s.pcd > 0 || s.lk > 0) return;
-    if (s.full && breathE(s) >= .5) { s.lk = BR.lock; s.full = 0; pushEv(f, 'bl', me ? 0 : 1, s); return; }   // exhausted: the peck switches off
-    if (breathE(s) >= .9) s.full = 1;
+    if (breathE(s) >= BR.lockAt) { s.lk = BR.lock; pushEv(f, 'bl', me ? 0 : 1, s); return; }   // exhausted: the peck switches off
     s.p = PK.dur; s.pm = PK.dur + PK.cd + breathE(s) * (BR.maxcd - PK.dur - PK.cd); s.pcd = s.pm; s.br = Math.min(1, s.br + BR.add); s.px = il > .2 ? ix : tx; s.py = il > .2 ? iy : ty; }
   else if (k === 1) { if (s.qcd > 0) return; s.q = QD.dur; s.qcd = QD.cd; s.qx = il > .2 ? ix : tx; s.qy = il > .2 ? iy : ty; }
   else if (k === 2) { if (s.scd > 0) return; s.sd = SP.dur; s.scd = SP.cd; s.sx = il > .2 ? ix : -tx; s.sy = il > .2 ? iy : -ty; }
@@ -629,7 +628,7 @@ function stepFight(f, dt) {
     if (s.slow > 0) s.slow -= dt; if (s.stun > 0) s.stun -= dt;
     if (s.qcd > 0) s.qcd -= dt; if (s.pcd > 0) s.pcd -= dt; if (s.scd > 0) s.scd -= dt; if (s.hcd > 0) s.hcd -= dt;
     if (s.lk > 0) s.lk -= dt;
-    if (s.br > 0 && s.pcd <= 0 && s.p <= 0) { s.br = Math.max(0, s.br - dt / BR.rec); if (s.br <= BR.free) s.full = 0; }   // catching your breath
+    if (s.br > 0 && s.pcd <= 0 && s.p <= 0) s.br = Math.max(0, s.br - dt / BR.rec);   // catching your breath
   }
   if (!go) {   // intro: the birds slide to their corners and face each other
     var tgt = [[AW * .17, AH / 2], [AW * .83, AH / 2]], kk = Math.min(1, dt * 5);
@@ -786,7 +785,7 @@ function botThink(f, s, o, dt, bird) {
   if (s.dgT > 0) { s.dgT -= dt; s.inx = s.dgx; s.iny = s.dgy; return; }                          // finish the side-step
   if (s.qT > 0) {   // follow-up of a dash: peck as it ends
     s.qT -= dt;
-    if (s.qT <= 0 && s.pcd <= 0 && d < 200) { var fa = aimAt(s, o, 480, .8, 0); s.inx = fa[0]; s.iny = fa[1]; doMove(f, bird, 0); return; }
+    if (s.qT <= 0 && s.pcd <= 0 && s.lk <= 0 && breathE(s) < .3 && d < 200) { var fa = aimAt(s, o, 480, .8, 0); s.inx = fa[0]; s.iny = fa[1]; doMove(f, bird, 0); return; }
   }
   if (s.h > 0) { s.inx = -ux * .8; s.iny = -uy * .8; return; }   // healing: back off (a healing bot can still dodge)
   // --- movement: where does it want to stand? ---
@@ -823,7 +822,7 @@ function botThink(f, s, o, dt, bird) {
       var ca = aimAt(s, o, 780, .9, 0); s.inx = ca[0]; s.iny = ca[1]; doMove(f, bird, 2); s.qT = .15; return;
     }
     var perr = (Math.random() - .5) * (1 - sk) * .5;
-    if (s.pcd <= 0 && s.lk <= 0 && !(s.full && breathE(s) >= .5) && d <= P.pr) {
+    if (s.pcd <= 0 && s.lk <= 0 && breathE(s) < (open ? .3 : rage ? .22 : .1) && d <= P.pr) {   // out of breath: a bot stops pecking until it has recovered (a bigger opening or rage makes it push on a little longer)
       var pr = P.pAtk * mul * (1 - .85 * breathE(s)) * (open ? 3.2 : oRec ? 2.2 : 1) * (o.q > 0 ? .2 : 1) * (P.punish && !open && !oRec && !rage && !(surv && d < 140) ? .25 : 1) * (d < 100 ? 1.2 : .8);
       if (rate(pr)) { var pa = aimAt(s, o, 480, P.lead * (.3 + .7 * sk), perr); s.inx = pa[0]; s.iny = pa[1]; doMove(f, bird, 0); return; }
     }

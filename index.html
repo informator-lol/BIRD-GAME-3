@@ -96,6 +96,10 @@ body.spec #dash{display:none!important}
 .acts button{--p:0%;border:3px solid rgba(255,255,255,.75);background-color:rgba(10,16,38,.88);background-image:linear-gradient(to top,rgba(0,0,0,.7) var(--p),transparent var(--p));color:#fff;border-radius:14px;padding:12px 2px;font:inherit;cursor:pointer;touch-action:none}
 .acts button b{display:block;font-size:15px;font-weight:900}
 .acts button small{display:block;font-size:12px;font-weight:700;opacity:.9}
+.acts button:nth-child(5){position:relative}
+.acts button[data-cnt]:not([data-cnt=""])::before{content:attr(data-cnt);position:absolute;left:50%;top:-27px;transform:translateX(-50%);padding:2px 10px;border-radius:999px;font-size:14px;font-weight:900;background:rgba(10,16,38,.92);border:2px solid rgba(255,255,255,.6);color:#fff;white-space:nowrap}
+.acts button[data-n="1"]::before{background:var(--sun)!important;color:var(--ink)!important;border-color:transparent!important}
+.acts button[data-n="2"]::before{background:#3ddc84!important;color:#04230f!important;border-color:transparent!important}
 .acts button.low{opacity:.6}.acts button.hint{background-color:var(--sun);color:var(--ink)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -800,6 +804,7 @@ function showFight(v){
     bs[i].classList.toggle('hint',(v.les===0&&i===0)||(v.les===1&&i===1));
   }
   setText(bs[4].children[0],'🕊️ '+T('bTruce'));setText(bs[4].children[1],'T'+(v.me.tr?' ✓':(v.o.tr?' !':'')));
+  var tn=(v.me.tr?1:0)+(v.o.tr?1:0);bs[4].setAttribute('data-cnt',v.les>=0?'':tn+'/2');bs[4].setAttribute('data-n',tn);
   bs[4].style.setProperty('--p','0%');bs[4].classList.toggle('low',v.ph!=='go'||v.les>=0);bs[4].classList.toggle('hint',!!(v.me.tr||v.o.tr));
   for(var q=0;q<v.evs.length;q++)fightEvent(v.evs[q]);
   var help;

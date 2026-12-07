@@ -841,7 +841,7 @@ function buildChars(){
     if(!owns(c.id))return;
     var b=document.createElement('button');b.type='button';b.className='ch'+(i===selected?' on':'');
     b.innerHTML='<span class="e"><img alt="" width="48" height="48" style="display:block" src="'+emojiSprite(c.e,96).toDataURL()+'"></span><span class="n">'+T(c.id+'_n')+'</span>';
-    b.onclick=function(){selected=i;saveChar();[].forEach.call(chars.children,function(x,k){x.classList.toggle('on',k===i)});showDesc()};
+    b.dataset.i=i;b.onclick=function(){selected=i;saveChar();[].forEach.call(chars.children,function(x){x.classList.toggle('on',x.dataset.i===String(i))});showDesc()};
     chars.appendChild(b);
   });
   if(!acct){var lk=document.createElement('button');lk.type='button';lk.className='ch lock';lk.innerHTML='<span class="e" style="font-size:30px">🔒</span><span class="n"></span>';lk.lastChild.textContent=T('lockMore',{n:SHOP_IDS.length});lk.onclick=function(){openAuth('reg','lockTip')};chars.appendChild(lk)}

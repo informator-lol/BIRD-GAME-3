@@ -381,6 +381,8 @@ body.touch #abil{left:auto;right:calc(140px + env(safe-area-inset-right));bottom
   <div class="ag" id="admBirds"></div>
   <h4>Веселощі для всіх (тільки онлайн)</h4>
   <div class="ag"><button data-g="eggs">🥚 Дощ з яєць</button><button data-g="gift">🎁 Всім +15 маси</button><button data-g="freeze">🧊 Заморозити всіх</button><button data-g="turbo">🚀 Турбо всім</button><button data-g="shuffle">🌀 Перемішати</button><button data-g="quake">🌋 Землетрус</button><button data-g="party">🎉 Салют</button></div>
+  <h4>Сервер (тільки онлайн)</h4>
+  <div class="ag"><button data-g="restart">🔄 Перезапустити сервер</button></div>
   <div class="ar"><input id="admMsg" maxlength="80" placeholder="Оголошення всім гравцям"><button type="button" id="admSend">📢</button></div>
   <div id="admNote"></div>
 </div>
@@ -1756,6 +1758,7 @@ function admAccount(c,v){
   });
 }
 function admGame(c,v){
+  if(c==='restart'&&!window.confirm('Перезапустити сервер? Раунд почнеться заново для всіх гравців.'))return;
   if(!running||!player){admNote('Спочатку зайди в гру');return}
   if(mode==='on'){if(onl&&onl.got){wsend({t:'adm',c:c,v:v});admNote('✅ Надіслано')}return}
   if(c==='bird'){var C=CHARS[v];if(player.fight||!C)return;player.e=C.e;player.speed=C.speed;player.storm=C.storm;player.cdMax=C.dashCd||1.5;player.abcd=0;abReveal(player)}

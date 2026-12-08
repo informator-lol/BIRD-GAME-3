@@ -2546,14 +2546,14 @@ var WSTY={
   '🦚':{l:.95,w:.42,f:'#1a8f6a',t:'#127055',n:2}
 };
 var WSTY0={l:.9,w:.32,f:'#fff',t:'#dde6f5',n:2};
-function drawWings(b,P,r){   /* two wings behind the body, flapping while the bird moves; folded when it stands. Every species has its own shape and colour */
+function drawWings(b,P,r){   /* the far wing behind the body, flapping while the bird moves; folded when it stands. Every species has its own shape and colour */
   var st=WSTY[b.e]||WSTY0;
   if(P.flight?(P.mv<.1&&!P.dash):(P.mv<.1))return;
   var amp=(P.dash?1:.3+.7*P.mv)*(st.a||1),back=-P.an.fx,fl=st.hz?Math.sin(P.an.ph*st.hz):P.flap,L=r*st.l*(.85+.25*Math.min(1,amp)),W=r*st.w;
   ctx.save();ctx.translate(b.x+P.ox,b.y+P.oy-r*(st.dn?-.05:.1));
   ctx.globalAlpha*=Math.min(1,P.mv*3+(P.dash?1:0));
   BWLW=Math.max(1.5,r*.07);
-  for(var w=0;w<2;w++){
+  for(var w=0;w<1;w++){   /* only ONE extra wing: the emoji already has its own painted wing on the near side, a second pair made three */
     ctx.save();ctx.translate(back*r*.1,0);
     ctx.rotate((st.dn?Math.PI/2:-Math.PI/2)+back*((w?.15:.45)+.75*fl*amp));
     bWing(ctx,L/2,0,L,W*(w?.85:1),0,st.f,st.t,st.n);ctx.restore();

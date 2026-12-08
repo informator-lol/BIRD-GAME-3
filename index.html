@@ -340,6 +340,21 @@ body.touch #abil{left:auto;right:calc(140px + env(safe-area-inset-right));bottom
 #admNote{margin-top:8px;color:#7dff9a;min-height:16px}
 #admAnn{position:fixed;left:50%;top:22%;transform:translateX(-50%);z-index:60;max-width:90%;padding:14px 22px;border-radius:16px;background:rgba(14,18,44,.9);border:3px solid #ffd23f;color:#fff;font:900 clamp(18px,4vw,30px) system-ui,sans-serif;text-align:center;pointer-events:none;overflow-wrap:anywhere}
 #admBtn.hidden,#admP.hidden,#admAnn.hidden{display:none}
+
+/* ===== nick, players list, shop prices ===== */
+#nickNote{min-height:20px;font-weight:800;font-size:14px;margin:8px 0}#nickNote.bad{color:#ff9fb0}#nickNote.good{color:#7df9a8}#nickNote.info{color:#bcd7ff}
+#nickHandle{font-weight:800;opacity:.85}
+.acc .accn{cursor:pointer}
+.sc .spr{font-size:11px;font-weight:800;color:#ffd23f}
+#pPlayers{margin:6px 0 12px;text-align:left;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:8px 10px;max-height:34vh;overflow:auto}
+#pPlayers .pph{font-weight:900;color:#ffd23f;margin:0 0 6px;font-size:13px}
+#pPlayers .prw{display:flex;align-items:center;gap:8px;padding:5px 2px;border-top:1px solid rgba(255,255,255,.08)}
+#pPlayers .pe{font-size:24px;width:30px;text-align:center}
+#pPlayers .pn{flex:1;min-width:0;line-height:1.2}
+#pPlayers .pn b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#pPlayers .pn small{opacity:.65}
+#pPlayers button{border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);color:#fff;border-radius:9px;padding:5px 8px;font:700 12px system-ui,sans-serif;cursor:pointer}
+#pPlayers .rep{display:flex;gap:6px;flex-wrap:wrap;padding:2px 0 8px 38px}
 </style>
 </head>
 <body>
@@ -527,11 +542,25 @@ body.touch #abil{left:auto;right:calc(140px + env(safe-area-inset-right));bottom
   </div>
 </div>
 
+<div class="screen hidden" id="nickScr" style="z-index:75">
+  <div class="card">
+    <p class="big">🪪</p>
+    <h1 style="font-size:clamp(26px,7vw,40px)" data-i="nickT"></h1>
+    <p class="sub" id="nickHandle"></p>
+    <p class="sub" data-i="nickInfo" style="font-size:13px"></p>
+    <input class="name" id="nickIn" maxlength="14" data-ph="nickPh" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <div id="nickNote"></div>
+    <button class="go" id="nickGo" data-i="nickSave"></button>
+    <button class="go alt" id="nickBack" data-i="back" style="padding:10px"></button>
+  </div>
+</div>
+
 <div class="screen hidden" id="pause" style="z-index:80">
   <div class="card">
     <p class="big">⏸️</p>
     <h1 style="font-size:clamp(30px,8vw,48px)" data-i="pauseT"></h1>
     <p class="sub" id="pauseNote"></p>
+    <div id="pPlayers" class="hidden"></div>
     <button class="go" id="pResume" data-i="resume"></button>
     <button class="go alt hidden" id="pCopy" style="padding:10px"></button>
     <button class="go alt" id="pExit" data-i="exitMenu"></button>
@@ -649,6 +678,8 @@ ru:{tileShop:"Магазин",authMail:"Почта (придёт код)",authCo
  subEaten:"Тебя съел {k}. Ничего личного.",subStorm:"Надо было держаться ближе к центру.",
  place:"Место:",kl:"Киллы:",tm:"Время:",ms:"Масса:"}
 };
+(function(){var Y={en:{e_none:'Player not found.',e_self:'You can not report yourself.',e_dup:'Already done.'},uk:{e_none:'Гравця не знайдено.',e_self:'Не можна скаржитись на себе.',e_dup:'Вже зроблено.'},ru:{e_none:'Игрок не найден.',e_self:'Нельзя жаловаться на себя.',e_dup:'Уже сделано.'}};for(var l in Y)for(var k in Y[l])I18N[l][k]=Y[l][k]})();
+(function(){var X={"en": {"nickT": "Nickname", "nickPh": "New nickname (3–14)", "nickSave": "SAVE", "nickInfo": "This name is shown in the game instead of your login. You can change it once every 7 days.", "nickLogin": "Login: @{u}", "nickWait": "You can change it again in {d} d.", "nickOk": "Nickname saved!", "nickSame": "That is already your nickname.", "plT": "Players", "you2": " (you)", "repBtn": "Report", "repCheat": "Cheating", "repAbuse": "Abuse / bad name", "repOther": "Other", "repOk": "Report sent. Thanks!", "repDup": "You already reported this player today.", "repAuth": "Log in to send reports.", "authUnbind": "Unlink email", "authGoU1": "Send code", "authGoU2": "UNLINK EMAIL", "authSentU": "If this email is linked to an account, a code is on its way to {m}.", "ok_unbind": "Email unlinked. You can use it again.", "authUnbindD": "Someone signed up with your email? Enter it, get a code and unlink it.", "e_nopass": "", "shopSub": "Every bird has its own price. Birds you can see stay in place, the ones with ? shuffle each time. Level up to see more. You can buy only birds you see fully.", "shopLockedBuy": "Reach the level to see this bird fully, then you can buy it."}, "uk": {"nickT": "Псевдонім", "nickPh": "Новий нік (3–14)", "nickSave": "ЗБЕРЕГТИ", "nickInfo": "Це ім’я показується в грі замість логіна. Міняти можна раз на 7 днів.", "nickLogin": "Логін: @{u}", "nickWait": "Змінити знову можна через {d} дн.", "nickOk": "Нік збережено!", "nickSame": "Це вже твій нік.", "plT": "Гравці", "you2": " (ти)", "repBtn": "Репорт", "repCheat": "Читерство", "repAbuse": "Образи / поганий нік", "repOther": "Інше", "repOk": "Репорт надіслано. Дякуємо!", "repDup": "Ти вже скаржився на цього гравця сьогодні.", "repAuth": "Увійди в акаунт, щоб кидати репорти.", "authUnbind": "Відв’язати пошту", "authGoU1": "Надіслати код", "authGoU2": "ВІДВ’ЯЗАТИ ПОШТУ", "authSentU": "Якщо ця пошта прив’язана до акаунта, код іде на {m}.", "ok_unbind": "Пошту відв’язано. Тепер її можна використати знову.", "authUnbindD": "Хтось зареєструвався на твою пошту? Введи її, отримай код і відв’яжи.", "shopSub": "У кожної пташки своя ціна. Ті, що видно, стоять на місці, а з ? перемішуються щоразу. Підвищуй рівень, щоб бачити більше. Купити можна лише ту, яку видно повністю.", "shopLockedBuy": "Підніми рівень, щоб побачити пташку повністю, тоді її можна купити."}, "ru": {"nickT": "Псевдоним", "nickPh": "Новый ник (3–14)", "nickSave": "СОХРАНИТЬ", "nickInfo": "Это имя показывается в игре вместо логина. Менять можно раз в 7 дней.", "nickLogin": "Логин: @{u}", "nickWait": "Сменить снова можно через {d} дн.", "nickOk": "Ник сохранён!", "nickSame": "Это уже твой ник.", "plT": "Игроки", "you2": " (ты)", "repBtn": "Репорт", "repCheat": "Читерство", "repAbuse": "Оскорбления / плохой ник", "repOther": "Другое", "repOk": "Репорт отправлен. Спасибо!", "repDup": "Ты уже жаловался на этого игрока сегодня.", "repAuth": "Войди в аккаунт, чтобы слать репорты.", "authUnbind": "Отвязать почту", "authGoU1": "Отправить код", "authGoU2": "ОТВЯЗАТЬ ПОЧТУ", "authSentU": "Если эта почта привязана к аккаунту, код идёт на {m}.", "ok_unbind": "Почта отвязана. Теперь её можно использовать снова.", "authUnbindD": "Кто-то зарегистрировался на твою почту? Введи её, получи код и отвяжи.", "shopSub": "У каждой птицы своя цена. Те, что видно, стоят на месте, а с ? перемешиваются каждый раз. Повышай уровень, чтобы видеть больше. Купить можно только ту, которую видно полностью.", "shopLockedBuy": "Подними уровень, чтобы увидеть птицу полностью, тогда её можно купить."}};for(var l in X)for(var k in X[l])I18N[l][k]=X[l][k]})();
 var lang='en';
 try{var sl=localStorage.getItem('bg3lang');if(sl&&I18N[sl])lang=sl}catch(e){}
 function T(k,o){var v=(I18N[lang][k]!==undefined?I18N[lang][k]:I18N.en[k])||k;
@@ -659,17 +690,17 @@ function showDesc(){var c=CHARS[selected];$('charDesc').innerHTML='<b></b> — <
 function saveChar(){try{localStorage.setItem('bg3char',CHARS[selected].id)}catch(e){}}
 /* ---- accounts + progress. A guest flies only the GUEST_IDS birds and earns nothing. An account lives on the server: coins, XP and birds can only change there ---- */
 var GUEST_IDS=['pigeon','hummer','duck'];
-var PREM={owl:200};
+var PRICE={chicken:80,parrot:100,chick:120,penguin:140,flamingo:160,peacock:180,swan:200,eagle:260,owl:320,dodo:380};   /* every bird has its own price (same table on the server) */
 var SHOP_IDS=CHARS.map(function(c){return c.id}).filter(function(x){return GUEST_IDS.indexOf(x)<0});
 var PROG={xp:0,coins:0,owned:GUEST_IDS.slice(),order:[],bought:0};
 var acct=null,TOK='',authTab='login';
 try{TOK=localStorage.getItem('bg3tok')||''}catch(e){}
 function shuffled(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=(Math.random()*(i+1))|0,t=a[i];a[i]=a[j];a[j]=t}return a}
-function setProg(p){PROG.xp=Math.max(0,+p.xp||0);PROG.coins=Math.max(0,+p.coins||0);PROG.bought=Math.max(0,+p.bought||0);PROG.owned=Array.isArray(p.owned)?p.owned.slice():GUEST_IDS.slice()}
+function setProg(p){PROG.xp=Math.max(0,+p.xp||0);PROG.coins=Math.max(0,+p.coins||0);PROG.bought=Math.max(0,+p.bought||0);PROG.owned=Array.isArray(p.owned)?p.owned.slice():GUEST_IDS.slice();if(Array.isArray(p.order))PROG.order=p.order.slice()}
 function xpNeed(l){return 100+50*(l-1)}   /* xp needed to go from level l to l+1 */
 function lvInfo(xp){var l=1;while(xp>=xpNeed(l)){xp-=xpNeed(l);l++}return{l:l,cur:xp,need:xpNeed(l)}}
 function owns(id){return PROG.owned.indexOf(id)>=0}
-function shopPrice(id){return 100+25*PROG.bought+(PREM[id]||0)}   /* same price for every bird, a few strong ones cost extra (same rule on the server) */
+function shopPrice(id){return PRICE[id]||150}   /* same price for every bird, a few strong ones cost extra (same rule on the server) */
 function fmtT(s){s=Math.floor(s);return Math.floor(s/60)+':'+(s%60<10?'0':'')+(s%60)}
 function apiBase(){return WS_URL.replace(/^ws/,'http').replace(/\/ws(\?.*)?$/,'')+'/api'}
 function api(path,body,cb){
@@ -677,7 +708,7 @@ function api(path,body,cb){
 }
 function setAcct(r){
   TOK=r.tok||TOK;try{localStorage.setItem('bg3tok',TOK)}catch(e){}
-  acct={name:r.name};setProg(r.prog);
+  acct={name:r.name,nick:(r.prog&&r.prog.nick)||'',nickAt:(r.prog&&r.prog.nickAt)||0};setProg(r.prog);
   if(!owns(CHARS[selected].id))selected=0;
   renderAcct();
 }
@@ -712,7 +743,7 @@ function renderProgs(){var h=progHtml();$('menuProg').innerHTML=h;$('shopProg').
 function renderAcct(){
   var a=$('acc');a.innerHTML='';
   if(acct){
-    var n=document.createElement('span');n.className='accn';n.textContent='👤 '+acct.name;
+    var n=document.createElement('span');n.className='accn';n.textContent='👤 '+(acct.nick||acct.name);n.title=T('nickT');n.onclick=nickOpen;
     var lv=document.createElement('span');lv.className='acclv';lv.textContent=T('lvShort')+' '+lvInfo(PROG.xp).l;
     var o=document.createElement('button');o.type='button';o.className='accx';o.title=T('accOut');o.textContent='⎋';
     o.onclick=function(){api('/logout',{tok:TOK},function(){});clearAcct()};
@@ -728,6 +759,34 @@ function renderAcct(){
 }
 function showMenuUI(){$('menu').classList.remove('hidden');renderAcct()}
 $('menuProg').onclick=function(){if(!acct)openAuth('reg')};
+
+/* ---- nickname: the login (@name) never changes, the shown nick can be changed once every 7 days ---- */
+function nickOpen(){
+  if(!acct)return;
+  $('nickIn').value=acct.nick||acct.name;setText($('nickHandle'),T('nickLogin',{u:acct.name}));
+  var left=Math.ceil((acct.nickAt+7*864e5-Date.now())/864e5);
+  var N=$('nickNote');N.className=left>0?'info':'';N.textContent=left>0?T('nickWait',{d:left}):'';
+  $('menu').classList.add('hidden');$('nickScr').classList.remove('hidden');
+}
+function nickClose(){$('nickScr').classList.add('hidden');showMenuUI()}
+function nickSave(){
+  var v=$('nickIn').value.trim(),N=$('nickNote'),g=$('nickGo');if(g.disabled)return;
+  var bad=function(t){N.className='bad';N.textContent=t};
+  if(!/^[\p{L}\p{N}_]{3,14}$/u.test(v))return bad(T('e_name'));
+  if(v===(acct.nick||acct.name))return bad(T('nickSame'));
+  g.disabled=true;
+  api('/nick',{tok:TOK,nick:v},function(r){
+    g.disabled=false;
+    if(!r.ok){
+      if(r.err==='auth'){clearAcct();nickClose();$('menuNote').textContent=T('e_auth');return}
+      return bad(r.err==='wait'?T('nickWait',{d:r.days||7}):T('e_'+(r.err||'net')));
+    }
+    acct.nick=r.nick;acct.nickAt=r.nickAt;N.className='good';N.textContent=T('nickOk');renderAcct();
+  });
+}
+$('nickGo').onclick=nickSave;$('nickBack').onclick=nickClose;
+$('nickIn').addEventListener('keydown',function(e){e.stopPropagation();if(e.key==='Enter')nickSave()});
+$('nickIn').addEventListener('keyup',function(e){e.stopPropagation()});
 /* sign in / sign up screen */
 var pendU='',pendM='';
 function authNote(k,o,cls){var N=$('authNote');N.textContent=k?T(k,o):'';N.className=cls||'';if(cls==='bad'){void N.offsetWidth;N.className='bad'}}
@@ -736,22 +795,25 @@ function authSet(tab){
   document.querySelector('#auth .tabs').classList.toggle('hidden',!lr);
   $('aTabL').classList.toggle('on',tab==='login');$('aTabR').classList.toggle('on',tab==='reg');
   var show=function(id,v){$(id).classList.toggle('hidden',!v)};
-  show('aUser',lr);show('aPass',tab==='login'||tab==='reg'||tab==='reset');show('aPass2',tab==='reg');show('aMail',tab==='reg'||tab==='forgot'||tab==='reset');show('aCode',tab==='verify'||tab==='reset');
+  show('aUser',lr);show('aPass',tab==='login'||tab==='reg'||tab==='reset');show('aPass2',tab==='reg');show('aMail',tab==='reg'||tab==='forgot'||tab==='reset'||tab==='unbind'||tab==='unbind2');show('aCode',tab==='verify'||tab==='reset'||tab==='unbind2');
   $('aPass').setAttribute('placeholder',T(tab==='reset'?'authNewP':'authPass'));
-  $('aGo').textContent=T({login:'authGoL',reg:'authGoR',verify:'authGoV',forgot:'authGoF',reset:'authGoRs'}[tab]);
+  $('aGo').textContent=T({login:'authGoL',reg:'authGoR',verify:'authGoV',forgot:'authGoF',reset:'authGoRs',unbind:'authGoU1',unbind2:'authGoU2'}[tab]);
   $('aPass').setAttribute('autocomplete',tab==='login'?'current-password':'new-password');
   document.querySelector('#auth .perks').classList.toggle('hidden',!lr);
   var l1=$('aL1'),l2=$('aL2');
   var setL=function(b,k,go){b.classList.toggle('hidden',!k);if(k){b.textContent=T(k);b.onclick=go}};
-  if(tab==='login'){setL(l1,'authForgot',function(){authSet('forgot');authNote()});setL(l2,null)}
+  if(tab==='login'){setL(l1,'authForgot',function(){authSet('forgot');authNote()});setL(l2,'authUnbind',function(){authSet('unbind');authNote('authUnbindD',null,'info')})}
+  else if(tab==='unbind'){setL(l1,'authBack',function(){authSet('login');authNote()});setL(l2,null)}
+  else if(tab==='unbind2'){setL(l1,'authResend',authResend);setL(l2,'authBack',function(){authSet('login');authNote()})}
   else if(tab==='verify'){setL(l1,'authResend',authResend);setL(l2,'authBack',function(){authSet('reg');authNote()})}
   else if(tab==='forgot'){setL(l1,'authBack',function(){authSet('login');authNote()});setL(l2,null)}
   else if(tab==='reset'){setL(l1,'authResend',authResend);setL(l2,'authBack',function(){authSet('login');authNote()})}
   else{setL(l1,null);setL(l2,null)}
 }
 function authResend(){
-  var done=function(r){if(!r.ok)return authNote('e_'+(r.err||'net'),null,'bad');authNote(authTab==='verify'?'authSent':'authSentF',{m:r.mail||pendM},'info')};
+  var done=function(r){if(!r.ok)return authNote('e_'+(r.err||'net'),null,'bad');authNote(authTab==='verify'?'authSent':(authTab==='unbind2'?'authSentU':'authSentF'),{m:r.mail||pendM},'info')};
   if(authTab==='verify')api('/resend',{u:pendU,l:lang},done);
+  else if(authTab==='unbind2')api('/unbindreq',{e:$('aMail').value.trim(),l:lang},done);
   else api('/forgot',{e:$('aMail').value.trim(),l:lang},done);
 }
 function openAuth(tab,nk){
@@ -791,6 +853,14 @@ function authSubmit(){
     if(!/^\d{6}$/.test(c))return bad('e_code');if(p.length<6||p.length>64)return bad('e_pass');
     return send('/reset',{e:e,c:c,p:p},function(){authSet('login');$('aPass').value='';authNote('ok_reset',null,'info')});
   }
+  if(authTab==='unbind'){
+    if(!MR.test(e))return bad('e_email');
+    return send('/unbindreq',{e:e,l:lang},function(r){pendM=r.mail;authSet('unbind2');$('aCode').value='';authNote('authSentU',{m:r.mail},'info')});
+  }
+  if(authTab==='unbind2'){
+    if(!/^\d{6}$/.test(c))return bad('e_code');
+    return send('/unbind',{e:e,c:c},function(){authSet('login');authNote('ok_unbind',null,'info')});
+  }
 }
 /* the shop is for accounts only */
 function shopEnter(){if(!acct){openAuth('reg','shopLock');return}shopOpen()}
@@ -807,7 +877,8 @@ function shopBuild(){
     var im=document.createElement('img');im.alt='';im.width=56;im.height=56;im.src=emojiSprite(c.e,112).toDataURL();
     var q=document.createElement('span');q.className='q';q.textContent=t==='hid'&&!own?'?':'';
     var n=document.createElement('span');n.className='n';n.textContent=t==='full'||own?T(id+'_n'):'???';
-    b.appendChild(im);b.appendChild(q);b.appendChild(n);
+    var spr=document.createElement('span');spr.className='spr';spr.textContent=(t==='full'&&!own)?'💰 '+shopPrice(id):'';
+    b.appendChild(im);b.appendChild(q);b.appendChild(n);b.appendChild(spr);
     b.onclick=function(){shopSel=i;shopBuild();shopInfo()};g.appendChild(b);
   });
   renderProgs();shopInfo();
@@ -831,12 +902,12 @@ function shopInfo(){
   }else{
     title.textContent='???';st.textContent='❤️ ???   ⚔️ ???   ⚡ ???';ds.textContent='';hint.textContent=T('shopHid',{l:shopSel+2});
   }
-  if(own){bb.classList.add('hidden')}
+  if(own||t!=='full'){bb.classList.add('hidden')}
   else{bb.classList.remove('hidden');bb.textContent=T('shopBuy',{p:shopPrice(id)});bb.classList.toggle('poor',PROG.coins<shopPrice(id))}
 }
 var buying=false;
 function shopBuyNow(){
-  if(shopSel<0||buying)return;var id=PROG.order[shopSel];if(owns(id))return;var p=shopPrice(id);
+  if(shopSel<0||buying||shopTier(shopSel)!=='full')return;var id=PROG.order[shopSel];if(owns(id))return;var p=shopPrice(id);
   var shakeBtn=function(){var sb2=$('shopBuy');sb2.classList.remove('shake');void sb2.offsetWidth;sb2.classList.add('shake');beep(160,.2,'sawtooth',.05)};
   if(PROG.coins<p){shopMsg(T('shopNoCoins',{p:p}),true);shakeBtn();return}
   buying=true;
@@ -868,7 +939,16 @@ function shopReveal(c){
   beep(523,.12,'triangle',.06);setTimeout(function(){beep(659,.12,'triangle',.06)},110);setTimeout(function(){beep(784,.12,'triangle',.06)},220);setTimeout(function(){beep(1047,.3,'triangle',.07)},340);
 }
 function shopMsg(t,bad){var m=$('shopMsg');m.textContent=t;m.className=bad?'bad':'good';clearTimeout(shopMsg.t);shopMsg.t=setTimeout(function(){m.textContent=''},2600)}
-function shopOpen(){shopSel=-1;lastInfo=-2;PROG.order=shuffled(SHOP_IDS);$('menu').classList.add('hidden');$('shop').classList.remove('hidden');$('shopMsg').textContent='';var g=$('shopGrid');g.classList.add('anim');shopBuild();clearTimeout(shopOpen.t);shopOpen.t=setTimeout(function(){g.classList.remove('anim')},1500)}
+function shopOpen(){shopSel=-1;lastInfo=-2;$('menu').classList.add('hidden');$('shop').classList.remove('hidden');$('shopMsg').textContent='';var g=$('shopGrid');g.classList.add('anim');shopBuild();shopSync();clearTimeout(shopOpen.t);shopOpen.t=setTimeout(function(){g.classList.remove('anim')},1500)}
+/* the server keeps the order: slots you can already see never move, the ? slots are shuffled on every visit */
+function shopSync(){
+  api('/shop',{tok:TOK},function(r){
+    if($('shop').classList.contains('hidden'))return;
+    if(r.ok&&Array.isArray(r.order)){if(r.prog)setProg(r.prog);PROG.order=r.order.slice();shopSel=-1;lastInfo=-2;shopBuild()}
+    else if(r.err==='auth'){clearAcct();shopClose();$('menuNote').textContent=T('e_auth')}
+    else if(PROG.order.length!==SHOP_IDS.length){PROG.order=shuffled(SHOP_IDS);shopBuild()}
+  });
+}
 function shopClose(){$('shop').classList.add('hidden');showMenuUI()}
 
 function buildChars(){
@@ -1976,7 +2056,7 @@ function doDash(){
 var WS_URL=(function(){try{var q=new URLSearchParams(location.search).get('server');if(q)return q}catch(e){}return 'wss://bird-game-3.doglolaccout.workers.dev/ws'})();
 var chatOpen=false,paused=false;
 function wsend(o){if(onl&&onl.ws&&onl.ws.readyState===1)onl.ws.send(JSON.stringify(o))}
-function mkOB(r,me){return{fight:false,id:r.id,name:r.n,e:r.e,human:!!r.h,me:me,x:CX,y:CY,tx:CX,ty:CY,vx:0,vy:0,m:20,alive:true,dashT:0,dashCd:0,kills:0,first:true}}
+function mkOB(r,me){return{fight:false,id:r.id,name:r.n,e:r.e,human:!!r.h,user:r.u||'',me:me,x:CX,y:CY,tx:CX,ty:CY,vx:0,vy:0,m:20,alive:true,dashT:0,dashCd:0,kills:0,first:true}}
 function toSeed(a){return{x:a[0],y:a[1],egg:!!a[2],v:a[2]?6:1,c:'hsl('+a[3]+',85%,60%)'}}
 function setRoster(roster){
   birds=[];onl.map={};
@@ -1991,8 +2071,50 @@ function chatAdd(name,text,sys){
 function burst(x,y){for(var i=0;i<14;i++)parts.push({x:x,y:y,vx:rnd(-160,160),vy:rnd(-160,160),l:1,c:'#fff',s:rnd(2,5)})}
 function openChat(){if(mode!=='on')return;chatOpen=true;keys={};$('chat').classList.add('open');$('chatForm').classList.remove('hidden');$('chatBtn').classList.add('hidden');$('chatIn').focus()}
 function closeChat(){chatOpen=false;$('chat').classList.remove('open');$('chatForm').classList.add('hidden');$('chatBtn').classList.remove('hidden');$('chatIn').blur()}
-function openPause(){keys={};paused=(mode!=='on');setText($('pauseNote'),T(paused?'pauseOff':'pauseOn')+(onl&&onl.room?'  ·  '+T('roomLbl')+': '+onl.room.code:''));setText($('pCopy'),T('copyLink'));$('pause').classList.remove('hidden')}
-function closePause(){paused=false;$('pause').classList.add('hidden')}
+function openPause(){keys={};repOpen=0;plSig='';paused=(mode!=='on');setText($('pauseNote'),T(paused?'pauseOff':'pauseOn')+(onl&&onl.room?'  ·  '+T('roomLbl')+': '+onl.room.code:''));setText($('pCopy'),T('copyLink'));$('pause').classList.remove('hidden');renderPlayers();clearInterval(plT);plT=setInterval(renderPlayers,1000)}
+function closePause(){paused=false;clearInterval(plT);repOpen=0;$('pause').classList.add('hidden')}
+
+/* ---- players list (Esc menu): nick on top, @login below, report button ---- */
+var plT=0,plSig='',repOpen=0;
+function renderPlayers(){
+  var box=$('pPlayers');
+  if(mode!=='on'||!onl){box.classList.add('hidden');return}
+  var list=birds.filter(function(b){return b.human}).sort(function(a,b){return (b.me?1:0)-(a.me?1:0)||a.name.localeCompare(b.name)});
+  var sig=repOpen+'|'+list.map(function(b){return b.id+b.name+b.user+b.e}).join(',');
+  if(sig===plSig)return;plSig=sig;
+  box.classList.remove('hidden');box.innerHTML='';
+  var h=document.createElement('div');h.className='pph';h.textContent=T('plT')+' · '+list.length;box.appendChild(h);
+  list.forEach(function(b){
+    var row=document.createElement('div');row.className='prw';
+    var e=document.createElement('span');e.className='pe';e.textContent=b.e;
+    var n=document.createElement('div');n.className='pn';
+    var nb=document.createElement('b');nb.textContent=b.name+(b.me?T('you2'):'');n.appendChild(nb);
+    if(b.user){var sm=document.createElement('small');sm.textContent='@'+b.user;n.appendChild(sm)}
+    row.appendChild(e);row.appendChild(n);
+    if(!b.me&&b.user){
+      var r=document.createElement('button');r.type='button';r.textContent='🚩 '+T('repBtn');
+      r.onclick=function(){if(!acct){say(T('repAuth'));return}repOpen=repOpen===b.id?0:b.id;plSig='';renderPlayers()};
+      row.appendChild(r);
+    }
+    box.appendChild(row);
+    if(repOpen===b.id){
+      var pk=document.createElement('div');pk.className='rep';
+      [['cheat','repCheat'],['abuse','repAbuse'],['other','repOther']].forEach(function(w){
+        var q=document.createElement('button');q.type='button';q.textContent=T(w[1]);
+        q.onclick=function(){
+          api('/report',{tok:TOK,u:b.user,why:w[0]},function(res){
+            repOpen=0;plSig='';renderPlayers();
+            if(res.ok)say(T('repOk'));
+            else if(res.err==='dup')say(T('repDup'));
+            else if(res.err==='auth')say(T('repAuth'));
+            else say(T('e_'+(res.err||'net')));
+          });
+        };pk.appendChild(q);
+      });
+      box.appendChild(pk);
+    }
+  });
+}
 function togglePause(){
   if(!$('pause').classList.contains('hidden')){closePause();return}
   if(!running||!player||!$('menu').classList.contains('hidden')||!$('over').classList.contains('hidden'))return;

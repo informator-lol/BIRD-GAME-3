@@ -465,7 +465,7 @@ body.touch #abil{left:auto;right:calc(140px + env(safe-area-inset-right));bottom
   <button id="chatBtn" type="button" aria-label="Chat">💬</button>
 </div>
 <div id="joy"><div id="joyBase"><div id="joyKnob"></div></div></div>
-<div id="flightDock" class="hidden"><span class="dockVersion">UI 58</span><button id="restBtn" type="button" disabled data-key="R"></button><button id="fbtn" type="button" disabled data-key="E"></button><button id="abil" type="button" class="hidden"></button><button id="dash" aria-label="Dash" data-i="dash"></button></div>
+<div id="flightDock" class="hidden"><span class="dockVersion">UI 59</span><button id="restBtn" type="button" disabled data-key="R"></button><button id="fbtn" type="button" disabled data-key="E"></button><button id="abil" type="button" class="hidden"></button><button id="dash" aria-label="Dash" data-i="dash"></button></div>
 <button id="fsBtn" type="button" aria-label="Fullscreen">⛶</button>
 <button id="mus" type="button" aria-label="Music">🎵</button>
 <button id="pbtn" type="button" aria-label="Pause" style="visibility:hidden">⏸</button>
@@ -537,7 +537,7 @@ body.spec #joy{display:none!important}
       <div class="langs" id="langs"><button data-l="en">EN</button><button data-l="uk">УК</button><button data-l="ru">РУ</button></div>
     </div>
     <div class="hero">
-      <span class="badge" data-i="badge"></span><span class="buildMark">UI 58</span>
+      <span class="badge" data-i="badge"></span><span class="buildMark">UI 59</span>
       <h1>BIRD<br><span>GAME 2D</span></h1>
       <p class="sub" data-i="sub"></p>
     </div>
@@ -2267,6 +2267,22 @@ function tutCaught(big,small){
   big.x=CX+sx*800;big.y=CY+sy*800;big.vx=big.vy=0;
   tut.t=0;say(T('caught'));beep(180,.25,'sawtooth',.06);
 }
+// Tutorial boundary recovery: retry the current lesson instead of pinning the bird to the wall.
+function tutRecoverEdge(b,r){
+  if(!tut||!b.me||(tut.step!==4&&tut.step!==5))return false;
+  if(b.x>r&&b.x<W-r&&b.y>r&&b.y<H-r)return false;
+  b.x=CX+(tut.step===5?520:0);b.y=CY;
+  b.vx=b.vy=b.ex=b.dashT=0;b.dashCd=0;b.windGrace=2;
+  b.site=b.approach=0;windS=0;
+  tut.t=tut.p=tut.cool=0;
+  if(tut.step===5){tut.zr=440;tut.inT=0;tut.target={x:CX,y:CY,alive:true}}
+  else if(tut.hunter&&tut.hunter.alive){
+    const hunter=tut.hunter;hunter.x=CX-380;hunter.y=CY;hunter.vx=hunter.vy=hunter.ex=hunter.dashT=0;hunter.react=0;tut.target=hunter;
+  }
+  $('tutB').style.width='0%';
+  say(({uk:'Шторм зніс тебе за край! Спробуй ще раз.',ru:'Шторм снёс тебя за край! Попробуй ещё раз.',en:'The storm blew you to the edge! Try again.'}[lang]||'Try again!'));
+  return true;
+}
 function tutUpdate(dt){
   var n=tut.step;
   if(n===0){tut.dist+=Math.hypot(player.x-tut.lx,player.y-tut.ly);tut.lx=player.x;tut.ly=player.y;tut.p=Math.min(1,tut.dist/900)}
@@ -2717,7 +2733,7 @@ function update(dt){
       b.x+=(ux-uy*.25)*wnd*dt;b.y+=(uy+ux*.25)*wnd*dt;
     }else b.ex=Math.max(0,(b.ex||0)-dt*2.5);
     if(b.me)windS=player.alive?Math.min(1,(b.ex||0)/5):0;
-    if(tut){b.x=Math.max(r,Math.min(W-r,b.x));b.y=Math.max(r,Math.min(H-r,b.y))}
+    if(tut){if(!tutRecoverEdge(b,r)){b.x=Math.max(r,Math.min(W-r,b.x));b.y=Math.max(r,Math.min(H-r,b.y))}}
     else if(b.x<0||b.x>W||b.y<0||b.y>H){b.m=0;kill(b,null,'storm');aliveN--;continue}
 
     /* seeds */

@@ -465,7 +465,7 @@ body.touch #abil{left:auto;right:calc(140px + env(safe-area-inset-right));bottom
   <button id="chatBtn" type="button" aria-label="Chat">💬</button>
 </div>
 <div id="joy"><div id="joyBase"><div id="joyKnob"></div></div></div>
-<div id="flightDock" class="hidden"><span class="dockVersion">UI 59</span><button id="restBtn" type="button" disabled data-key="R"></button><button id="fbtn" type="button" disabled data-key="E"></button><button id="abil" type="button" class="hidden"></button><button id="dash" aria-label="Dash" data-i="dash"></button></div>
+<div id="flightDock" class="hidden"><span class="dockVersion">UI 60</span><button id="restBtn" type="button" disabled data-key="R"></button><button id="fbtn" type="button" disabled data-key="E"></button><button id="abil" type="button" class="hidden"></button><button id="dash" aria-label="Dash" data-i="dash"></button></div>
 <button id="fsBtn" type="button" aria-label="Fullscreen">⛶</button>
 <button id="mus" type="button" aria-label="Music">🎵</button>
 <button id="pbtn" type="button" aria-label="Pause" style="visibility:hidden">⏸</button>
@@ -537,7 +537,7 @@ body.spec #joy{display:none!important}
       <div class="langs" id="langs"><button data-l="en">EN</button><button data-l="uk">УК</button><button data-l="ru">РУ</button></div>
     </div>
     <div class="hero">
-      <span class="badge" data-i="badge"></span><span class="buildMark">UI 59</span>
+      <span class="badge" data-i="badge"></span><span class="buildMark">UI 60</span>
       <h1>BIRD<br><span>GAME 2D</span></h1>
       <p class="sub" data-i="sub"></p>
     </div>
@@ -2075,7 +2075,7 @@ function mkSeed(R){var p=spawnPos(R),egg=Math.random()<.06;
  return{x:p.x,y:p.y,v:egg?6:1,egg:egg,c:'hsl('+((Math.random()*360)|0)+',85%,60%)'}}
 
 function start(isTut){
-  trainStop();stopOnline();mode='off';localWear.fill(0);respawnQ=[];windS=0;$('onPill').classList.add('hidden');$('conn').classList.add('hidden');$('banner').classList.add('hidden');
+  trainStop();stopOnline();mode='off';localWear.fill(0);localRainbow=isTut?null:spawnRainbow();respawnQ=[];windS=0;$('onPill').classList.add('hidden');$('conn').classList.add('hidden');$('banner').classList.add('hidden');
   var C=CHARS[selected];
   birds=[];seeds=[];parts=[];over=false;fights=[];hideFight();
   for(var i=0;i<(isTut?220:380);i++)seeds.push(mkSeed());
@@ -2503,7 +2503,7 @@ function onMsgOnline(m){
   var o=onl;
   if(m.t==='init'){
     resetControls();hideFight();fz=0;fgFoe=null;paused=false;over=false;lastCave=null;caveFade=0;
-    o.id=m.id;o.got=true;o.wear=landmarks.map(()=>0);clearTimeout(o.to);
+    o.id=m.id;o.got=true;o.rainbow=null;o.wear=landmarks.map(()=>0);clearTimeout(o.to);
     admState={};o.room=m.room||null;o.nofight=!!(m.room&&!m.room.fi);if(lastRoom)lastRoom.create=false;
     setText($('roomTag'),m.room?('🔒 '+m.room.code+' · '+m.room.name):'');$('pCopy').classList.toggle('hidden',!m.room);
     setRoster(m.roster);
@@ -2522,7 +2522,7 @@ function onMsgOnline(m){
   switch(m.t){
     case 's':
       if(m.fin&&!o.fin)finOn();
-      o.duelClosed=!!m.duelClosed;o.tm=m.tm;o.zr=m.zr;o.alive=m.a;o.hum=m.hu;o.wind=m.w||0;o.duels=Array.isArray(m.duels)?m.duels:[];if(Array.isArray(m.wear))o.wear=m.wear;
+      o.rainbow=m.rainbow||null;o.duelClosed=!!m.duelClosed;o.tm=m.tm;o.zr=m.zr;o.alive=m.a;o.hum=m.hu;o.wind=m.w||0;o.duels=Array.isArray(m.duels)?m.duels:[];if(Array.isArray(m.wear))o.wear=m.wear;
       var selfPresent=false;
       for(var i=0;i<m.b.length;i++){var e=m.b[i],b=o.map[e[0]];
         if(e[0]===o.id){
@@ -2537,6 +2537,8 @@ function onMsgOnline(m){
       if(typeof m.dc==='number'&&player&&player.me)player.dashCd=m.dc;
       if(player&&player.me)player.abcd=m.ac||0;
       break;
+    case 'rainbow':
+      o.rainbow=null;rainbowFeedback(m.x,m.y);break;
     case 'fs':
       if(m.me===undefined){say(T('oldSrv'));break}
       if(player&&player.me&&!o.dead&&!o.spec){m.foe=o.map[m.fo]||nearFoe()||(view&&view.foe)||{e:'🐦',name:'?'};showFight(m)}
@@ -2565,7 +2567,7 @@ function onMsgOnline(m){
       break;
     case 'round':
       hideFight();finOff();specOff();
-      setRoster(m.roster);o.wear=landmarks.map(()=>0);o.duelClosed=false;seeds=m.seeds.map(toSeed);o.zr=m.zr;o.tm=0;o.dead=false;o.deathShown=false;showRw(null);parts=[];
+      setRoster(m.roster);o.rainbow=null;o.wear=landmarks.map(()=>0);o.duelClosed=false;seeds=m.seeds.map(toSeed);o.zr=m.zr;o.tm=0;o.dead=false;o.deathShown=false;showRw(null);parts=[];
       $('over').classList.add('hidden');$('banner').classList.add('hidden');
       say(T('newRound'));
       break;
@@ -2664,7 +2666,7 @@ function update(dt){
     return;
   }
   var zr=curZone();
-  if(!tut)tickLocalShelters(dt,zr);if(over)return;
+  if(!tut)tickLocalShelters(dt,zr);if(localRainbow&&localWear[localRainbow.site-1]>=shelterLimit(landmarks[localRainbow.site-1]))localRainbow=null;if(over)return;
   aliveN=0;
   if(player&&player.alive){var _id=inputDir();player.ix=_id.x;player.iy=_id.y}
   for(var i=0;i<birds.length;i++){
@@ -2672,7 +2674,7 @@ function update(dt){
     var r=arenaRadius(b),dx=0,dy=0;
     abTick(b,dt);b.dashCd-=dt;if(b.dashT>0)b.dashT-=dt;if(b.fcd>0)b.fcd-=dt;if(b.shield>0)b.shield-=dt;
     if(!tut&&!b.me)shelterBot(b,dt,zr);
-    if(!b.fight&&moveLocalShelter(b,dt)){if(b.me)windS=0;continue}
+    if(!b.fight&&moveLocalShelter(b,dt)){if(b.me){windS=0;if(!tut&&takeRainbow(localRainbow,b)){const egg=localRainbow;localRainbow=null;rainbowFeedback(egg.x,egg.y)}}continue}
     if(b.fight){if(b.me)windS=0;continue}   /* locked in a fight: the wind can't move you */
 
     if(b.me){
@@ -2951,7 +2953,12 @@ const restingWords={
   ru:['Сесть на ветку','Войти в пещеру','Взлететь','Выйти из пещеры']
 };
 const lessMapMotion=matchMedia('(prefers-reduced-motion: reduce)');
-let nearSite=null,localWear=landmarks.map(()=>0),caveFade=0,lastCave=null;
+let nearSite=null,localWear=landmarks.map(()=>0),caveFade=0,lastCave=null,localRainbow=null;
+const RAINBOW_CHANCE=.30,RAINBOW_XP=100;
+function spawnRainbow(random=Math.random){if(random()>=RAINBOW_CHANCE)return null;const sites=landmarks.filter(s=>s.cave&&Math.hypot(s.x-CX,s.y-CY)<900);if(!sites.length)return null;const s=sites[Math.floor(random()*sites.length)];return {site:s.seed+1,x:s.x+265,y:s.y+Math.round((random()-.5)*66)}}
+function takeRainbow(egg,b){if(!egg||!b.alive||b.fight||b.site!==egg.site||Math.hypot(b.x-egg.x,b.y-egg.y)>28)return false;earnLifeXP(b,RAINBOW_XP);return true}
+function rainbowFeedback(x,y){say(({uk:'🌈 Райдужне яйце! +100 XP',ru:'🌈 Радужное яйцо! +100 XP',en:'🌈 Rainbow egg! +100 XP'}[lang]||'🌈 Rainbow egg! +100 XP'));addFx(x,y-20,'+100 XP','#f9daff',26);beep(660,.16,'triangle',.055);beep(990,.28,'sine',.045)}
+function drawRainbow(g,s,t){const egg=mode==='on'?onl?.rainbow:localRainbow;if(!egg||egg.site!==s.seed+1)return;const x=egg.x,y=egg.y,hue=lessMapMotion.matches?0:t*75;g.save();g.globalAlpha=1;const glow=g.createRadialGradient(x,y,4,x,y,54);glow.addColorStop(0,'rgba(230,185,255,.55)');glow.addColorStop(.45,'rgba(120,220,255,.16)');glow.addColorStop(1,'rgba(120,220,255,0)');g.fillStyle=glow;g.fillRect(x-54,y-54,108,108);g.translate(x,y);const paint=g.createLinearGradient(-11,-17,11,17);for(let i=0;i<=6;i++)paint.addColorStop(i/6,'hsl('+((i*60+hue)%360)+',90%,66%)');g.fillStyle=paint;g.strokeStyle='#fff4ff';g.lineWidth=1.5;g.beginPath();g.moveTo(0,-17);g.bezierCurveTo(8,-17,13,-3,12,5);g.bezierCurveTo(11,19,-11,19,-12,5);g.bezierCurveTo(-13,-3,-8,-17,0,-17);g.fill();g.stroke();g.fillStyle='#ffffffbd';g.beginPath();g.ellipse(-4,-8,2.5,5,-.35,0,Math.PI*2);g.fill();for(let i=0;i<5;i++){const a=i*1.256+(lessMapMotion.matches?0:t*.7),r=23+3*Math.sin(t*2+i);g.fillStyle='hsl('+((hue+i*72)%360)+',95%,83%)';g.beginPath();g.arc(Math.cos(a)*r,Math.sin(a)*r,1.6,0,Math.PI*2);g.fill()}g.restore()}
 const shelterLimit=s=>s.cave?100:75;
 const shelterOf=b=>b&&landmarks[(b.site||0)-1];
 const caveOf=b=>{const s=shelterOf(b);return s&&s.cave?s:null};
@@ -3215,7 +3222,7 @@ function draw(){
   /* storm overlay */
   var zr=curZone();
   ctx.globalAlpha=Math.max(0,1-fz);
-  if(!interior)drawWeather(vx0,vy0,vx1,vy1,zr,mapTime);else{ctx.globalAlpha=1;caveDarkness(ctx,interior,vx0,vy0,vx1,vy1,fz>.002,mapTime)}
+  if(!interior)drawWeather(vx0,vy0,vx1,vy1,zr,mapTime);else{ctx.globalAlpha=1;caveDarkness(ctx,interior,vx0,vy0,vx1,vy1,fz>.002,mapTime);if(fz<.01)drawRainbow(ctx,interior,mapTime)}
   ctx.restore();
 
   // One world-space wind layer, not a second screen-space pattern.

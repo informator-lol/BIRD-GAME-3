@@ -465,7 +465,7 @@ body.touch #abil{left:auto;right:calc(140px + env(safe-area-inset-right));bottom
   <button id="chatBtn" type="button" aria-label="Chat">💬</button>
 </div>
 <div id="joy"><div id="joyBase"><div id="joyKnob"></div></div></div>
-<div id="flightDock" class="hidden"><span class="dockVersion">UI 57</span><button id="restBtn" type="button" disabled data-key="R"></button><button id="fbtn" type="button" disabled data-key="E"></button><button id="abil" type="button" class="hidden"></button><button id="dash" aria-label="Dash" data-i="dash"></button></div>
+<div id="flightDock" class="hidden"><span class="dockVersion">UI 58</span><button id="restBtn" type="button" disabled data-key="R"></button><button id="fbtn" type="button" disabled data-key="E"></button><button id="abil" type="button" class="hidden"></button><button id="dash" aria-label="Dash" data-i="dash"></button></div>
 <button id="fsBtn" type="button" aria-label="Fullscreen">⛶</button>
 <button id="mus" type="button" aria-label="Music">🎵</button>
 <button id="pbtn" type="button" aria-label="Pause" style="visibility:hidden">⏸</button>
@@ -537,7 +537,7 @@ body.spec #joy{display:none!important}
       <div class="langs" id="langs"><button data-l="en">EN</button><button data-l="uk">УК</button><button data-l="ru">РУ</button></div>
     </div>
     <div class="hero">
-      <span class="badge" data-i="badge"></span><span class="buildMark">UI 57</span>
+      <span class="badge" data-i="badge"></span><span class="buildMark">UI 58</span>
       <h1>BIRD<br><span>GAME 2D</span></h1>
       <p class="sub" data-i="sub"></p>
     </div>
@@ -763,7 +763,7 @@ en:{tileShop:"Shop",authMail:"Email (a code will be sent)",authCode:"6-digit cod
  t2t:"Dash!",t2d:"Press SPACE or the red DASH button for a burst of speed. Give it a moment to recharge.",
  t3t:"Hunt a smaller bird",t3d:"Fly onto the small bird (follow the arrow) and press E. A duel arena opens: peck with E, charge with Q.",
  t4t:"Run from the big one",t4d:"A bigger bird will catch you if you touch it. Survive 10 seconds: keep moving and dash away when it gets close.",
- t5t:"Beat the storm",t5d:"The purple zone is the storm: the wind throws you toward the edge of the map, harder and harder. The circle shrinks: get inside and stay for 5 seconds.",
+ t5t:"Beat the storm",t5d:"The area outside the dashed circle is the storm. Wind gets stronger as the circle shrinks. Follow the arrow toward the center and stay inside for 5 seconds in a row.",
  tdTitle:"Tutorial complete!",tdSub:"You know everything now. Go be the last bird gliding.",tdGo:"START REAL GAME",caught:"Caught! Try again 😅",
  badge:"for a console that doesn't exist · Xbox 50",sub:"The most chaotic aerial battle royale ever made. No teams. Just sky.",nick:"Your nickname (e.g. BirdFan67)",play:"FLY",
  how:"⌨️ WASD / arrows to fly (on a phone: the joystick on the left) · Space = dash · E = fight · F = bird ability<br><b>In a fight</b> the other birds fade out and you duel in a small arena: <b>E</b> peck (−15 HP; you are slowed 1s, or 2s if you miss) · <b>Q</b> charge (−10 HP and knockback, 5s cooldown, slowed 3s if you miss) · <b>Space</b> small dodge. Enter = chat online.",
@@ -783,7 +783,7 @@ uk:{tileShop:"Магазин",authMail:"Пошта (прийде код)",authCo
  t2t:"Ривок!",t2d:"Натисни ПРОБІЛ або червону кнопку ДЕШ для ривка. Після ривка зачекай, поки він відновиться.",
  t3t:"Полюй на меншого",t3d:"Налети на маленького птаха (за стрілкою) й натисни E. Відкриється арена: клюй на E, роби ривок на Q.",
  t4t:"Тікай від великого",t4d:"Більший птах зловить тебе при дотику. Протримайся 10 секунд: рухайся й роби ривок, коли він близько.",
- t5t:"Переживи шторм",t5d:"Фіолетова зона це шторм: вітер жбурляє тебе до краю карти, дедалі сильніше. Коло стискається: залети всередину й будь там 5 секунд.",
+ t5t:"Переживи шторм",t5d:"За пунктирним колом — шторм. Чим менше коло, тим сильніший вітер. Лети за стрілкою до центру й залишайся в безпечній зоні 5 секунд поспіль.",
  tdTitle:"Тутор пройдено!",tdSub:"Тепер ти знаєш усе. Іди ставай останнім, хто літає.",tdGo:"ПОЧАТИ СПРАВЖНЮ ГРУ",caught:"Спіймали! Ще раз 😅",
  badge:"для консолі, якої не існує · Xbox 50",sub:"Найхаотичніша пташина королівська битва. Жодних команд. Лише небо.",nick:"Твій нік (напр. BirdFan67)",play:"ЛЕТІТИ",
  how:"⌨️ WASD / стрілки — летіти (на телефоні: джойстик зліва) · Пробіл — ривок · E — бій · F — абілка пташки<br><b>У бою</b> інші пташки зникають, і ви б'єтесь на маленькій арені: <b>E</b> удар клювом (−15 HP; ти сповільнюєшся на 1 с, а якщо схибив — на 2 с) · <b>Q</b> ривок (−10 HP і відкидання, перезарядка 5 с, промах — сповільнення на 3 с) · <b>Пробіл</b> невеликий ухил. Enter — чат онлайн.",
@@ -803,7 +803,7 @@ ru:{tileShop:"Магазин",authMail:"Почта (придёт код)",authCo
  t2t:"Рывок!",t2d:"Нажми ПРОБЕЛ или красную кнопку ДЭШ для рывка. После рывка дождись перезарядки.",
  t3t:"Поохоться на меньшего",t3d:"Налети на маленькую птицу (по стрелке) и нажми E. Откроется арена: клюй на E, делай рывок на Q.",
  t4t:"Убегай от большого",t4d:"Птица побольше поймает тебя при касании. Продержись 10 секунд: двигайся и делай рывок, когда она близко.",
- t5t:"Переживи шторм",t5d:"Фиолетовая зона это шторм: ветер швыряет тебя к краю карты всё сильнее. Круг сужается: залети внутрь и оставайся там 5 секунд.",
+ t5t:"Переживи шторм",t5d:"За пунктирным кругом — шторм. Чем меньше круг, тем сильнее ветер. Лети по стрелке к центру и оставайся в безопасной зоне 5 секунд подряд.",
  tdTitle:"Туториал пройден!",tdSub:"Теперь ты знаешь всё. Иди становись последним, кто летает.",tdGo:"НАЧАТЬ НАСТОЯЩУЮ ИГРУ",caught:"Поймали! Ещё раз 😅",
  badge:"для консоли, которой не существует · Xbox 50",sub:"Самая хаотичная птичья королевская битва. Никаких команд. Только небо.",nick:"Твой ник (напр. BirdFan67)",play:"ЛЕТЕТЬ",
  how:"⌨️ WASD / стрелки — лететь (на телефоне: джойстик слева) · Пробел — рывок · E — бой · F — абилка птицы<br><b>В бою</b> остальные птицы исчезают, и вы дерётесь на маленькой арене: <b>E</b> удар клювом (−15 HP; ты замедляешься на 1 с, а если промахнулся — на 2 с) · <b>Q</b> рывок (−10 HP и отброс, перезарядка 5 с, промах — замедление на 3 с) · <b>Пробел</b> небольшой уклон. Enter — чат онлайн.",
@@ -1957,7 +1957,7 @@ let breathAnim=null;function fadeBreath(){const el=$('breathTxt');if(!breathAnim
 function statusTag(s){return (s.be>.3?'😮‍💨 ':'')+(s.st?'💫 '+T('fStun'):(s.hl>0?'💚 '+s.hl.toFixed(1)+'s':(s.sl>0?'🐌 '+s.sl.toFixed(1)+'s':'')))}
 function duelCancelText(reason){const words={uk:{collapse:'Бій перервано: обвал печери',round:'Бій завершено: кінець раунду',left:'Бій перервано: суперник вийшов',gone:'Бій перервано: суперник більше не в грі'},ru:{collapse:'Бой прерван: обвал пещеры',round:'Бой завершён: конец раунда',left:'Бой прерван: соперник вышел',gone:'Бой прерван: соперник больше не в игре'},en:{collapse:'Fight interrupted: cave collapse',round:'Fight ended: round over',left:'Fight interrupted: opponent left',gone:'Fight interrupted: opponent no longer in play'}};return (words[lang]||words.en)[reason]||(words[lang]||words.en).gone}
 function showFight(v){
-  if(v.ph==='cancel'){const msg=duelCancelText(v.reason);hideFight(true);say(msg);return}
+  if(v.ph==='cancel'){const msg=duelCancelText(v.reason);if(!view){say(msg);return}view.over=true;const cancelled=view;setText($('fMid'),'⚠');setText($('fHelp'),msg);$('breath').style.opacity=0;fadeBreath();for(const btn of $('acts').children)btn.disabled=true;clearTimeout(fadeT);fadeT=setTimeout(()=>{if(view===cancelled)hideFight(true)},2400);say(msg);return}
   var now=performance.now();
   var fresh=!view||view.over||$('fight').classList.contains('hidden');
   if(fresh){
@@ -1992,7 +1992,7 @@ function showFight(v){
   if(be>.2&&(!view.winded||(be>.4&&nw-(view.wt||0)>5200))){if(!view.winded)beep(140,.25,'sine',.05);view.winded=1;view.wt=nw;breathFloat()}else if(be<.05&&view.winded){view.winded=0;fadeBreath()}
   setText(bs[4].children[0],'🕊️ '+T('bTruce'));setText(bs[4].children[1],'T'+(v.me.tr?' ✓':(v.o.tr?' !':'')));
   var tn=(v.me.tr?1:0)+(v.o.tr?1:0);bs[4].setAttribute('data-cnt',v.les>=0?'':tn+'/2');bs[4].setAttribute('data-n',tn);
-  bs[4].style.setProperty('--p','0%');bs[4].classList.toggle('low',v.ph!=='go'||v.les>=0);bs[4].classList.toggle('hint',!!(v.me.tr||v.o.tr));
+  bs[4].disabled=false;bs[4].style.setProperty('--p','0%');bs[4].classList.toggle('low',v.ph!=='go'||v.les>=0);bs[4].classList.toggle('hint',!!(v.me.tr||v.o.tr));
   for(var q=0;q<v.evs.length;q++)fightEvent(v.evs[q]);
   var help;
   if(v.les>=0)help=T('les'+v.les);
@@ -2008,13 +2008,13 @@ function showFight(v){
   $('fHelp').classList.toggle('red',off);
   setText($('fHelp'),now<view.until?view.msg:help);
   if(v.ph==='truce'){
-    view.over=true;var tdn=view;
+    view.over=true;for(const btn of $('acts').children)btn.disabled=true;var tdn=view;
     setText($('fMid'),'🕊️');setText($('fHelp'),T('truceDone',{p:Math.round(30*(100-v.me.hp)/100)}));
     beep(660,.14,'triangle',.05);setTimeout(function(){beep(880,.2,'triangle',.05)},120);
     setTimeout(function(){if(view!==tdn)return;hideFight(true);if(tut)$('tut').classList.remove('hidden')},1600);
   }
   if(v.ph==='end'){
-    view.over=true;var done=view;
+    view.over=true;for(const btn of $('acts').children)btn.disabled=true;var done=view;
     setText($('fMid'),v.won?'🏆':'💀');setText($('fHelp'),T(v.won?'fWon':'fLost')+' '+T('score',{a:Math.round(v.me.hp*(v.me.hm||1)),b:Math.round(v.o.hp*(v.o.hm||1))}));
     (v.won?R:L).classList.add('ko');(v.won?L:R).classList.add('champ');
     shk=Math.max(shk,20);beep(v.won?880:110,.4,v.won?'square':'sawtooth',.07);
@@ -2048,7 +2048,7 @@ function doFight(){
 }
 /* "press E" button appears when a bird is in reach */
 function fightPrompt(){
-  var t=running&&!train&&!chatOpen&&player&&player.alive&&!player.approach&&!player.fight&&!(player.fcd>0)&&!(player.frz>0)&&!myFight()&&!(onl&&(onl.nofight||onl.spec))&&$('pause').classList.contains('hidden')&&$('over').classList.contains('hidden')?findTarget(player,birds):null;
+  var t=!(onl&&onl.duelClosed)&&running&&!train&&!chatOpen&&player&&player.alive&&!player.approach&&!player.fight&&!(player.fcd>0)&&!(player.frz>0)&&!myFight()&&!(onl&&(onl.nofight||onl.spec))&&$('pause').classList.contains('hidden')&&$('over').classList.contains('hidden')?findTarget(player,birds):null;
   if(t&&tut&&t.hunter)t=null;
   const button=$('fbtn');button.classList.remove('hidden');button.disabled=!t;button.dataset.state=t?'ready':'wait';setText(button,({uk:'Почати бій',ru:'Начать бой',en:'Start fight'}[lang]||'Start fight'));button.title=t?t.name:'';return t;
 }
@@ -2232,12 +2232,14 @@ function trainStop(){
 }
 
 /* ---- tutorial ---- */
+const tutShelterWords={uk:[['Сховайся на дереві','Підлети до дерева за стрілкою та натисни R (Укриття). Дочекайся посадки, посиди 3 секунди й натисни R, щоб злетіти. Листя у штормі поступово зникає.'],['Досліди печеру','Підлети до входу та натисни R. Іди праворуч у темну глибину, потім повернися до входу й натисни R. У штормі печера руйнується; під час бою вихід, ривок і ухил заблоковані.']],ru:[['Укройся на дереве','Подлети к дереву по стрелке и нажми R (Укрытие). Дождись посадки, посиди 3 секунды и нажми R, чтобы взлететь. Листва в шторме постепенно исчезает.'],['Исследуй пещеру','Подлети ко входу и нажми R. Иди вправо в тёмную глубину, затем вернись ко входу и нажми R. В шторм пещера разрушается; во время боя выход, рывок и уклон заблокированы.']],en:[['Shelter in a tree','Follow the arrow and press R (Shelter). Land, rest for 3 seconds, then press R to take off. Leaves gradually blow away in the storm.'],['Explore a cave','Approach the entrance and press R. Walk right into the dark depths, then return to the entrance and press R. Caves collapse in storms; exit, charge and dodge are locked during a duel.']]};
 function tutRender(){
   var n=tut.step;
   $('tut').classList.remove('hidden');
-  $('tutN').textContent=T('step')+' '+(n+1)+'/6';
-  $('tutT').textContent=T('t'+n+'t');
-  $('tutD').textContent=T('t'+n+'d');
+  $('tutN').textContent=T('step')+' '+(n+1)+'/8';
+  const extra=n>=6?(tutShelterWords[lang]||tutShelterWords.en)[n-6]:null;
+  $('tutT').textContent=extra?extra[0]:T('t'+n+'t');
+  $('tutD').textContent=extra?extra[1]:T('t'+n+'d');
   $('tutB').style.width='0%';
 }
 function tutBot(m,o){
@@ -2255,7 +2257,8 @@ function tutSetStep(n){
   if(n===2)tut.dashed=false;
   if(n===3){tut.bot=tutBot(Math.max(8,player.m*.45),{speed:.8,e:'🐤',name:'Chick'});tut.k0=player.kills;tut.target=tut.bot}
   if(n===4){tut.hunter=tutBot(player.m*2.2,{hunter:true,storm:0,speed:1.15,e:'🦅',name:'BOSS'});tut.target=tut.hunter}
-  if(n===5){if(tut.hunter)tut.hunter.alive=false;tut.zr=950;tut.inT=0}
+  if(n===5){if(tut.hunter)tut.hunter.alive=false;tut.zr=440;tut.inT=0;player.x=CX+520;player.y=CY;player.vx=player.vy=player.ex=0;player.windGrace=2;tut.target={x:CX,y:CY,alive:true}}
+  if(n>=6){player.site=player.approach=0;player.vx=player.vy=player.ex=0;player.windGrace=2;localWear.fill(0);const site=landmarks.filter(s=>s.cave===(n===7)).sort((a,b)=>Math.hypot(a.x-CX,a.y-CY)-Math.hypot(b.x-CX,b.y-CY))[0];tut.site=site;tut.target={x:site.x,y:site.y,alive:true};tut.restT=0;tut.reached=false;tut.entered=false;tut.zr=950;player.x=site.x-100;player.y=site.y;}
   tutRender();
 }
 function tutCaught(big,small){
@@ -2272,12 +2275,12 @@ function tutUpdate(dt){
   else if(n===3){if(!tut.bot.alive&&player.kills<=tut.k0&&!player.fight){tut.bot=tutBot(Math.max(8,player.m*.45),{speed:.8,e:'🐤',name:'Chick'});tut.target=tut.bot}tut.p=player.kills>tut.k0?1:0}
   else if(n===4){if(!tut.hunter.alive){tut.hunter=tutBot(player.m*2.2,{hunter:true,storm:0,speed:1.15,e:'🦅',name:'BOSS'});tut.target=tut.hunter}tut.t+=dt;tut.p=Math.min(1,tut.t/10)}
   else if(n===5){
-    if(tut.zr>250){tut.zr=Math.max(250,tut.zr-140*dt)}
-    else if(Math.hypot(player.x-CX,player.y-CY)<240){tut.inT+=dt}
+    tut.zr=Math.max(330,tut.zr-12*dt);if(Math.hypot(player.x-CX,player.y-CY)<tut.zr-12)tut.inT+=dt;else tut.inT=0;
     tut.p=Math.min(1,tut.inT/5);
-  }
+  }else if(n===6){const own=shelterOf(player);if(own===tut.site){tut.entered=true;tut.target=null;tut.restT+=dt;localWear[own.seed]=Math.min(shelterLimit(own)*.35,tut.restT*3);tut.p=Math.min(.85,tut.restT/3*.85)}else if(tut.entered&&tut.restT>=3&&!player.approach)tut.p=1;else{tut.entered=false;tut.restT=0;tut.target={x:tut.site.x,y:tut.site.y,alive:true};tut.p=0}}
+  else if(n===7){const own=caveOf(player);if(own===tut.site){tut.entered=true;tut.target=null;if(caveDepth(player)>.65)tut.reached=true;tut.p=tut.reached?.85:Math.max(.15,caveDepth(player));if(tut.reached)tut.target={x:own.x-112,y:own.y,alive:true}}else if(tut.entered&&tut.reached&&!player.approach)tut.p=1;else tut.target={x:tut.site.x,y:tut.site.y,alive:true}}
   $('tutB').style.width=(tut.p*100)+'%';
-  if(tut.p>=1){tut.cool+=dt;if(tut.cool>.8){chirp();if(n===5)tutFinish();else tutSetStep(n+1)}}
+  if(tut.p>=1){tut.cool+=dt;if(tut.cool>.8){chirp();if(n===7)tutFinish();else tutSetStep(n+1)}}
 }
 function tutFinish(){
   hideFight();fights=[];
@@ -2466,7 +2469,7 @@ function resumeOnlineBird(o,b){
 }
 function onlineDeathScreen(o,m){
   if(o.deathShown&&o.spec)return;o.dead=true;if(player)player.alive=false;
-  if(!view||!view.over)hideFight();
+  if(m?.why==='collapse'||!view||!view.over)hideFight();
   if(!acct)showRw('guest');
   o.deathShown=true;o.specId=m&&m.kid||0;specOff();
   $('overEmoji').textContent='💀';
@@ -2503,7 +2506,7 @@ function onMsgOnline(m){
   switch(m.t){
     case 's':
       if(m.fin&&!o.fin)finOn();
-      o.tm=m.tm;o.zr=m.zr;o.alive=m.a;o.hum=m.hu;o.wind=m.w||0;o.duels=Array.isArray(m.duels)?m.duels:[];if(Array.isArray(m.wear))o.wear=m.wear;
+      o.duelClosed=!!m.duelClosed;o.tm=m.tm;o.zr=m.zr;o.alive=m.a;o.hum=m.hu;o.wind=m.w||0;o.duels=Array.isArray(m.duels)?m.duels:[];if(Array.isArray(m.wear))o.wear=m.wear;
       var selfPresent=false;
       for(var i=0;i<m.b.length;i++){var e=m.b[i],b=o.map[e[0]];
         if(e[0]===o.id){
@@ -2546,7 +2549,7 @@ function onMsgOnline(m){
       break;
     case 'round':
       hideFight();finOff();specOff();
-      setRoster(m.roster);o.wear=landmarks.map(()=>0);seeds=m.seeds.map(toSeed);o.zr=m.zr;o.tm=0;o.dead=false;o.deathShown=false;showRw(null);parts=[];
+      setRoster(m.roster);o.wear=landmarks.map(()=>0);o.duelClosed=false;seeds=m.seeds.map(toSeed);o.zr=m.zr;o.tm=0;o.dead=false;o.deathShown=false;showRw(null);parts=[];
       $('over').classList.add('hidden');$('banner').classList.add('hidden');
       say(T('newRound'));
       break;
@@ -2955,9 +2958,9 @@ function moveLocalShelter(b,dt){const manual=b.me?inputDir():{x:0,y:0};if(b.appr
 function caveDepth(b){const s=caveOf(b);return s?clamp((b.x-s.x+115)/430,0,1):0}
 
 function updateRestAction(){
- const active=running&&player&&player.alive&&!train&&!tut&&!(onl&&onl.spec)&&$('pause').classList.contains('hidden')&&$('over').classList.contains('hidden');
+ const active=running&&player&&player.alive&&!train&&(!tut||tut.step>=6)&&!(onl&&onl.spec)&&$('pause').classList.contains('hidden')&&$('over').classList.contains('hidden');
  const watched=onl&&onl.spec?specBird():null;const own=active?shelterOf(player):watched?shelterOf(watched):null,ok=active&&!chatOpen&&!myFight()&&!player.fight;
- nearSite=ok?(own||(!player.approach?nearestSite(player.x,player.y,150):null)):null;if(nearSite&&!own&&damageOf(nearSite)>=1)nearSite=null;
+ nearSite=ok?(own||(!player.approach?nearestSite(player.x,player.y,150):null)):null;if(tut&&nearSite!==tut.site)nearSite=null;if(nearSite&&!own&&damageOf(nearSite)>=1)nearSite=null;
  const button=$('restBtn'),ready=!!(nearSite&&!(own&&own.cave&&player.x>own.x-75));button.classList.remove('hidden');button.disabled=!ready;button.dataset.state=ready?'ready':'wait';setText(button,({uk:'Укриття',ru:'Укрытие',en:'Shelter'}[lang]||'Shelter'));button.title=ready?(restingWords[lang]||restingWords.en)[(own?2:0)+(nearSite.cave?1:0)]:'';
  const info=$('shelterInfo');info.classList.toggle('hidden',!own);
  if(own){const left=Math.max(0,1-damageOf(own)),danger=exposed(own),labels=({uk:['Укриття','Листя','Міцність печери',' — виходь!'],en:['Sheltered','Leaves','Cave stability',' — get out!'],ru:['Укрытие','Листва','Прочность пещеры',' — выходи!']}[lang]||['Sheltered','Leaves','Cave stability',' — get out!']);

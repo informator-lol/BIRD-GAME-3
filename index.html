@@ -465,7 +465,7 @@ body.touch #abil{left:auto;right:calc(140px + env(safe-area-inset-right));bottom
   <button id="chatBtn" type="button" aria-label="Chat">💬</button>
 </div>
 <div id="underNote" class="hidden" role="dialog" aria-modal="true"><div class="underPaper"><small id="underNoteTitle"></small><p id="underNoteText"></p><button id="underNoteClose" type="button"></button></div></div><button id="underAction" class="hidden" type="button"></button><div id="joy"><div id="joyBase"><div id="joyKnob"></div></div></div>
-<div id="flightDock" class="hidden"><span class="dockVersion">UI 69</span><button id="restBtn" type="button" disabled data-key="R"></button><button id="fbtn" type="button" disabled data-key="E"></button><button id="abil" type="button" class="hidden"></button><button id="dash" aria-label="Dash" data-i="dash"></button></div>
+<div id="flightDock" class="hidden"><span class="dockVersion">UI 70</span><button id="restBtn" type="button" disabled data-key="R"></button><button id="fbtn" type="button" disabled data-key="E"></button><button id="abil" type="button" class="hidden"></button><button id="dash" aria-label="Dash" data-i="dash"></button></div>
 <button id="fsBtn" type="button" aria-label="Fullscreen">⛶</button>
 <button id="mus" type="button" aria-label="Music">🎵</button>
 <button id="pbtn" type="button" aria-label="Pause" style="visibility:hidden">⏸</button>
@@ -537,7 +537,7 @@ body.spec #joy{display:none!important}
       <div class="langs" id="langs"><button data-l="en">EN</button><button data-l="uk">УК</button><button data-l="ru">РУ</button></div>
     </div>
     <div class="hero">
-      <span class="badge" data-i="badge"></span><span class="buildMark">UI 69</span>
+      <span class="badge" data-i="badge"></span><span class="buildMark">UI 70</span>
       <h1>BIRD<br><span>GAME 2D</span></h1>
       <p class="sub" data-i="sub"></p>
     </div>
@@ -1738,10 +1738,22 @@ function chargeOdds(o, a) {
 // bots read the fight: they see your cooldowns, side-step while your charge is ready, only walk in when it is not, dodge along the line of your attack,
 // punish every miss with dash + peck combos, protect a lead near the end and go all in when behind. Style (STY) and skill (the bird's IQ) make each one different.
 function caveTemper(bird,style){if(!bird.caveTemper){const stubborn=style==='brute'||Math.random()<(style==='rush'?.60:style==='hunt'?.25:.10);bird.caveTemper={stubborn,hp:style==='farm'||style==='kite'?20:10,accept:style==='farm'||style==='kite'?1:.95}}return bird.caveTemper}
+// Difficulty is independent of personality and remains fixed for the bird's lifetime.
+const BOT_DIFFICULTY=[
+ {skill:.23,reaction:.29,think:2.1,attack:.48,pause:.68,error:.95,lead:.35,dodge:.30,combo:.12,juke:.55},
+ {skill:.48,reaction:.15,think:1.55,attack:.72,pause:.34,error:.52,lead:.65,dodge:.60,combo:.45,juke:.8},
+ {skill:.72,reaction:.065,think:1.18,attack:.90,pause:.12,error:.20,lead:.88,dodge:.85,combo:.8,juke:.95},
+ {skill:.92,reaction:0,think:1,attack:1,pause:0,error:0,lead:1,dodge:1,combo:1,juke:1}
+];
+function rollBotTier(r=Math.random()){return r<.30?0:r<.75?1:r<.95?2:3}
+function botProfile(b,f){if(f.lesson>=0||Number.isFinite(b.skill))return null;if(!Number.isInteger(b.botTier))b.botTier=rollBotTier();return BOT_DIFFICULTY[b.botTier]||BOT_DIFFICULTY[1]}
 function botThink(f, s, o, dt, bird) {
   if (f.phase !== 'go') { s.inx = s.iny = 0; return; }
   if (s.sq === undefined) { s.sq = 0; s.sp = 0; s.dq = false; s.dp = false; s.k = s.strafe || 1; s.flipT = 0; s.dgT = 0; s.dgx = 0; s.dgy = 0; s.idle = 0; s.lh = s.hp; s.lo = o.hp; s.qT = 0; s.wo = false; s.sub = ''; s.subT = 0; s.runT = 0; }
-  var P = STY[s.style] || STY.bal, sk = s.skill;
+  const D=botProfile(bird,f),err=D?.error||0; s.botWait=Math.max(0,(s.botWait||0)-dt);s.botGroundThink=Math.max(0,(s.botGroundThink||0)-dt);
+  const aim=(ss,oo,spd,lead,error)=>aimAt(ss,oo,spd,lead*(D?.lead??1),error+(Math.random()-.5)*err);
+  const act=(ff,bb,k)=>{if((k===0||k===1)&&s.botWait>0)return;doMove(ff,bb,k);if(D&&(k===0&&s.p>0||k===1&&s.q>0))s.botWait=D.pause*(.8+Math.random()*.4)};
+  var P = STY[s.style] || STY.bal, sk = D?D.skill:s.skill;
   if (s.style === 'trick') { s.subT -= dt; if (!s.sub || s.subT <= 0) { s.sub = TRICKS[(Math.random() * TRICKS.length) | 0]; s.subT = 2.5 + Math.random() * 3.5; } P = STY[s.sub]; }
   // truce: a bot sometimes accepts an offer (more likely when hurt), and a badly beaten bot sometimes asks for one
   var calm = 0;   // 1: stand still, 2: back off. Either way the bot still dodges what it sees coming
@@ -1774,20 +1786,21 @@ function botThink(f, s, o, dt, bird) {
   if (s.hp !== s.lh || o.hp !== s.lo) { if (o.hp < s.lo && P.kite) s.runT = 1.2; s.idle = 0; s.lh = s.hp; s.lo = o.hp; } else s.idle += dt;   // hit and run after landing a hit
   if (s.runT > 0) s.runT -= dt;
   var impatient = s.idle > 6, safe = false, allIn = false, rage = s.hp <= P.rage;
-  var open = o.slow > .25 || o.stun > 0, oRec = o.pcd > .22, eQ = o.qcd <= 0 && o.stun <= 0 && o.q <= 0, rt = P.react * (1.35 - sk) * 1.7 + .08;
+  var open = o.slow > .25 || o.stun > 0, oRec = o.pcd > .22, eQ = o.qcd <= 0 && o.stun <= 0 && o.q <= 0, rt = P.react * (1.35 - sk) * 1.7 + .08 + (D?.reaction||0);
   var plead = s.tr && s.trOwn;   // asking for a truce but still fighting
   var surv = critical || (!allIn && (plead || (s.hp < 40 && o.hp > s.hp + 5 && P !== STY.brute)));   // survival mode (brutes never run)
   // Ground combat uses peck reach, not the flight AI's charge spacing.
   if(caveFight){
     if(calm){s.inx=s.iny=0;return}
-    const ready=s.pcd<=0&&s.lk<=0&&s.stun<=0&&s.p<=0&&s.h<=0&&breathE(s)<.28;
+    const ready=s.botWait<=0&&s.pcd<=0&&s.lk<=0&&s.stun<=0&&s.p<=0&&s.h<=0&&breathE(s)<.28;
     const reach=AR*2+PK.reach*sg(s,'rc'),attackDist=reach+PK.lunge*PK.dur*.32;
+    if(D&&d>attackDist)s.botGroundThink=D.reaction+.10;
     const pleading=critical&&s.tr&&s.trOwn&&s.trAge<1.6;
     const safeHeal=s.hp<(critical?65:42)&&s.hcd<=0&&s.h<=0&&s.stun<=0&&s.p<=0&&d>reach+35;
-    if(safeHeal){doMove(f,bird,3)}
+    if(safeHeal){act(f,bird,3)}
     if(s.h>0||pleading){s.inx=-ux*.8;s.iny=-uy*.8;return}
     // When a truce is refused, even a cautious bird must defend itself.
-    if(ready&&d<=attackDist){const aim=aimAt(s,o,PK.lunge,.65+(sk||0)*.2,0);s.inx=aim[0];s.iny=aim[1];doMove(f,bird,0);return}
+    if(ready&&d<=attackDist&&s.botGroundThink<=0){s.botGroundThink=D?D.reaction+.12:0;const target=aim(s,o,PK.lunge,.65+(sk||0)*.2,0);s.inx=target[0];s.iny=target[1];act(f,bird,0);return}
     const cautious=!mercy?.stubborn&&(s.style==='kite'||s.style==='farm'||critical),back=cautious&&(!ready)&&s.p<=0&&d<reach*.8&&s.idle<3;
     const forward=back?-.4:d>reach*.67?1:.35,side=back?.3:0;
     s.inx=ux*forward-uy*s.k*side;s.iny=uy*forward+ux*s.k*side;return;
@@ -1798,9 +1811,9 @@ function botThink(f, s, o, dt, bird) {
     if (!s.dq && s.sq >= rt) {
       s.dq = true;
       var qrx = s.x - o.x, qry = s.y - o.y, qal = qrx * o.qx + qry * o.qy, qlt = qrx * o.qy - qry * o.qx;
-      if (qal > 0 && Math.abs(qlt) < AR * 2 + 24 && Math.random() < clamp((P.dq + sk * .5) * .55 * Math.min(1, s.lv), 0, .6)) {
+      if (qal > 0 && Math.abs(qlt) < AR * 2 + 24 && Math.random() < (D?.dodge??1)*clamp((P.dq + sk * .5) * .55 * Math.min(1, s.lv), 0, .6)) {
         var qsg = qlt >= 0 ? 1 : -1; s.dgx = o.qy * qsg; s.dgy = -o.qx * qsg; s.inx = s.dgx; s.iny = s.dgy; s.dgT = .3;
-        if (s.scd <= 0) doMove(f, bird, 2);
+        if (s.scd <= 0) act(f, bird, 2);
       }
     }
   } else { s.sq = 0; s.dq = false; }
@@ -1809,9 +1822,9 @@ function botThink(f, s, o, dt, bird) {
     if (!s.dp && s.sp >= rt * .7) {
       s.dp = true;
       var prx = s.x - o.x, pry = s.y - o.y, pal = prx * o.px + pry * o.py, plt = prx * o.py - pry * o.px;
-      if (pal > 0 && pal < 240 && Math.abs(plt) < AR * 2 + 40 && Math.random() < clamp((P.dp + sk * .45) * .5 * Math.min(1, s.lv), 0, .55)) {
+      if (pal > 0 && pal < 240 && Math.abs(plt) < AR * 2 + 40 && Math.random() < (D?.dodge??1)*clamp((P.dp + sk * .45) * .5 * Math.min(1, s.lv), 0, .55)) {
         var psg = plt >= 0 ? 1 : -1; s.dgx = o.py * psg; s.dgy = -o.px * psg; s.inx = s.dgx; s.iny = s.dgy; s.dgT = .25;
-        if (s.scd <= 0) doMove(f, bird, 2);
+        if (s.scd <= 0) act(f, bird, 2);
       }
     }
   } else { s.sp = 0; s.dp = false; }
@@ -1820,7 +1833,7 @@ function botThink(f, s, o, dt, bird) {
   if (s.dgT > 0) { s.dgT -= dt; s.inx = s.dgx; s.iny = s.dgy; return; }                          // finish the side-step
   if (s.qT > 0) {   // follow-up of a dash: peck as it ends
     s.qT -= dt;
-    if (s.qT <= 0 && s.pcd <= 0 && s.lk <= 0 && breathE(s) < .3 && d < 200) { var fa = aimAt(s, o, 480, .8, 0); s.inx = fa[0]; s.iny = fa[1]; doMove(f, bird, 0); return; }
+    if (s.qT <= 0 && s.botWait<=0 && s.pcd <= 0 && s.lk <= 0 && breathE(s) < .3 && d < 200) { var fa = aim(s, o, 480, .8, 0); s.inx = fa[0]; s.iny = fa[1]; act(f, bird, 0); return; }
   }
   if (s.h > 0) { s.inx = -ux * .8; s.iny = -uy * .8; return; }   // healing: back off (a healing bot can still dodge)
   // --- movement: where does it want to stand? ---
@@ -1835,7 +1848,7 @@ function botThink(f, s, o, dt, bird) {
   s.flipT -= dt; if (s.flipT <= 0) { s.k = -s.k; s.flipT = P.flip[0] + Math.random() * (P.flip[1] - P.flip[0]); }
   var jk = P.juke * ((eQ && d < 470 && d > 80) ? 1 : .3);   // side-step hard while the enemy can charge
   if (surv) jk = Math.max(jk, .9);   // dodge actively
-  if (want > .9) jk *= .55; if (open) jk *= .3; if (P.camp && want === 0) jk *= .4;
+  if (want > .9) jk *= .55; if (open) jk *= .3; if (P.camp && want === 0) jk *= .4; jk*=D?.juke??1;
   var mx = ux * want - uy * s.k * jk, my = uy * want + ux * s.k * jk, mg = AR * 2.4;
   if ((s.x < mg && mx < 0) || (s.x > AW - mg && mx > 0) || (s.y < mg && my < 0) || (s.y > AH - mg && my > 0)) { s.k = -s.k; s.flipT = .5; }   // do not get pinned on a wall
   mx += clamp((mg - s.x) / mg, 0, 1) * 1.3 - clamp((s.x - (AW - mg)) / mg, 0, 1) * 1.3;
@@ -1844,31 +1857,31 @@ function botThink(f, s, o, dt, bird) {
   s.inx = mx; s.iny = my;
   // --- decisions ---
   if (s.think <= 0) {
-    var ti = (.06 + (1 - sk) * .26 + Math.random() * .07) * P.think * 1.4;
-    if (open && !s.wo) ti = Math.min(ti, .03 + (1 - sk) * .1);   // spot an opening fast
+    var ti = (.06 + (1 - sk) * .26 + Math.random() * .07) * P.think * 1.4 * (D?.think??1);
+    if (open && !s.wo) ti = Math.min(ti, .03 + (1 - sk) * .1 + (D?.reaction||0));   // spot an opening fast
     s.wo = open; s.think = ti;
     var rate = function (r) { return Math.random() < 1 - Math.exp(-r * Math.max(ti, .05)); };
     var mul = (rage ? 1.8 : 1) * (.65 + .6 * sk) * (surv && (open || oRec || d < 140) ? 1.7 : 1) * s.lv, cs = -((o.vx + o.kx) * ux + (o.vy + o.ky) * uy);   // cs: how fast the enemy is coming at me
-    if (cs > 120 && P.camp) mul *= 2.2;                                           // an ambusher strikes when you walk into it
+    mul*=D?.attack??1;if (cs > 120 && P.camp) mul *= 2.2;                                           // an ambusher strikes when you walk into it
     if (s.hcd <= 0 && s.h <= 0 && s.hp <= (surv ? 60 : Math.min(P.heal, 45)) && s.hp <= 60 && (!rage || surv) && ((d > P.hs * (surv ? .75 : 1) && (!eQ || o.slow > .8 || d > 420)) || (o.stun > .2 && d > 200)) && rate(surv ? 1.5 : .9)) {
-      doMove(f, bird, 3); s.inx = -ux; s.iny = -uy; return;
+      act(f, bird, 3); s.inx = -ux; s.iny = -uy; return;
     }
-    if (!s.ground&&o.stun > .08 && d > 100 && d < 300 && s.scd <= 0 && s.pcd <= 0 && rate(P.combo * 12)) {   // combo: dash in while the enemy is stunned, peck as the dash ends
-      var ca = aimAt(s, o, 780, .9, 0); s.inx = ca[0]; s.iny = ca[1]; doMove(f, bird, 2); s.qT = .15; return;
+    if (!s.ground&&o.stun > .08 && d > 100 && d < 300 && s.scd <= 0 && s.pcd <= 0 && rate(P.combo * 12 * (D?.combo??1))) {   // combo: dash in while the enemy is stunned, peck as the dash ends
+      var ca = aim(s, o, 780, .9, 0); s.inx = ca[0]; s.iny = ca[1]; act(f, bird, 2); s.qT = .15; return;
     }
     var perr = (Math.random() - .5) * ((1 - sk) * .5 + .35);
     if (breathE(s) < .05) s.ign = Math.random() < (1 - sk) * 1.1 + .15 + (rage ? .2 : 0);   // each time it has caught its breath, a clumsy / enraged bot may decide to ignore its breath this round and overdo it
-    if (s.pcd <= 0 && s.lk <= 0 && (s.ign || breathE(s) < (open ? .3 : rage ? .22 : .1)) && d <= P.pr) {   // out of breath: a bot stops pecking until it has recovered (a bigger opening or rage makes it push on a little longer)
+    if (s.botWait<=0 && s.pcd <= 0 && s.lk <= 0 && (s.ign || breathE(s) < (open ? .3 : rage ? .22 : .1)) && d <= P.pr) {   // out of breath: a bot stops pecking until it has recovered (a bigger opening or rage makes it push on a little longer)
       var pr = P.pAtk * mul * (1 - .85 * breathE(s)) * (open ? 3.2 : oRec ? 2.2 : 1) * (o.q > 0 ? .2 : 1) * (P.punish && !open && !oRec && !rage && !(surv && d < 140) ? .25 : 1) * (d < 100 ? 1.2 : .8);
-      if (rate(pr)) { var pa = aimAt(s, o, 480, P.lead * (.3 + .7 * sk), perr); s.inx = pa[0]; s.iny = pa[1]; doMove(f, bird, 0); return; }
+      if (rate(pr)) { var pa = aim(s, o, 480, P.lead * (.3 + .7 * sk), perr); s.inx = pa[0]; s.iny = pa[1]; act(f, bird, 0); return; }
     }
-    if (!s.ground&&s.qcd <= 0 && d > 130 && d < 440 && s.q <= 0) {
-      var qa = aimAt(s, o, 1050, P.lead * (.4 + .6 * sk), perr), qc = open ? 1 : chargeOdds(o, qa);
+    if (!s.ground&&s.botWait<=0&&s.qcd <= 0 && d > 130 && d < 440 && s.q <= 0) {
+      var qa = aim(s, o, 1050, P.lead * (.4 + .6 * sk), perr), qc = open ? 1 : chargeOdds(o, qa);
       var qr = P.q * mul * (open ? 7 : .9) * qc * qc * (d < 200 && !open ? .5 : 1) * (P.punish && !open ? .35 : 1);
-      if (rate(qr)) { s.inx = qa[0]; s.iny = qa[1]; doMove(f, bird, 1); return; }
+      if (rate(qr)) { s.inx = qa[0]; s.iny = qa[1]; act(f, bird, 1); return; }
     }
-    if (!s.ground&&P.adv === 'always' && !open && d > 190 && d < 330 && s.scd <= 0 && s.pcd <= 0 && rate(.35 * P.combo)) {   // rushers close the gap with a dash
-      var ga = aimAt(s, o, 780, .6, 0); s.inx = ga[0]; s.iny = ga[1]; doMove(f, bird, 2); s.qT = .15; return;
+    if (!s.ground&&P.adv === 'always' && !open && d > 190 && d < 330 && s.scd <= 0 && s.pcd <= 0 && rate(.35 * P.combo * (D?.combo??1))) {   // rushers close the gap with a dash
+      var ga = aim(s, o, 780, .6, 0); s.inx = ga[0]; s.iny = ga[1]; act(f, bird, 2); s.qT = .15; return;
     }
   }
 }

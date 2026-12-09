@@ -2048,7 +2048,7 @@ function doFight(){
 }
 /* "press E" button appears when a bird is in reach */
 function fightPrompt(){
-  var t=!(onl&&onl.duelClosed)&&running&&!train&&!chatOpen&&player&&player.alive&&!player.approach&&!player.fight&&!(player.fcd>0)&&!(player.frz>0)&&!myFight()&&!(onl&&(onl.nofight||onl.spec))&&$('pause').classList.contains('hidden')&&$('over').classList.contains('hidden')?findTarget(player,birds):null;
+  var t=!(onl&&onl.duelClosed)&&running&&!train&&!chatOpen&&player&&player.alive&&!player.approach&&!player.fight&&!(player.fcd>0)&&!(player.frz>0)&&!view&&!(onl&&(onl.nofight||onl.spec))&&$('pause').classList.contains('hidden')&&$('over').classList.contains('hidden')?findTarget(player,birds):null;
   if(t&&tut&&t.hunter)t=null;
   const button=$('fbtn');button.classList.remove('hidden');button.disabled=!t;button.dataset.state=t?'ready':'wait';setText(button,({uk:'Почати бій',ru:'Начать бой',en:'Start fight'}[lang]||'Start fight'));button.title=t?t.name:'';return t;
 }
@@ -2959,11 +2959,11 @@ function caveDepth(b){const s=caveOf(b);return s?clamp((b.x-s.x+115)/430,0,1):0}
 
 function updateRestAction(){
  const active=running&&player&&player.alive&&!train&&(!tut||tut.step>=6)&&!(onl&&onl.spec)&&$('pause').classList.contains('hidden')&&$('over').classList.contains('hidden');
- const watched=onl&&onl.spec?specBird():null;const own=active?shelterOf(player):watched?shelterOf(watched):null,ok=active&&!chatOpen&&!myFight()&&!player.fight;
+ const watched=onl&&onl.spec?specBird():null;const own=active?shelterOf(player):watched?shelterOf(watched):null,ok=active&&!chatOpen&&!view&&!player.fight;
  nearSite=ok?(own||(!player.approach?nearestSite(player.x,player.y,150):null)):null;if(tut&&nearSite!==tut.site)nearSite=null;if(nearSite&&!own&&damageOf(nearSite)>=1)nearSite=null;
  const button=$('restBtn'),ready=!!(nearSite&&!(own&&own.cave&&player.x>own.x-75));button.classList.remove('hidden');button.disabled=!ready;button.dataset.state=ready?'ready':'wait';setText(button,({uk:'Укриття',ru:'Укрытие',en:'Shelter'}[lang]||'Shelter'));button.title=ready?(restingWords[lang]||restingWords.en)[(own?2:0)+(nearSite.cave?1:0)]:'';
  const info=$('shelterInfo');info.classList.toggle('hidden',!own);
- if(own){const left=Math.max(0,1-damageOf(own)),danger=exposed(own),labels=({uk:['Укриття','Листя','Міцність печери',' — виходь!'],en:['Sheltered','Leaves','Cave stability',' — get out!'],ru:['Укрытие','Листва','Прочность пещеры',' — выходи!']}[lang]||['Sheltered','Leaves','Cave stability',' — get out!']);
+ if(own){const left=Math.max(0,1-damageOf(own)),danger=exposed(own)||!!(tut&&tut.step===6),labels=({uk:['Укриття','Листя','Міцність печери',' — виходь!'],en:['Sheltered','Leaves','Cave stability',' — get out!'],ru:['Укрытие','Листва','Прочность пещеры',' — выходи!']}[lang]||['Sheltered','Leaves','Cave stability',' — get out!']);
  setText($('shelterText'),(own.cave&&(watched||player).x>own.x+115?({uk:'Глибина · ',ru:'Глубина · ',en:'Depth · '}[lang]||'Depth · '):'')+(danger?(own.cave?labels[2]:labels[1])+' · '+Math.ceil(left*100)+'%'+(left<.3?labels[3]:''):labels[0]));
  const meter=$('shelterMeter').firstElementChild;meter.style.width=(left*100)+'%';meter.style.background=left<.3?'#ed7764':left<.6?'#e8bd66':'#9ec884'}
  const now=running&&player&&player.alive?caveOf(player):null;if(now!==lastCave){lastCave=now;caveFade=1}
@@ -3231,7 +3231,7 @@ function loop(){
   if(!running&&!$('pause').classList.contains('hidden'))closePause();
   if(running&&!paused){if(mode==='on'&&onl)onlineUpdate(dt);else update(dt)}
   else if(parts&&parts.length){for(var p=parts.length-1;p>=0;p--){var pt=parts[p];pt.x+=pt.vx*dt;pt.y+=pt.vy*dt;pt.l-=dt*1.6;if(pt.l<=0)parts.splice(p,1)}}
-  refreshWatch();var ft0=(view&&!view.over||watchDuel)?1:0;fz+=(ft0-fz)*Math.min(1,dt*4);if(Math.abs(ft0-fz)<.004)fz=ft0;if(fz===0&&!view)fgFoe=null;
+  refreshWatch();var ft0=(view||watchDuel)?1:0;fz+=(ft0-fz)*Math.min(1,dt*4);if(Math.abs(ft0-fz)<.004)fz=ft0;if(fz===0&&!view)fgFoe=null;
   shk=Math.max(0,shk-dt*90);
   for(var fi=ftx.length-1;fi>=0;fi--){ftx[fi].t+=dt;if(ftx[fi].t>=ftx[fi].d)ftx.splice(fi,1)}
   abButton();updateRestAction();fightPrompt();$('flightDock').classList.toggle('hidden',!running||!player||!player.alive||!!(onl&&onl.spec)||!!myFight()||!$('pause').classList.contains('hidden')||!$('over').classList.contains('hidden'));if(player?.site||player?.approach){$('dash').disabled=true;$('dash').dataset.state='wait'}caveFade=Math.max(0,caveFade-dt*1.8);

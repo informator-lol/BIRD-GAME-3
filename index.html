@@ -465,7 +465,7 @@ body.touch #abil{left:auto;right:calc(140px + env(safe-area-inset-right));bottom
   <button id="chatBtn" type="button" aria-label="Chat">💬</button>
 </div>
 <div id="joy"><div id="joyBase"><div id="joyKnob"></div></div></div>
-<div id="flightDock" class="hidden"><span class="dockVersion">UI 60</span><button id="restBtn" type="button" disabled data-key="R"></button><button id="fbtn" type="button" disabled data-key="E"></button><button id="abil" type="button" class="hidden"></button><button id="dash" aria-label="Dash" data-i="dash"></button></div>
+<div id="flightDock" class="hidden"><span class="dockVersion">UI 61</span><button id="restBtn" type="button" disabled data-key="R"></button><button id="fbtn" type="button" disabled data-key="E"></button><button id="abil" type="button" class="hidden"></button><button id="dash" aria-label="Dash" data-i="dash"></button></div>
 <button id="fsBtn" type="button" aria-label="Fullscreen">⛶</button>
 <button id="mus" type="button" aria-label="Music">🎵</button>
 <button id="pbtn" type="button" aria-label="Pause" style="visibility:hidden">⏸</button>
@@ -537,7 +537,7 @@ body.spec #joy{display:none!important}
       <div class="langs" id="langs"><button data-l="en">EN</button><button data-l="uk">УК</button><button data-l="ru">РУ</button></div>
     </div>
     <div class="hero">
-      <span class="badge" data-i="badge"></span><span class="buildMark">UI 60</span>
+      <span class="badge" data-i="badge"></span><span class="buildMark">UI 61</span>
       <h1>BIRD<br><span>GAME 2D</span></h1>
       <p class="sub" data-i="sub"></p>
     </div>
@@ -1397,7 +1397,10 @@ function muWake(){
 }
 function muSync(){   /* called every frame: pick calm or fight music */
   var f=!!(view&&!view.over||watchDuel);
-  var dv=watchDuel||view,z=curZone();var sf=!!(f&&dv&&(z<=0||Math.hypot((dv.cx??fArena.cx)-CX,(dv.cy??fArena.cy)-CY)>z));
+  var dv=watchDuel||view,z=curZone();
+  // The duel's storm type is frozen by startFight and sent in fightView.st.
+  // Only ambient wind follows the live boundary, never the selected battle track.
+  var sf=!!(f&&dv&&dv.st),windFight=!!(f&&dv&&(z<=0||Math.hypot((dv.cx??fArena.cx)-CX,(dv.cy??fArena.cy)-CY)>z));
   if(MU.st>.5)MU.sm=true;else if(MU.st<.15)MU.sm=false;   /* outside the circle the tense storm track plays (with a little hysteresis at the edge) */
   const musicBird=onl&&onl.spec?specBird():player,site=running&&musicBird&&musicBird.alive?shelterOf(musicBird):null,cave=site&&site.cave;
   if(MU.mg)muSet(cave?(f?'cavefight':damageOf(site)>.65?'danger':caveDepth(musicBird)>.58?'deep':'cave'):(f?(sf?'stormfight':'fight'):(site&&exposed(site)?'perch':MU.sm?'storm':'play')));
@@ -1405,9 +1408,9 @@ function muSync(){   /* called every frame: pick calm or fight music */
   /* storm: outside the circle the music slowly dulls and the wind comes in; back inside it clears up again */
   var now=performance.now(),dt=Math.min(.1,Math.max(0,(now-(MU.lt||now))/1000));MU.lt=now;
   var out=!!(running&&!f&&musicBird&&musicBird.alive&&(z<=0||Math.hypot(musicBird.x-CX,musicBird.y-CY)>z));
-  MU.stT=cave?0:site&&out?.32:sf?.3:(out?1:0);   /* storm duel: wind + a softly dulled mix */
+  MU.stT=cave?0:site&&out?.32:windFight?.3:(out?1:0);   /* storm duel: wind + a softly dulled mix */
   MU.st+=(MU.stT-MU.st)*Math.min(1,dt*(out?1.6:1.3));if(Math.abs(MU.stT-MU.st)<.003)MU.st=MU.stT;
-  if(MU.mg&&MU.lp){var tt=AC.currentTime;MU.lp.frequency.setTargetAtTime(18000*Math.pow(8000/18000,MU.st),tt,.08);if(MU.wg)MU.wg.gain.setTargetAtTime(cave?0:site&&out?.012:sf?.025:MU.st*(.01+.018*(windS||0)),tt,.15)}
+  if(MU.mg&&MU.lp){var tt=AC.currentTime;MU.lp.frequency.setTargetAtTime(18000*Math.pow(8000/18000,MU.st),tt,.08);if(MU.wg)MU.wg.gain.setTargetAtTime(cave?0:site&&out?.012:windFight?.025:MU.st*(.01+.018*(windS||0)),tt,.15)}
   var pb=document.getElementById('pbtn');if(pb){var ph=(f||!running)?'hidden':'';if(pb.style.visibility!==ph)pb.style.visibility=ph}
   var mb=document.getElementById('mus');if(mb){var hid=f?'hidden':'';if(mb.style.visibility!==hid)mb.style.visibility=hid}
 }

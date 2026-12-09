@@ -1314,12 +1314,12 @@ function muWake(){
   if(!MU.timer)MU.timer=setInterval(muTick,50);
 }
 function muSync(){   /* called every frame: pick calm or fight music */
-  var f=!!(view&&!view.over);
-  var sf=!!(f&&view.st);
+  var f=!!(view&&!view.over||watchDuel);
+  var sf=!!(f&&(watchDuel||view).st);
   if(MU.st>.5)MU.sm=true;else if(MU.st<.15)MU.sm=false;   /* outside the circle the tense storm track plays (with a little hysteresis at the edge) */
-  const site=running&&player&&player.alive?shelterOf(player):null,cave=site&&site.cave;
-  if(MU.mg)muSet(cave?(f?'cavefight':damageOf(site)>.65?'danger':caveDepth(player)>.58?'deep':'cave'):(f?(sf?'storm':'fight'):(site&&exposed(site)?'perch':MU.sm?'storm':'play')));
-  MU.hp=!!(f&&view.me&&view.o&&(view.me.hp<=40||view.o.hp<=40));
+  const musicBird=onl&&onl.spec?specBird():player,site=running&&musicBird&&musicBird.alive?shelterOf(musicBird):null,cave=site&&site.cave;
+  if(MU.mg)muSet(cave?(f?'cavefight':damageOf(site)>.65?'danger':caveDepth(musicBird)>.58?'deep':'cave'):(f?(sf?'storm':'fight'):(site&&exposed(site)?'perch':MU.sm?'storm':'play')));
+  const musicDuel=watchDuel||view;MU.hp=!!(f&&musicDuel&&musicDuel.me&&musicDuel.o&&(musicDuel.me.hp<=40||musicDuel.o.hp<=40));
   /* storm: outside the circle the music slowly dulls and the wind comes in; back inside it clears up again */
   var now=performance.now(),dt=Math.min(.1,Math.max(0,(now-(MU.lt||now))/1000));MU.lt=now;
   var out=!!(running&&!f&&player&&player.alive&&Math.hypot(player.x-CX,player.y-CY)>curZone());
@@ -1878,7 +1878,7 @@ function showFight(v){
   setText(L.children[0],player.name+' · '+Math.round(v.me.hp*(v.me.hm||1))+'/'+Math.round(100*(v.me.hm||1))+' HP');setText(R.children[0],view.foe.name+' · '+Math.round(v.o.hp*(v.o.hm||1))+'/'+Math.round(100*(v.o.hm||1))+' HP');
   L.children[1].firstChild.style.width=v.me.hp+'%';R.children[1].firstChild.style.width=v.o.hp+'%';
   setText(L.children[2],statusTag(v.me));setText(R.children[2],statusTag(v.o));
-  setText($('fMid'),v.les>=0?'🎓':(v.ph==='intro'?Math.max(1,Math.ceil(v.intro/(INTRO/3))):(v.dm?'∞':(v.tm<.6?T('fGo'):'⚔️'))));
+  setText($('fMid'),v.les>=0?'🎓':(v.ph==='intro'?Math.max(1,Math.ceil((Number(v.intro)||0)/(INTRO/3))):(v.dm?'∞':'⚔️')));
   /* the three buttons: name, key, and a cooldown that drains */
   var cds=[v.me.lk>0?v.me.lk:v.me.pc,v.me.qc,v.me.sc,v.me.hc],mx=[v.me.lk>0?BR.lock:(v.me.pm||PK.dur+PK.cd),QD.cd,SP.cd,HL.cd],keys=['E','Q',T('space'),'F'],ico=['🐦 ','💨 ','⚡ ','💚 '],nm=['bPeck','bCharge','bDodge','bHeal'];
   for(var i=0;i<4;i++){
@@ -2493,7 +2493,7 @@ function finOn(){
 }
 function finOff(){var o=onl;if(o){o.fin=false;clearTimeout(o.finT)}document.body.classList.remove('fin');$('fin').classList.add('hidden')}
 function specOn(){
-  var o=onl;if(!o)return;o.spec=true;o.dead=true;
+  var o=onl;if(!o)return;hideFight();fz=0;fgFoe=null;o.spec=true;o.dead=true;
   document.body.classList.add('spec');$('over').classList.add('hidden');$('spec').classList.remove('hidden');
   setText($('specLbl'),'👁 '+T('specTxt'));
 }
@@ -2510,9 +2510,9 @@ function specCycle(dir){
   var o=onl;if(!o||!o.spec)return;
   var l=specList().sort(function(a,c){return a.id-c.id});if(!l.length)return;
   var idx=-1;for(var k=0;k<l.length;k++)if(l[k].id===o.specId)idx=k;
-  idx=(idx+dir+l.length)%l.length;o.specId=l[idx].id;
+  idx=(idx+dir+l.length)%l.length;o.specId=l[idx].id;watchDuel=null;fz=0;fgFoe=null;
 }
-function refreshWatch(){const o=onl,b=o&&o.spec?specBird():null;watchDuel=null;if(b&&b.fight&&Array.isArray(o.duels)){const d=o.duels.find(d=>d.a===b.id||d.b===b.id);if(d){const a=o.map[d.a],c=o.map[d.b];if(a&&c&&a.alive&&c.alive){watchDuel={a,foe:c,me:d.me,o:d.o,st:d.st,ph:d.ph,cx:d.cx,cy:d.cy};fArena.cx=d.cx;fArena.cy=d.cy;for(const [id,who,side] of [['A',a,d.me],['B',c,d.o]]){setText($('watchName'+id),who.name+' · '+Math.round(side.hp*(side.hm||1))+'/'+Math.round(100*(side.hm||1))+' HP');$('watchHp'+id).style.width=clamp(side.hp,0,100)+'%'}}}}$('watchFight').classList.toggle('hidden',!watchDuel)}
+function refreshWatch(){const prev=watchDuel,o=onl,b=o&&o.spec?specBird():null;watchDuel=null;if(b&&b.fight&&Array.isArray(o.duels)){const d=o.duels.find(d=>d.a===b.id||d.b===b.id);if(d){const a=o.map[d.a],c=o.map[d.b];if(a&&c&&a.alive&&c.alive){watchDuel={a,foe:c,me:d.me,o:d.o,st:d.st,ph:d.ph,cx:d.cx,cy:d.cy};if(prev&&prev.a===a&&prev.foe===c){if(d.me.hp<prev.me.hp)addFx(a.x,a.y-34,'-'+Math.max(1,Math.round((prev.me.hp-d.me.hp)*(d.me.hm||1))),'#ff8b82',32);if(d.o.hp<prev.o.hp)addFx(c.x,c.y-34,'-'+Math.max(1,Math.round((prev.o.hp-d.o.hp)*(d.o.hm||1))),'#ff8b82',32)}fArena.cx=d.cx;fArena.cy=d.cy;for(const [id,who,side] of [['A',a,d.me],['B',c,d.o]]){setText($('watchName'+id),who.name+' · '+Math.round(side.hp*(side.hm||1))+'/'+Math.round(100*(side.hm||1))+' HP');$('watchHp'+id).style.width=clamp(side.hp,0,100)+'%'}}}}$('watchFight').classList.toggle('hidden',!watchDuel)}
 function onlineUpdate(dt){
   var o=onl;tNow=o.tm;windS=(player&&player.me&&player.alive)?(o.wind||0):0;
   var k=1-Math.exp(-dt*14);

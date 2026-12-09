@@ -465,7 +465,7 @@ body.touch #abil{left:auto;right:calc(140px + env(safe-area-inset-right));bottom
   <button id="chatBtn" type="button" aria-label="Chat">💬</button>
 </div>
 <div id="underNote" class="hidden" role="dialog" aria-modal="true"><div class="underPaper"><small id="underNoteTitle"></small><p id="underNoteText"></p><button id="underNoteClose" type="button"></button></div></div><button id="underAction" class="hidden" type="button"></button><div id="joy"><div id="joyBase"><div id="joyKnob"></div></div></div>
-<div id="flightDock" class="hidden"><span class="dockVersion">UI 68</span><button id="restBtn" type="button" disabled data-key="R"></button><button id="fbtn" type="button" disabled data-key="E"></button><button id="abil" type="button" class="hidden"></button><button id="dash" aria-label="Dash" data-i="dash"></button></div>
+<div id="flightDock" class="hidden"><span class="dockVersion">UI 69</span><button id="restBtn" type="button" disabled data-key="R"></button><button id="fbtn" type="button" disabled data-key="E"></button><button id="abil" type="button" class="hidden"></button><button id="dash" aria-label="Dash" data-i="dash"></button></div>
 <button id="fsBtn" type="button" aria-label="Fullscreen">⛶</button>
 <button id="mus" type="button" aria-label="Music">🎵</button>
 <button id="pbtn" type="button" aria-label="Pause" style="visibility:hidden">⏸</button>
@@ -537,7 +537,7 @@ body.spec #joy{display:none!important}
       <div class="langs" id="langs"><button data-l="en">EN</button><button data-l="uk">УК</button><button data-l="ru">РУ</button></div>
     </div>
     <div class="hero">
-      <span class="badge" data-i="badge"></span><span class="buildMark">UI 68</span>
+      <span class="badge" data-i="badge"></span><span class="buildMark">UI 69</span>
       <h1>BIRD<br><span>GAME 2D</span></h1>
       <p class="sub" data-i="sub"></p>
     </div>
@@ -1588,7 +1588,7 @@ function findTarget(me, birds) {
   var best = null, bd = 1e9;
   for (var i = 0; i < birds.length; i++) {
     var o = birds[i];
-    if (caveOf(o)!==caveOf(me) || o === me || !o.alive || o.fight || o.fcd > 0 || o.shield > 0 || o.inv > 0 || o.fake > 0 || o.dashT > 0 || !inReach(me, o)) continue;
+    if (!sameInterior(o,me) || o === me || !o.alive || o.fight || o.fcd > 0 || o.shield > 0 || o.inv > 0 || o.fake > 0 || o.dashT > 0 || !inReach(me, o)) continue;
     var d = Math.hypot(o.x - me.x, o.y - me.y);
     if (d < bd) { bd = d; best = o; }
   }
@@ -1596,7 +1596,7 @@ function findTarget(me, birds) {
 }
 // one fighter inside the arena (x, y are arena coordinates, 0..AW and 0..AH)
 var mkSide = function (bird, cx, cy) {
-  return { ps: PASS[bird.e] || {}, x: clamp(AW / 2 + bird.x - cx, AR, AW - AR), y: clamp(AH / 2 + bird.y - cy, AR, AH - AR), vx: 0, vy: 0, kx: 0, ky: 0,
+  return { ground:groundCombat(bird),air:!!(caveOf(bird)?.apartment&&bird.indoorFly),ps: PASS[bird.e] || {}, x: clamp(AW / 2 + bird.x - cx, AR, AW - AR), y: clamp(AH / 2 + bird.y - cy, AR, AH - AR), vx: 0, vy: 0, kx: 0, ky: 0,
     hp: cityCap(bird), maxHp:cityCap(bird), hm: (HPT[bird.e] || 100) / 100, br: 0, lk: 0, pm: PK.dur + PK.cd, pw: power(bird), slow: 0, stun: 0, inx: 0, iny: 0, fa: 0,
     q: 0, qcd: 0, qx: 0, qy: 0, p: 0, pcd: 0, px: 0, py: 0, sd: 0, scd: 0, sx: 0, sy: 0, h: 0, hcd: 0,
     spd: WALK * Math.sqrt(bird.speed || 1), sk: bird.storm || 1, sm: {},
@@ -1615,8 +1615,8 @@ function startFight(list, a, b, emit, lesson, storm, opt) {
 function pushEv(f, type, side, s, d) { f.evs.push([type, side, s.x, s.y, d || 0]); }
 // k: 0 peck, 1 charge, 2 small dash. Direction = where you are steering, or at the enemy if you stand still.
 function doMove(f, bird, k) {
-  if(caveOf(bird)&&(k===1||k===2))return;
   var me = f.a === bird, s = me ? f.sa : f.sb, o = me ? f.sb : f.sa;
+  if(s.ground&&(k===1||k===2))return;
   if (k === 4) { if (f.phase === 'go' && f.lesson < 0 && !f.dummy && s.hp > 0) s.tr = s.tr ? 0 : 1; s.trOwn = false; return; }   // T: offer / withdraw a truce
   if (f.phase !== 'go' || s.stun > 0 || s.q > 0 || s.p > 0 || s.sd > 0) return;
   if (k === 3) { if (s.h > 0 || s.hcd > 0 || s.hp >= (s.maxHp??100)) return; s.h = HL.dur; s.hcd = HL.cd * sg(s, 'hc'); return; }   // heal
@@ -1745,7 +1745,7 @@ function botThink(f, s, o, dt, bird) {
   if (s.style === 'trick') { s.subT -= dt; if (!s.sub || s.subT <= 0) { s.sub = TRICKS[(Math.random() * TRICKS.length) | 0]; s.subT = 2.5 + Math.random() * 3.5; } P = STY[s.sub]; }
   // truce: a bot sometimes accepts an offer (more likely when hurt), and a badly beaten bot sometimes asks for one
   var calm = 0;   // 1: stand still, 2: back off. Either way the bot still dodges what it sees coming
-  const caveFight=!!caveOf(bird),mercy=caveFight?caveTemper(bird,s.style):null,critical=!!(mercy&&s.hp<=mercy.hp&&!mercy.stubborn);
+  const caveFight=!!s.ground,mercy=caveFight?caveTemper(bird,s.style):null,critical=!!(mercy&&s.hp<=mercy.hp&&!mercy.stubborn);
   if(critical&&!s.cavePanic){s.cavePanic=true;s.trNoT=0;s.trw=-1}if(!critical)s.cavePanic=false;
   if (s.trNoT > 0) s.trNoT -= dt;
   if (s.tr) {
@@ -1853,7 +1853,7 @@ function botThink(f, s, o, dt, bird) {
     if (s.hcd <= 0 && s.h <= 0 && s.hp <= (surv ? 60 : Math.min(P.heal, 45)) && s.hp <= 60 && (!rage || surv) && ((d > P.hs * (surv ? .75 : 1) && (!eQ || o.slow > .8 || d > 420)) || (o.stun > .2 && d > 200)) && rate(surv ? 1.5 : .9)) {
       doMove(f, bird, 3); s.inx = -ux; s.iny = -uy; return;
     }
-    if (!caveOf(bird)&&o.stun > .08 && d > 100 && d < 300 && s.scd <= 0 && s.pcd <= 0 && rate(P.combo * 12)) {   // combo: dash in while the enemy is stunned, peck as the dash ends
+    if (!s.ground&&o.stun > .08 && d > 100 && d < 300 && s.scd <= 0 && s.pcd <= 0 && rate(P.combo * 12)) {   // combo: dash in while the enemy is stunned, peck as the dash ends
       var ca = aimAt(s, o, 780, .9, 0); s.inx = ca[0]; s.iny = ca[1]; doMove(f, bird, 2); s.qT = .15; return;
     }
     var perr = (Math.random() - .5) * ((1 - sk) * .5 + .35);
@@ -1862,12 +1862,12 @@ function botThink(f, s, o, dt, bird) {
       var pr = P.pAtk * mul * (1 - .85 * breathE(s)) * (open ? 3.2 : oRec ? 2.2 : 1) * (o.q > 0 ? .2 : 1) * (P.punish && !open && !oRec && !rage && !(surv && d < 140) ? .25 : 1) * (d < 100 ? 1.2 : .8);
       if (rate(pr)) { var pa = aimAt(s, o, 480, P.lead * (.3 + .7 * sk), perr); s.inx = pa[0]; s.iny = pa[1]; doMove(f, bird, 0); return; }
     }
-    if (!caveOf(bird)&&s.qcd <= 0 && d > 130 && d < 440 && s.q <= 0) {
+    if (!s.ground&&s.qcd <= 0 && d > 130 && d < 440 && s.q <= 0) {
       var qa = aimAt(s, o, 1050, P.lead * (.4 + .6 * sk), perr), qc = open ? 1 : chargeOdds(o, qa);
       var qr = P.q * mul * (open ? 7 : .9) * qc * qc * (d < 200 && !open ? .5 : 1) * (P.punish && !open ? .35 : 1);
       if (rate(qr)) { s.inx = qa[0]; s.iny = qa[1]; doMove(f, bird, 1); return; }
     }
-    if (!caveOf(bird)&&P.adv === 'always' && !open && d > 190 && d < 330 && s.scd <= 0 && s.pcd <= 0 && rate(.35 * P.combo)) {   // rushers close the gap with a dash
+    if (!s.ground&&P.adv === 'always' && !open && d > 190 && d < 330 && s.scd <= 0 && s.pcd <= 0 && rate(.35 * P.combo)) {   // rushers close the gap with a dash
       var ga = aimAt(s, o, 780, .6, 0); s.inx = ga[0]; s.iny = ga[1]; doMove(f, bird, 2); s.qT = .15; return;
     }
   }
@@ -1924,7 +1924,7 @@ function updateFights(list, dt, human, emit, done, peace) {
 function fightView(f, bird) {
   var mine = f.a === bird, me = mine ? f.sa : f.sb, foe = mine ? f.sb : f.sa;
   var r = function (v) { return Math.round(v * 100) / 100; };
-  var sv = function (s) { return { hp: r(s.hp), cap:r(s.maxHp??100), hm: r(s.hm), sl: s.slow > 0 ? r(s.slow) : 0, st: s.stun > 0 ? 1 : 0, qc: r(Math.max(0, s.qcd)), sc: r(Math.max(0, s.scd)), pc: r(Math.max(0, s.pcd)), q: s.q > 0 ? 1 : 0, p: s.p > 0 ? 1 : 0, sd: s.sd > 0 ? 1 : 0, fa: r(s.fa), hl: r(Math.max(0, s.h)), hc: r(Math.max(0, s.hcd)), tr: s.tr ? 1 : 0, be: r(breathE(s)), pm: r(s.pm), lk: r(Math.max(0, s.lk)), nq: sg(s, 'q') === 0 ? 1 : 0, sb: (s.sm && s.sm.t) || 0 }; };
+  var sv = function (s) { return { ground:s.ground?1:0,air:s.air?1:0,hp: r(s.hp), cap:r(s.maxHp??100), hm: r(s.hm), sl: s.slow > 0 ? r(s.slow) : 0, st: s.stun > 0 ? 1 : 0, qc: r(Math.max(0, s.qcd)), sc: r(Math.max(0, s.scd)), pc: r(Math.max(0, s.pcd)), q: s.q > 0 ? 1 : 0, p: s.p > 0 ? 1 : 0, sd: s.sd > 0 ? 1 : 0, fa: r(s.fa), hl: r(Math.max(0, s.h)), hc: r(Math.max(0, s.hcd)), tr: s.tr ? 1 : 0, be: r(breathE(s)), pm: r(s.pm), lk: r(Math.max(0, s.lk)), nq: sg(s, 'q') === 0 ? 1 : 0, sb: (s.sm && s.sm.t) || 0 }; };
   var evs = f.evs.map(function (e) { return [e[0], (e[1] === 0) === mine ? 1 : 0, Math.round(f.cx - AW / 2 + e[2]), Math.round(f.cy - AH / 2 + e[3]), Math.round(e[4] || 0)]; });
   return { ph: f.phase, cx: Math.round(f.cx), cy: Math.round(f.cy), me: sv(me), o: sv(foe), evs: evs,
     intro: r(Math.max(0, INTRO - f.it)), tm: r(f.t), left: '⚔️', reason:f.reason||'', les: f.lesson, won: f.phase === 'end' && f.won === bird ? 1 : 0, st: f.storm, dm: f.dummy ? 1 : 0 };
@@ -2004,7 +2004,7 @@ function showFight(v){if(cityReading)closeUnderNote();
     setText(bs[i].children[1],keys[i]+(cds[i]>.05?' · '+cds[i].toFixed(1):''));
     bs[i].style.setProperty('--p',(cds[i]>0?Math.min(100,cds[i]/mx[i]*100):0)+'%');
     bs[i].classList.toggle('low',cds[i]>.05||v.ph!=='go'||!!v.me.st||(i===3&&(v.me.hl>0||v.me.hp>=(v.me.cap??100)))||(i<2&&v.me.hl>0)||(i===1&&!!v.me.nq));
-    const locked=!!caveOf(player)&&(i===1||i===2);bs[i].disabled=locked;if(locked){bs[i].classList.add('low');setText(bs[i].children[1],'🔒 '+({uk:'Пішки',ru:'Пешком',en:'Walking only'}[lang]||'Walking only'))}
+    const locked=!!(v.me.ground??groundCombat(player))&&(i===1||i===2);bs[i].disabled=locked;if(locked){bs[i].classList.add('low');setText(bs[i].children[1],'🔒 '+({uk:'Пішки',ru:'Пешком',en:'Walking only'}[lang]||'Walking only'))}
     bs[i].classList.toggle('hint',(v.les===0&&i===0)||(v.les===1&&i===1));
   }
   var be=v.me.be||0,bl='blur('+(be*7).toFixed(1)+'px)';   /* out of breath: the screen darkens and blurs */
@@ -2043,7 +2043,7 @@ function showFight(v){if(cityReading)closeUnderNote();
   }
 }
 function act(k){
-  if(!myFight()||(caveOf(player)&&(k===1||k===2)))return;
+  if(!myFight()||((view?.me?.ground??groundCombat(player))&&(k===1||k===2)))return;
   if(mode==='on')wsend({t:'move',m:k});else pickMove(player,k);
 }
 function offEmit(f){
@@ -2496,7 +2496,7 @@ function startOnline(opt){
   var o=onl={ws:ws,id:0,map:{},got:false,dead:false,tm:0,zr:950,alive:0,hum:0,lx:9,ly:9,lastIn:0,nextAt:0};
   mode='on';
   o.to=setTimeout(function(){if(onl===o&&!o.got)connFail()},9000);
-  ws.onopen=function(){if(onl!==o)return;var j={t:'join',name:($('nick').value||'').trim(),ch:selected,under:1,maps:2};if(acct&&TOK)j.tok=TOK;if(lastRoom){j.pw=lastRoom.pw||'';if(lastRoom.create){j.create=1;j.rname=lastRoom.rname;j.cfg=lastRoom.cfg}}ws.send(JSON.stringify(j))};
+  ws.onopen=function(){if(onl!==o)return;var j={t:'join',name:($('nick').value||'').trim(),ch:selected,under:1,maps:3};if(acct&&TOK)j.tok=TOK;if(lastRoom){j.pw=lastRoom.pw||'';if(lastRoom.create){j.create=1;j.rname=lastRoom.rname;j.cfg=lastRoom.cfg}}ws.send(JSON.stringify(j))};
   ws.onmessage=function(ev){if(onl!==o)return;var m;try{m=JSON.parse(ev.data)}catch(e){return}onMsgOnline(m)};
   ws.onclose=function(){if(onl!==o)return;if(!o.got)connFail();else disconnected()};
 }
@@ -2528,6 +2528,8 @@ function onMsgOnline(m){
   if(m.t==='underReturn'){returnUnder(o,m);return}
   if(under&&m.t!=='rw'){if(m.t==='underState'){under.tx=m.x;under.ty=m.y;if(m.hp<under.hp){under.notice='−'+(under.hp-m.hp)+' HP';under.noticeT=2;underSound('collapse')}under.hp=m.hp;under.opened=m.opened;if(m.phase==='tunnel'&&under.phase!=='tunnel'){closeUnderNote();under.tunnelT=0}if(under.phase==='wake'&&m.phase==='walk')under.wakeT=1.4;under.phase=m.phase;under.waiting=m.waiting}else if(m.t==='underChest'){under.opened=true;under.hp=m.hp;under.notice=underText('heal');under.noticeT=4;underSound('chest')}else if(m.t==='underRock'){under.rock={x:m.x,y:m.y,t:1.5};underSound('creak')}else if(m.t==='underTunnel'){closeUnderNote();under.phase='tunnel';under.tunnelT=0;under.rock=null;resetControls()}else if(m.t==='underEnd'){closeUnderNote();under.phase='end';under.endT=0;underSound('collapse');resetControls()}return}
   if(m.t==='mapVote'){if(!under)showMapVote(m);return}
+  if(m.t==='cityFloor'){if(player){player.floor=m.floor;player.floorCd=1;player.vx=player.vy=0;caveFade=1;underSound('step');underSound('step');say(cityFloorLabel(m.floor))}return}
+  if(m.t==='citySearch'){if(player){(player.citySearched||(player.citySearched=new Set())).add(m.key);citySearchSound();if(m.kind==='note'){if(player.alive&&!player.fight)readCityNote(null,m.note)}else if(m.kind==='supplies'){say(({uk:'Припаси в шухляді',ru:'Припасы в ящике',en:'Supplies in drawer'}[lang]||'Supplies')+' · +'+m.xp+' XP');beep(550,.12,'triangle',.035)}else say(({uk:'Порожньо...',ru:'Пусто...',en:'Empty...'}[lang]||'Empty...'))}return}
   if(m.t==='init'){
     setMap(m.map);updateMapRound(m.mapRound);resetControls();hideFight();fz=0;fgFoe=null;paused=false;over=false;lastCave=null;caveFade=0;
     o.id=m.id;o.got=true;o.rainbow=null;o.wear=landmarks.map(()=>0);clearTimeout(o.to);
@@ -2558,7 +2560,7 @@ function onMsgOnline(m){
           if(b&&(o.dead||!b.alive||player!==b))resumeOnlineBird(o,b);
         }
         if(!b)continue;
-        if((b.site||0)!==(e[9]||0)&&(caveOf(b)||(landmarks[(e[9]||0)-1]?.cave||landmarks[(e[9]||0)-1]?.apartment))){b.x=e[1];b.y=e[2];b.vx=b.vy=0}b.site=e[9]||0;b.approach=e[10]||0;b.indoorFly=!!e[11];b.inj=Array.isArray(e[12])?e[12]:[];if((e[13]||0)>(b.hitN||0)&&b.me){shk=14;cityCrashSound();addFx(e[1],e[2]-15,'−25 HP','#e18d85',24);say(({uk:'Крило поранено · 30 с',ru:'Крыло ранено · 30 с',en:'Wing injured · 30 s'}[lang]||'Wing injured · 30 s'))}b.hitN=e[13]||0;b.crashT=e[14]||0;const mask=e[15]||0;if(b.me&&mask!== (b.cityLootMask||0)&&mask){say(({uk:'Знайдено припаси · +15 XP',ru:'Найдены припасы · +15 XP',en:'Supplies found · +15 XP'}[lang]||'Supplies found · +15 XP'));beep(550,.1,'triangle',.035)}b.cityLootMask=mask;b.tx=e[1];b.ty=e[2];b.m=e[3];b.lifeXP=e[8]||0;b.dashT=(e[4]&1)?.1:0;b.shield=!!(e[4]&2);b.fight=!!(e[4]&4);b.kills=e[5];var ab=e[6]||0;b.inv=ab&1;b.frz=ab&2;b.chill=ab&4;b.fake=ab&8;b.boost=ab&16;b.mag=ab&32;b.dry=ab&64;b.mimic=e[7]?o.map[e[7]]:null;b.mim=b.mimic?1:0;
+        if((b.site||0)!==(e[9]||0)&&(caveOf(b)||(landmarks[(e[9]||0)-1]?.cave||landmarks[(e[9]||0)-1]?.apartment))){b.x=e[1];b.y=e[2];b.vx=b.vy=0}b.site=e[9]||0;b.approach=e[10]||0;b.indoorFly=!!e[11];b.inj=Array.isArray(e[12])?e[12]:[];if((e[13]||0)>(b.hitN||0)&&b.me){shk=14;cityCrashSound();addFx(e[1],e[2]-15,'−25 HP','#e18d85',24);say(({uk:'Крило поранено · 30 с',ru:'Крыло ранено · 30 с',en:'Wing injured · 30 s'}[lang]||'Wing injured · 30 s'))}b.hitN=e[13]||0;b.crashT=e[14]||0;const mask=e[15]||0;if(b.me&&mask!== (b.cityLootMask||0)&&mask){say(({uk:'Знайдено припаси · +15 XP',ru:'Найдены припасы · +15 XP',en:'Supplies found · +15 XP'}[lang]||'Supplies found · +15 XP'));beep(550,.1,'triangle',.035)}b.cityLootMask=mask;if((b.floor||0)!==(e[16]||0)){b.x=e[1];b.y=e[2];b.vx=b.vy=0;if(b.me)caveFade=1}b.floor=e[16]||0;b.floorCd=e[17]||0;b.tx=e[1];b.ty=e[2];b.m=e[3];b.lifeXP=e[8]||0;b.dashT=(e[4]&1)?.1:0;b.shield=!!(e[4]&2);b.fight=!!(e[4]&4);b.kills=e[5];var ab=e[6]||0;b.inv=ab&1;b.frz=ab&2;b.chill=ab&4;b.fake=ab&8;b.boost=ab&16;b.mag=ab&32;b.dry=ab&64;b.mimic=e[7]?o.map[e[7]]:null;b.mim=b.mimic?1:0;
         if(b.first){b.x=b.tx;b.y=b.ty;b.first=false}}
       if(!selfPresent&&!o.dead)onlineDeathScreen(o,null);
       for(var j=0;j<m.sd.length;j++){var d=m.sd[j];seeds[d[0]]=toSeed(d.slice(1))}
@@ -2714,7 +2716,7 @@ function update(dt){
       var risk=b.risk===undefined?.5:b.risk,exLimit=.6+2*risk;
       if(b.noRisk>0)b.noRisk-=dt;
       for(var j=0;j<birds.length;j++){
-        var o=birds[j];if(caveOf(o)!==caveOf(b)||o===b||!o.alive||o.inv>0||o.fake>0)continue;
+        var o=birds[j];if(!sameInterior(o,b)||o===b||!o.alive||o.inv>0||o.fake>0)continue;
         var d=Math.hypot(o.x-b.x,o.y-b.y),ro=arenaRadius(o);
         var wp=winP(b,o);
         if(wp<.4&&d<r*3+ro*2.5+120&&d<td){td=d;threat=o}
@@ -2909,7 +2911,7 @@ function birdPose(b,fs2,r,now){
   var dash=!!((!fs2&&b.dashT>0)||(fs2&&(fs2.sd||fs2.q)));
   var hz=dash?10:(mv>.04?2.5+6*mv:1.1);an.ph+=6.283*hz*dt;
   const site=shelterOf(b),approach=landmarks[(b.approach||0)-1],tree=site&&!site.cave&&!site.apartment?site:approach&&!approach.cave&&!approach.apartment?approach:null;const target=tree&&!fs2?(site?1:Math.max(0,1-Math.hypot(b.x-tree.x-13,b.y-tree.y-8)/65)):0;an.perch=(an.perch||0)+(target-(an.perch||0))*(1-Math.exp(-dt*9));
-  var flap=Math.sin(an.ph),flight=site?.apartment?!!b.indoorFly&&!fs2:!FLIGHTLESS[b.e]&&!caveOf(b);
+  var flap=Math.sin(an.ph),flight=site?.apartment?(fs2?!!(fs2.air??b.indoorFly):!!b.indoorFly):!FLIGHTLESS[b.e]&&!caveOf(b);
   var ft=(flight&&(mv>.1||dash))?1-an.perch:0;an.fly=(an.fly||0)+(ft-(an.fly||0))*Math.min(1,dt*5);   /* 0 = standing (the wing is on the body), 1 = flying (two wings up) */
   var P={an:an,mv:mv,flap:flap,flight:flight,fly:an.fly,dash:dash,sx:1-(.01+.035*mv)*flap,sy:1+(.025+.07*mv)*flap,rot:an.fx*mv*.16,ox:0,oy:-Math.abs(Math.sin(an.ph*.5))*r*(.03+.1*mv),
     flip:(an.fx===(FACE[b.e]||-1))?1:-1};
@@ -2992,11 +2994,22 @@ function makeTown(){
  s.blocks=layouts[kind].map(v=>rect(...v));s.loot={x:s.x+42,y:s.y+42};a.push(s)}return a
 }
 const townSites=makeTown();
+function cityFloor(b){return Math.max(0,Math.min(2,b?.floor||0))}
+function sameInterior(a,b){const s=caveOf(a);return s===caveOf(b)&&(!s?.apartment||cityFloor(a)===cityFloor(b))}
+function groundCombat(b){const s=caveOf(b);return !!(s&&(s.cave||!b.indoorFly))}
+function cityStairs(s){return s?.kind==='flats'?[{x:s.x-38,y:s.y+18,dir:1},{x:s.x+42,y:s.y+18,dir:-1}]:[]}
+function cityStairNear(s,b){return cityStairs(s).find(p=>cityFloor(b)+p.dir>=0&&cityFloor(b)+p.dir<3&&Math.hypot(b.x-p.x,b.y-p.y)<29)||null}
+function cityFurniture(s,b){let best=null,dist=29;for(let i=0;i<s.blocks.length;i++){const o=s.blocks[i];if(!['cabinet','wardrobe','shelf','desk','crate','checkout','counter','workbench','bed','medbed','kitchen','table'].includes(o.type))continue;const d=Math.hypot(b.x-Math.max(o.x,Math.min(o.x+o.w,b.x)),b.y-Math.max(o.y,Math.min(o.y+o.h,b.y)));if(d<dist){dist=d;best={i,o,key:s.seed+':'+cityFloor(b)+':'+i}}}return best}
 function cityWindow(s,b,limit=95){let best=null,d=limit;for(const w of s.windows){const q=Math.hypot(b.x-w.x,b.y-w.y);if(q<d){d=q;best=w}}return best}
 const CITY_LORE=[["АРХІВ 028","Об'єкт не є птахом. Він лише набуває знайомої форми. Підземні тунелі — не його домівка. Вони є його кліткою.","АРХИВ 028","Объект не является птицей. Он лишь принимает знакомую форму. Подземные тоннели — не его дом. Они его клетка.","ARCHIVE 028","The subject is not a bird. It merely assumes a familiar shape. The underground tunnels are not its home. They are its cage."],["Оголошення мешканцям","У разі шторму зачиніть вікна. Не реагуйте на стукіт із зовнішнього боку, навіть якщо впізнаєте голос.","Объявление жильцам","Во время шторма закройте окна. Не реагируйте на стук снаружи, даже если узнаёте голос.","RESIDENT NOTICE","Close all windows during the storm. Do not respond to knocking from outside, even if you recognize the voice."],["Запис на столі","Вони повернулися з долини. На відео було 27 птахів. На даху — 28.","Запись на столе","Они вернулись из долины. На видео было 27 птиц. На крыше — 28.","TABLE NOTE","They returned from the valley. The footage showed 27 birds. On the roof, there were 28."],["Лист без адреси","Залишив ключ під вазоном. Якщо повернешся — постукай тричі. Чомусь зранку вікно було відчинене.","Письмо без адреса","Оставил ключ под горшком. Если вернёшься — постучи трижды. Почему-то утром окно было открыто.","UNSENT LETTER","Left the key under the flowerpot. If you come back, knock three times. For some reason the window was open in the morning."],["Звіт експедиції","Нижче фундаменту знайдено порожнину. Її розміри на двох кресленнях не збігаються. Роботи припинено.","Отчёт экспедиции","Ниже фундамента найдена полость. Её размеры на двух чертежах не совпадают. Работы прекращены.","EXPEDITION REPORT","A cavity was found below the foundation. Its dimensions differ between the two surveys. Work has stopped."],["Клаптик газети","Евакуація кварталу. Причину не повідомляють. Усі радіостанції передають однакові три ноти.","Обрывок газеты","Эвакуация квартала. Причина не сообщается. Все радиостанции передают одинаковые три ноты.","NEWSPAPER SCRAP","District evacuation. No cause was given. Every radio station broadcasts the same three notes."],["Нотатка","Ай, знову це кляте вікно. Крило болить. Наступного разу краще зайти пішки.","Записка","Ай, опять это проклятое окно. Крыло болит. В следующий раз лучше войти пешком.","SCRAWLED NOTE","Ow, that stupid window again. My wing hurts. Next time I should walk in."],["Останнє повідомлення","Якщо ви бачите його на поверхні — ізоляція порушена. Не шукайте колонію. Вона вже не там.","Последнее сообщение","Если вы видите его на поверхности — изоляция нарушена. Не ищите колонию. Она уже не там.","FINAL TRANSMISSION","If you see it on the surface, containment has failed. Do not search for the colony. It is no longer there."]];
+CITY_LORE.push(...[["17 жовтня · диспетчер","Після бурі з долини надійшов сигнал про 27 птахів. Камери показали 28. У міській мережі почали зникати записи.","17 октября · диспетчер","После бури из долины поступил сигнал о 27 птицах. Камеры показали 28. Из городской сети стали исчезать записи.","October 17 · dispatch","After the storm, a signal reported 27 birds returning from the valley. Cameras showed 28. Recordings began vanishing from the city network."],["18 жовтня · клініка","Пацієнти скаржаться на три однакові ноти вночі. Дехто чує голоси рідних у порожніх палатах. Медикаменти не допомагають.","18 октября · клиника","Пациенты жалуются на три одинаковые ноты ночью. Некоторые слышат голоса родных в пустых палатах. Лекарства не помогают.","October 18 · clinic","Patients report the same three notes at night. Some hear relatives in empty wards. Medication does not help."],["19 жовтня · школа","Діти намалювали одного й того самого чорного птаха. Вони кажуть, що він сидить за вікном. Учитель перевірив: там нікого.","19 октября · школа","Дети нарисовали одну и ту же чёрную птицу. Говорят, она сидит за окном. Учитель проверил: там никого.","October 19 · school","Children drew the same black bird. They say it sits outside the window. The teacher checked: nobody was there."],["20 жовтня · інженер","Під фундаментом третього будинку відкрили тунель. За ніч його стіни перемістились на шість метрів. Прохід закрито.","20 октября · инженер","Под фундаментом третьего дома открыли тоннель. За ночь его стены сдвинулись на шесть метров. Проход закрыт.","October 20 · engineer","A tunnel opened beneath block three. Its walls moved six metres overnight. The passage was sealed."],["21 жовтня · магазин","Поставки припинено. Залишили воду й крупи для тих, хто не встиг виїхати. Після заходу сонця двері не відчиняти.","21 октября · магазин","Поставки прекращены. Оставили воду и крупы тем, кто не успел уехать. После заката двери не открывать.","October 21 · market","Deliveries stopped. We left water and grain for those who could not evacuate. Do not open the doors after sunset."],["22 жовтня · квартира","Мама телефонувала з вокзалу. Через хвилину вона постукала у двері. Я не відчинив. Досі чую стукіт.","22 октября · квартира","Мама звонила с вокзала. Через минуту постучала в дверь. Я не открыл. До сих пор слышу стук.","October 22 · apartment","Mum called from the station. A minute later she knocked on the door. I did not open it. I still hear knocking."],["23 жовтня · гараж","Автобуси готові. Усі дороги ведуть до виїзду, але водії повертаються до того самого перехрестя. Карта більше не збігається з містом.","23 октября · гараж","Автобусы готовы. Все дороги ведут к выезду, но водители возвращаются на тот же перекрёсток. Карта больше не совпадает с городом.","October 23 · garage","The buses are ready. Every road leads out, yet drivers return to the same junction. The map no longer matches the town."],["24 жовтня · евакуація","Наказ: покинути місто до 18:00. Не зупинятися, якщо хтось просить про допомогу з порожньої квартири. Перевіряти кількість пасажирів двічі.","24 октября · эвакуация","Приказ: покинуть город до 18:00. Не останавливаться на просьбы о помощи из пустых квартир. Пересчитывать пассажиров дважды.","October 24 · evacuation","Order: leave town before 18:00. Do not stop for cries from empty apartments. Count passengers twice."],["Кухонний календар","25 жовтня. Чомусь усі годинники зупинилися о 02:28. Я поставив чайник. Хтось уже налив дві чашки.","Кухонный календарь","25 октября. Все часы остановились в 02:28. Я поставил чайник. Кто-то уже налил две чашки.","Kitchen calendar","October 25. Every clock stopped at 02:28. I put the kettle on. Someone had already poured two cups."],["Остання передача","Місто порожнє. Вітер не стихає. Ми думали, що запечатали клітку під долиною. Насправді відкрили інші двері. Не повертайтесь.","Последняя передача","Город пуст. Ветер не стихает. Мы думали, что запечатали клетку под долиной. На самом деле открыли другие двери. Не возвращайтесь.","Final broadcast","The town is empty. The wind will not stop. We thought we sealed the cage beneath the valley. Instead, we opened another door. Do not return."]]);
 let cityReading=false,cityAmbientT=3;
-function cityNoteNear(s,b){return !!(s?.apartment&&b?.alive&&!b.fight&&!b.indoorFly&&s.seed%2===0&&Math.hypot(b.x-s.loot.x,b.y-s.loot.y)<38)}
-function readCityNote(s){const n=CITY_LORE[Math.floor(s.seed/2)%CITY_LORE.length],i=lang==='uk'?0:lang==='ru'?2:4;cityReading=true;resetControls();wsend({t:'in',dx:0,dy:0});underSound('paper');$('underNoteTitle').textContent=n[i];$('underNoteText').textContent=n[i+1];$('underNoteClose').textContent=({uk:'Закрити · R',ru:'Закрыть · R',en:'Close · R'}[lang]||'Close · R');$('underNote').classList.remove('hidden')}
+function cityFloorLabel(f){return ({uk:'Поверх',ru:'Этаж',en:'Floor'}[lang]||'Floor')+' '+(f+1)+'/3'}
+function citySearchSound(){try{if(AC&&AC.state==='running'){const t=AC.currentTime;underNoise(t,.25,380,1,.038,0);underNoise(t+.15,.18,900,2,.025,0);underNoise(t+.3,.1,200,1,.03,0)}}catch(e){}}
+function cityInteraction(s,b){if(!s?.apartment||!b?.alive||b.fight||b.crashT)return null;const win=cityWindow(s,b,49);if(win&&(cityFloor(b)===0||b.indoorFly))return {kind:'exit'};if(b.indoorFly)return null;const stair=cityStairNear(s,b);if(stair&&!b.floorCd)return {kind:'stairs',dir:stair.dir};const furniture=cityFurniture(s,b);if(furniture&&!b.citySearched?.has(furniture.key))return {kind:'search',i:furniture.i};if(cityNoteNear(s,b))return {kind:'note'};return null}
+function cityActionText(a){const l=lang==='uk'?0:lang==='ru'?1:2;return ({exit:['Вийти','Выйти','Exit'],stairs:a?.dir===1?['Поверх вище','Этаж выше','Upstairs']:['Поверх нижче','Этаж ниже','Downstairs'],search:['Обшукати','Обыскать','Search'],note:['Записка','Записка','Read note']}[a?.kind]||['Укриття','Укрытие','Shelter'])[l]}
+function cityNoteNear(s,b){return !!(s?.apartment&&b?.alive&&!b.fight&&!b.indoorFly&&s.seed%2===0&&cityFloor(b)===0&&Math.hypot(b.x-s.loot.x,b.y-s.loot.y)<38)}
+function readCityNote(s,index){const n=CITY_LORE[Number.isInteger(index)?index:Math.floor(s.seed/2)%8],i=lang==='uk'?0:lang==='ru'?2:4;cityReading=true;resetControls();wsend({t:'in',dx:0,dy:0});underSound('paper');$('underNoteTitle').textContent=n[i];$('underNoteText').textContent=n[i+1];$('underNoteClose').textContent=({uk:'Закрити · R',ru:'Закрыть · R',en:'Close · R'}[lang]||'Close · R');$('underNote').classList.remove('hidden')}
 function cityKindName(s){const n={house:['Будинок','Дом','House'],flats:['Квартири','Квартиры','Apartments'],market:['Магазин','Магазин','Market'],clinic:['Клініка','Клиника','Clinic'],cafe:['Кафе','Кафе','Cafe'],garage:['Гараж','Гараж','Garage'],school:['Школа','Школа','School']}[s.kind]||['Будинок','Дом','Building'];return n[lang==='uk'?0:lang==='ru'?1:2]}
 function cityEntry(b,w){const speed=Math.hypot(b.vx||0,b.vy||0),dot=((b.vx||0)*w.dx+(b.vy||0)*w.dy)/Math.max(1,speed);const lateral=Math.abs((b.x-w.x)*w.dy-(b.y-w.y)*w.dx),outside=(b.x-w.x)*w.dx+(b.y-w.y)*w.dy;return speed>=125&&dot>.55&&lateral<=25&&outside<=12}
 function cityCap(b){return Math.max(0,100-(b.inj||[]).length*2500/(HPT[b.e]||100))}
@@ -3039,15 +3052,15 @@ function updateRestAction(){
  const active=running&&player&&player.alive&&!train&&(!tut||tut.step>=6)&&!(onl&&onl.spec)&&$('pause').classList.contains('hidden')&&$('over').classList.contains('hidden');
  const watched=onl&&onl.spec?specBird():null;const own=active?shelterOf(player):watched?shelterOf(watched):null,ok=active&&!chatOpen&&!view&&!player.fight;
  nearSite=ok?(own||(!player.approach?nearestSite(player.x,player.y,150):null)):null;if(tut&&nearSite!==tut.site)nearSite=null;if(nearSite&&!own&&damageOf(nearSite)>=1)nearSite=null;
- const button=$('restBtn'),ready=!!(nearSite&&!(own&&own.cave&&player.x>own.x-75)&&(!own?.apartment||cityWindow(own,player,49)||cityNoteNear(own,player)));button.classList.remove('hidden');button.disabled=!ready;button.dataset.state=ready?'ready':'wait';setText(button,nearSite?.apartment?(own?({uk:'Вийти',ru:'Выйти',en:'Exit'}[lang]||'Exit'):(cityEntry(player,cityWindow(nearSite,player)||nearSite.windows[0])?({uk:'Влетіти',ru:'Влететь',en:'Fly in'}[lang]||'Fly in'):({uk:'Увійти',ru:'Войти',en:'Enter'}[lang]||'Enter'))):({uk:'Укриття',ru:'Укрытие',en:'Shelter'}[lang]||'Shelter'));button.title=ready?(restingWords[lang]||restingWords.en)[(own?2:0)+(nearSite.cave?1:0)]:'';if(cityNoteNear(own,player)&&!cityWindow(own,player,49))setText(button,({uk:'Записка',ru:'Записка',en:'Read note'}[lang]||'Read note'));
+ const button=$('restBtn'),ready=!!(nearSite&&!(own&&own.cave&&player.x>own.x-75)&&(!own?.apartment||cityInteraction(own,player)));button.classList.remove('hidden');button.disabled=!ready;button.dataset.state=ready?'ready':'wait';setText(button,nearSite?.apartment?(own?({uk:'Вийти',ru:'Выйти',en:'Exit'}[lang]||'Exit'):(cityEntry(player,cityWindow(nearSite,player)||nearSite.windows[0])?({uk:'Влетіти',ru:'Влететь',en:'Fly in'}[lang]||'Fly in'):({uk:'Увійти',ru:'Войти',en:'Enter'}[lang]||'Enter'))):({uk:'Укриття',ru:'Укрытие',en:'Shelter'}[lang]||'Shelter'));button.title=ready?(restingWords[lang]||restingWords.en)[(own?2:0)+(nearSite.cave?1:0)]:'';if(own?.apartment)setText(button,cityActionText(cityInteraction(own,player)));
  const info=$('shelterInfo');info.classList.toggle('hidden',!own);
  if(own){const left=Math.max(0,1-damageOf(own)),danger=exposed(own)||!!(tut&&tut.step===6),labels=({uk:['Укриття','Листя','Міцність печери',' — виходь!'],en:['Sheltered','Leaves','Cave stability',' — get out!'],ru:['Укрытие','Листва','Прочность пещеры',' — выходи!']}[lang]||['Sheltered','Leaves','Cave stability',' — get out!']);
  setText($('shelterText'),(own.cave&&(watched||player).x>own.x+115?({uk:'Глибина · ',ru:'Глубина · ',en:'Depth · '}[lang]||'Depth · '):'')+(danger?(own.cave?labels[2]:labels[1])+' · '+Math.ceil(left*100)+'%'+(left<.3?labels[3]:''):labels[0]));
  const meter=$('shelterMeter').firstElementChild;meter.style.width=(left*100)+'%';meter.style.background=left<.3?'#ed7764':left<.6?'#e8bd66':'#9ec884'}
- if(own?.apartment){const left=Math.max(0,1-damageOf(own)),who=watched||player;setText($('shelterText'),(who.indoorFly?({uk:'Політ',ru:'Полёт',en:'Flight'}[lang]||'Flight'):({uk:'Ходьба',ru:'Ходьба',en:'Walking'}[lang]||'Walking'))+' · '+cityKindName(own)+' '+Math.ceil(left*100)+'%')}
+ if(own?.apartment){const left=Math.max(0,1-damageOf(own)),who=watched||player;setText($('shelterText'),(who.indoorFly?({uk:'Політ',ru:'Полёт',en:'Flight'}[lang]||'Flight'):({uk:'Ходьба',ru:'Ходьба',en:'Walking'}[lang]||'Walking'))+' · '+cityKindName(own)+(own.kind==='flats'?' · '+cityFloorLabel(cityFloor(who)):'')+' '+Math.ceil(left*100)+'%')}
  const now=running&&player&&player.alive?caveOf(player):null;if(now!==lastCave){lastCave=now;caveFade=1}
 }
-function toggleRest(){if(cityReading){closeUnderNote();return}updateRestAction();if(!nearSite)return;const own=shelterOf(player);if(cityNoteNear(own,player)&&!cityWindow(own,player,49)){readCityNote(own);return}
+function toggleRest(){if(cityReading){closeUnderNote();return}updateRestAction();if(!nearSite)return;const own=shelterOf(player);if(own?.apartment){const a=cityInteraction(own,player);if(!a)return;if(a.kind==='stairs'){wsend({t:'cityFloor',dir:a.dir});return}if(a.kind==='search'){wsend({t:'citySearch',i:a.i});return}if(a.kind==='note'){readCityNote(own);return}}
  if(player.fight||myFight()||(own&&own.cave&&player.x>own.x-75)||(own?.apartment&&!cityWindow(own,player,49)))return;if(mode==='on'){if(!onl||!onl.got)return;if(!nearSite.apartment){wsend({t:'in',dx:0,dy:0});onl.lx=onl.ly=0}wsend({t:'shelter',site:own?0:nearSite.seed+1})}
  else if(own){if(!player.fight&&!myFight())leaveLocal(player)}else enterLocal(player,nearSite);updateRestAction()}
 function landmarkInput(){return inputDir()}
@@ -3136,7 +3149,7 @@ function drawTownBuilding(g,s,t){const d=damageOf(s),x=s.x-180,y=s.y-150,rnd=tow
  const signs={flats:'APARTMENTS',market:'MARKET',clinic:'CLINIC',cafe:'CAFE',garage:'GARAGE',school:'SCHOOL',house:'HOUSE'};g.fillStyle='#202725cc';g.fillRect(s.x-61,s.y+115,122,20);g.fillStyle='#ddd7bf';g.font='700 11px system-ui';g.textAlign='center';g.textBaseline='middle';g.fillText(signs[s.kind]||'HOUSE',s.x,s.y+125);if(s.kind==='clinic'){g.fillStyle='#b4c0b0';g.fillRect(s.x-15,s.y-62,30,30);g.fillStyle='#8e4745';g.fillRect(s.x-4,s.y-59,8,24);g.fillRect(s.x-12,s.y-51,24,8)}if(s.kind==='flats'){for(let j=0;j<4;j++){g.fillStyle='#41484c';g.fillRect(x+28+j*76,y+13,48,13);g.fillStyle='#a3a6a0';g.fillRect(x+31+j*76,y+15,42,3)}}if(s.kind==='garage'){g.strokeStyle='#a1a5a0';for(let j=0;j<8;j++)g.strokeRect(x+24,y+30+j*27,312,12)}
  for(let i=0;i<3+Math.floor(d*16);i++)townCrack(g,x+20+rnd()*320,y+20+rnd()*260,26+rnd()*65,s.seed*100+i,'#262827'+(d>.5?'cc':'88'));
  if(d>.48){g.fillStyle='#342f2a77';for(let i=0;i<Math.floor(d*12);i++)g.fillRect(x+rnd()*335,y+rnd()*275,15+rnd()*13,10+rnd()*11)}g.restore()}
-function apartmentArt(s){if(aptCache.has(s.seed))return aptCache.get(s.seed);const c=document.createElement('canvas');c.width=1080;c.height=900;const g=c.getContext('2d'),rnd=townRand(1901+s.seed*813);g.scale(3,3);g.translate(180,150);
+function apartmentArt(s,floor=0){const key=s.seed+':'+floor;if(aptCache.has(key))return aptCache.get(key);const c=document.createElement('canvas');c.width=1080;c.height=900;const g=c.getContext('2d'),rnd=townRand(1901+s.seed*813+floor*1957);g.scale(3,3);g.translate(180,150);
  const palettes={house:['#9a8b73','#858c81','#827b69','#9b9682'],flats:['#8b7d6b','#a29680','#85867a','#9a8e74'],market:['#8d9490','#8d9490','#8d9490','#8d9490'],clinic:['#a0aba3','#a0aba3','#8e9c97','#8e9c97'],cafe:['#9e8066','#958a76','#9e8066','#958a76'],garage:['#727775','#727775','#727775','#727775'],school:['#a28f75','#a28f75','#8e816d','#8e816d']},pal0=palettes[s.kind]||palettes.house;const rooms=[[-180,-150,180,150,pal0[0]],[0,-150,180,150,pal0[1]],[-180,0,180,150,pal0[2]],[0,0,180,150,pal0[3]]];for(const [x,y,w,h,color] of rooms){g.fillStyle=color;g.fillRect(x,y,w,h);g.save();g.beginPath();g.rect(x,y,w,h);g.clip();if((s.kind==='house'||s.kind==='flats')?x<0:s.kind==='cafe'||s.kind==='school'){g.strokeStyle='#5c54424c';g.lineWidth=1;for(let j=y;j<y+h;j+=12){g.beginPath();g.moveTo(x,j);g.lineTo(x+w,j);g.stroke();for(let k=x+(j%24?13:0);k<x+w;k+=37){g.beginPath();g.moveTo(k,j);g.lineTo(k,j+12);g.stroke()}}}else{g.strokeStyle='#4b514d55';for(let j=x;j<x+w;j+=20)for(let k=y;k<y+h;k+=20)g.strokeRect(j,k,20,20)}g.restore()}
  for(let j=0;j<360;j++){let x=rnd()*360-180,y=rnd()*300-150;oval(g,x,y,2+rnd()*6,1+rnd()*3,j%4?'#4d4b3d36':'#4a62444f',rnd()*3);if(j%13===0)townCrack(g,x,y,14+rnd()*30,j+s.seed*100,'#51483e8c')}
  for(const o of s.blocks){const x=o.x-s.x,y=o.y-s.y,w=o.w,h=o.h;g.fillStyle='#272b285f';g.fillRect(x+3,y+4,w,h);
@@ -3160,10 +3173,10 @@ function apartmentArt(s){if(aptCache.has(s.seed))return aptCache.get(s.seed);con
  g.strokeStyle='#4c4b43';g.lineWidth=10;g.strokeRect(-180,-150,360,300);g.strokeStyle='#b7a88c';g.lineWidth=4;g.strokeRect(-175,-145,350,290);
  for(const w of s.windows){g.save();g.translate(w.x-s.x,w.y-s.y);g.rotate(Math.atan2(w.dy,w.dx));g.fillStyle='#303e3d';g.fillRect(-6,-22,14,44);g.fillStyle='#a9bcb09c';g.fillRect(-3,-19,8,38);if(w.broken){g.fillStyle='#dae2d46b';for(let i=0;i<5;i++){g.beginPath();g.moveTo(5,-20+i*9);g.lineTo(-3,-15+i*9);g.lineTo(4,-10+i*9);g.fill()}}g.restore()}
  for(let i=0;i<15;i++){const x=(rnd()<.5?-1:1)*(165-rnd()*6),y=rnd()*282-141;g.fillStyle='#435a3b88';g.beginPath();g.ellipse(x,y,7+rnd()*7,3+rnd()*6,rnd()*3,0,Math.PI*2);g.fill()}
- aptCache.set(s.seed,c);return c}
-function drawApartment(g,s,x0,y0,x1,y1,fight,t){g.fillStyle='#171c1c';g.fillRect(x0-100,y0-100,x1-x0+200,y1-y0+200);if(fight){const x=fArena.cx-AW/2,y=fArena.cy-AH/2;g.fillStyle='#756d5b';g.fillRect(x,y,AW,AH);g.strokeStyle='#524b40';for(let i=0;i<AW;i+=38)for(let j=0;j<AH;j+=18)g.strokeRect(x+i,y+j,38,18);g.strokeStyle='#b3a38b';g.lineWidth=6;g.strokeRect(x,y,AW,AH);return}
- g.drawImage(apartmentArt(s),s.x-180,s.y-150,360,300);const d=damageOf(s);for(let i=0;i<Math.floor(d*14);i++)townCrack(g,s.x-155+(i*59)%310,s.y-130+(i*41)%260,35+i*3,s.seed*33+i,'#242726cc');
- if(!((player?.cityLootMask||0)&(1<<s.seed))){g.fillStyle='#8f7c55';g.fillRect(s.loot.x-8,s.loot.y-6,12,10);g.fillStyle='#dad49c';g.fillRect(s.loot.x-4,s.loot.y-3,4,4)}if(s.seed%2===0){g.save();g.translate(s.loot.x+8,s.loot.y+3);g.rotate(.22);g.fillStyle='#c2b79c';g.fillRect(-5,-7,10,14);g.strokeStyle='#746a56';g.lineWidth=.7;for(let i=0;i<3;i++){g.beginPath();g.moveTo(-3,-4+i*3);g.lineTo(3,-4+i*3);g.stroke()}g.restore()}
+ aptCache.set(key,c);return c}
+function drawApartment(g,s,x0,y0,x1,y1,fight,t,who=player){g.fillStyle='#171c1c';g.fillRect(x0-100,y0-100,x1-x0+200,y1-y0+200);if(fight){const x=fArena.cx-AW/2,y=fArena.cy-AH/2;g.fillStyle='#756d5b';g.fillRect(x,y,AW,AH);g.strokeStyle='#524b40';for(let i=0;i<AW;i+=38)for(let j=0;j<AH;j+=18)g.strokeRect(x+i,y+j,38,18);g.strokeStyle='#b3a38b';g.lineWidth=6;g.strokeRect(x,y,AW,AH);return}
+ const floor=cityFloor(who);g.drawImage(apartmentArt(s,floor),s.x-180,s.y-150,360,300);if(s.kind==='flats'){g.save();for(const p of cityStairs(s)){if(floor+p.dir<0||floor+p.dir>2)continue;g.fillStyle='#343b38';g.fillRect(p.x-19,p.y-14,38,28);g.strokeStyle='#a6a394';g.lineWidth=1.5;for(let i=0;i<7;i++)g.strokeRect(p.x-16+i*5,p.y-11,4,22);g.fillStyle='#eee0ac';g.font='bold 15px system-ui';g.textAlign='center';g.textBaseline='middle';g.fillText(p.dir===1?'↑':'↓',p.x,p.y);g.fillStyle='#e1d3ad';g.font='bold 9px system-ui';g.fillText((floor+p.dir+1)+'F',p.x,p.y+22)}g.restore()}const action=cityInteraction(s,who);if(action?.kind==='search'){const o=s.blocks[action.i];g.save();g.strokeStyle='#e7d4a0';g.lineWidth=1.6;g.setLineDash([4,3]);g.strokeRect(o.x-2,o.y-2,o.w+4,o.h+4);g.restore()}const d=damageOf(s);for(let i=0;i<Math.floor(d*14);i++)townCrack(g,s.x-155+(i*59)%310,s.y-130+(i*41)%260,35+i*3,s.seed*33+i,'#242726cc');
+ if(floor===0&&!((who?.cityLootMask||0)&(1<<s.seed))){g.fillStyle='#8f7c55';g.fillRect(s.loot.x-8,s.loot.y-6,12,10);g.fillStyle='#dad49c';g.fillRect(s.loot.x-4,s.loot.y-3,4,4)}if(floor===0&&s.seed%2===0){g.save();g.translate(s.loot.x+8,s.loot.y+3);g.rotate(.22);g.fillStyle='#c2b79c';g.fillRect(-5,-7,10,14);g.strokeStyle='#746a56';g.lineWidth=.7;for(let i=0;i<3;i++){g.beginPath();g.moveTo(-3,-4+i*3);g.lineTo(3,-4+i*3);g.stroke()}g.restore()}
 }
 function townDust(g,s,t){const d=damageOf(s);if(exposed(s)&&d>.1&&!lessMapMotion.matches){g.save();for(let i=0;i<Math.ceil(d*18);i++){const p=(t*(.6+d)+i*.231)%1;g.globalAlpha=(1-p)*.65;g.fillStyle=i%2?'#9c9683':'#554f43';g.fillRect(s.x-160+(i*71)%320,s.y-135+(i*29)%260+p*25,2+d*4,2+d*3)}g.restore()}}
 function caveFloor(g,s,x0,y0,x1,y1,fight,t){
@@ -3222,7 +3235,7 @@ function draw(){
   var vx0=camx-vw/2/zoom,vy0=camy-vh/2/zoom,vx1=camx+vw/2/zoom,vy1=camy+vh/2/zoom;
 
   const mapTime=performance.now()/1000;
-  if(interior?.apartment)drawApartment(ctx,interior,vx0,vy0,vx1,vy1,fz>.002,mapTime);else if(interior)caveFloor(ctx,interior,vx0,vy0,vx1,vy1,fz>.002,mapTime);else if(mapName==='town'){ctx.fillStyle='#424641';ctx.fillRect(vx0-80,vy0-80,vx1-vx0+160,vy1-vy0+160);ctx.drawImage(townArt(),0,0);for(const site of landmarks)if(site.x>vx0-220&&site.x<vx1+220&&site.y>vy0-180&&site.y<vy1+180)drawTownBuilding(ctx,site,mapTime)}else{fillOutside(ctx,vx0-80,vy0-80,vx1-vx0+160,vy1-vy0+160);ctx.drawImage(meadowArt(),0,0);for(const site of landmarks)if(site.x>vx0-120&&site.x<vx1+120&&site.y>vy0-120&&site.y<vy1+120)paintLandmark(ctx,site,mapTime)}
+  if(interior?.apartment)drawApartment(ctx,interior,vx0,vy0,vx1,vy1,fz>.002,mapTime,f);else if(interior)caveFloor(ctx,interior,vx0,vy0,vx1,vy1,fz>.002,mapTime);else if(mapName==='town'){ctx.fillStyle='#424641';ctx.fillRect(vx0-80,vy0-80,vx1-vx0+160,vy1-vy0+160);ctx.drawImage(townArt(),0,0);for(const site of landmarks)if(site.x>vx0-220&&site.x<vx1+220&&site.y>vy0-180&&site.y<vy1+180)drawTownBuilding(ctx,site,mapTime)}else{fillOutside(ctx,vx0-80,vy0-80,vx1-vx0+160,vy1-vy0+160);ctx.drawImage(meadowArt(),0,0);for(const site of landmarks)if(site.x>vx0-120&&site.x<vx1+120&&site.y>vy0-120&&site.y<vy1+120)paintLandmark(ctx,site,mapTime)}
   for(const site of landmarks){
     if(interior||site.cave||site.apartment||damageOf(site)>=1||site.x<vx0-110||site.x>vx1+110||site.y<vy0-110||site.y>vy1+110)continue;
     const dx=site.x-CX,dy=site.y-CY,d=Math.hypot(dx,dy)||1;
@@ -3265,7 +3278,7 @@ function draw(){
   /* birds (small first) */
   var order=birds.filter(function(b){return b.alive}).sort(function(a,b){return arenaRadius(a)-arenaRadius(b)});
   for(var k=0;k<order.length;k++){var b=order[k],r=interior?.apartment&&fz<.01?14:arenaRadius(b);
-    if(caveOf(b)!==interior||b.x<vx0-r||b.x>vx1+r||b.y<vy0-r||b.y>vy1+r)continue;
+    if(!sameInterior(b,f)||b.x<vx0-r||b.x>vx1+r||b.y<vy0-r||b.y>vy1+r)continue;
     var al=(fz>.001&&b!==focusA&&b!==focusB)?1-fz:1;   /* everyone but the two duelists fades away */
     if(al<.02)continue;
     if(b.inv>0&&!b.me)continue;   /* invisible: nobody else sees it */
@@ -3446,7 +3459,7 @@ function loop(){
   refreshWatch();var ft0=(view||watchDuel)?1:0;fz+=(ft0-fz)*Math.min(1,dt*4);if(Math.abs(ft0-fz)<.004)fz=ft0;if(fz===0&&!view)fgFoe=null;
   shk=Math.max(0,shk-dt*90);
   for(var fi=ftx.length-1;fi>=0;fi--){ftx[fi].t+=dt;if(ftx[fi].t>=ftx[fi].d)ftx.splice(fi,1)}
-  abButton();updateRestAction();fightPrompt();$('flightDock').classList.toggle('hidden',!running||!player||!player.alive||!!(onl&&onl.spec)||!!myFight()||!$('pause').classList.contains('hidden')||!$('over').classList.contains('hidden'));if(player?.site||player?.approach){const apt=shelterOf(player)?.apartment,takeoff=!!(apt&&!player.indoorFly&&!player.crashT&&!player.fight);$('dash').disabled=!takeoff;$('dash').dataset.state=takeoff?'ready':'wait';if(apt)setText($('dash'),player.indoorFly?({uk:'Політ',ru:'Полёт',en:'Flying'}[lang]||'Flying'):({uk:'Злетіти',ru:'Взлететь',en:'Take off'}[lang]||'Take off'))}caveFade=Math.max(0,caveFade-dt*1.8);
+  abButton();updateRestAction();fightPrompt();$('flightDock').classList.toggle('hidden',!running||!player||!player.alive||!!(onl&&onl.spec)||!!myFight()||!$('pause').classList.contains('hidden')||!$('over').classList.contains('hidden'));if(player?.site||player?.approach){const apt=shelterOf(player)?.apartment,takeoff=!!(apt&&!FLIGHTLESS[player.e]&&!player.indoorFly&&!player.crashT&&!player.fight);$('dash').disabled=!takeoff;$('dash').dataset.state=takeoff?'ready':'wait';if(apt)setText($('dash'),player.indoorFly?({uk:'Політ',ru:'Полёт',en:'Flying'}[lang]||'Flying'):({uk:'Злетіти',ru:'Взлететь',en:'Take off'}[lang]||'Take off'))}caveFade=Math.max(0,caveFade-dt*1.8);
   draw();
 }
 

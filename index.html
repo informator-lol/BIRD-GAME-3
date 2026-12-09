@@ -407,7 +407,7 @@ body.touch #abil{left:auto;right:calc(140px + env(safe-area-inset-right));bottom
 <button id="pbtn" type="button" aria-label="Pause" style="visibility:hidden">⏸</button>
 <button id="restBtn" type="button" class="hidden"></button>
 <div id="shelterInfo" class="hidden" role="status"><span id="shelterText"></span><div id="shelterMeter"><i></i></div></div>
-<style>#shelterInfo{position:fixed;z-index:5;left:50%;bottom:210px;transform:translateX(-50%);min-width:180px;max-width:85vw;padding:8px 14px;background:#151f25e8;color:#e8ebcf;border:1px solid #a9b396;border-radius:12px;text-align:center;font:600 13px system-ui;pointer-events:none}#shelterMeter{height:4px;margin-top:6px;background:#66716a;border-radius:5px;overflow:hidden}#shelterMeter i{display:block;height:100%;transition:width .15s}body.touch #shelterInfo{bottom:calc(143px + env(safe-area-inset-bottom))}body:has(#fight:not(.hidden)) #shelterInfo{bottom:auto;top:146px}</style>
+<style>#shelterInfo{position:fixed;z-index:5;left:50%;bottom:210px;transform:translateX(-50%);min-width:180px;max-width:85vw;padding:8px 14px;background:#151f25e8;color:#e8ebcf;border:1px solid #a9b396;border-radius:12px;text-align:center;font:600 13px system-ui;pointer-events:none}#shelterMeter{height:4px;margin-top:6px;background:#66716a;border-radius:5px;overflow:hidden}#shelterMeter i{display:block;height:100%;transition:width .15s}body.touch #shelterInfo{bottom:calc(143px + env(safe-area-inset-bottom))}body:has(#fight:not(.hidden)) #shelterInfo{bottom:auto;top:146px;z-index:9}body:has(#fight:not(.hidden)) #restBtn{z-index:10;bottom:auto;top:192px}</style>
 <button id="fbtn" class="hidden"></button>
 <button id="abil" type="button" class="hidden"></button>
 <button id="admBtn" type="button" class="hidden" aria-label="Admin">🛠️</button>
@@ -2028,7 +2028,7 @@ function admShow(){var on=isAdm();$('admBtn').classList.toggle('hidden',!on);if(
 function abButton(){
   admShow();
   var el=$('abil'),i=player?ABE.indexOf(player.e):-1;
-  var on=running&&!train&&!tut&&player&&player.alive&&!player.fight&&!myFight()&&i>=0;
+  var on=running&&!train&&!tut&&player&&player.alive&&!player.site&&!player.fight&&!myFight()&&i>=0;
   el.classList.toggle('hidden',!on);
   if(!on)return;
   var cd=player.abcd||0;el.classList.toggle('wait',cd>0);
@@ -2400,7 +2400,7 @@ function onMsgOnline(m){
     case 'death':
       var v=o.map[m.v];
       if(v){v.alive=false;burst(v.x,v.y);var ix=birds.indexOf(v);if(ix>-1&&!v.me)birds.splice(ix,1);if(!v.me)delete o.map[m.v]}
-      say(m.by?T('ate',{k:m.bn+' '+m.be,v:m.vn}):T('stormfeed',{v:m.vn}));
+      say(m.why==='collapse'?collapseWords()[0]+': '+m.vn:m.by?T('ate',{k:m.bn+' '+m.be,v:m.vn}):T('stormfeed',{v:m.vn}));
       if(m.by&&m.by===o.id){beep(520,.2,'square',.06)}
       break;
     case 'dead':
@@ -2497,7 +2497,7 @@ function onlineUpdate(dt){
   setText($('alive'),o.alive);setText($('onlineN'),o.hum);
   setText($('mass'),lifeHUD(player));setText($('kills'),player?player.kills:0);
   var mn=Math.floor(o.tm/60),sc=Math.floor(o.tm%60);setText($('time'),mn+':'+(sc<10?'0':'')+sc);
-  $('stormWarn').classList.toggle('hidden',!(player&&player.alive&&Math.hypot(player.x-CX,player.y-CY)>o.zr));
+  $('stormWarn').classList.toggle('hidden',!(player&&player.alive&&!shelterOf(player)&&Math.hypot(player.x-CX,player.y-CY)>o.zr));
   if(o.spec){var sbd=specBird();setText($('specName'),sbd?sbd.e+' '+sbd.name:'—')}
   fightPrompt();
   setDash(!(player&&player.alive)||player.dashCd>0,player&&player.dashCd>0?player.dashCd.toFixed(1):T('dash'));
@@ -2636,7 +2636,7 @@ function update(dt){
   /* hud */
   setText($('alive'),al);setText($('mass'),lifeHUD(player));setText($('kills'),player.kills);
   var mn=Math.floor(tNow/60),sc=Math.floor(tNow%60);setText($('time'),mn+':'+(sc<10?'0':'')+sc);
-  $('stormWarn').classList.toggle('hidden',!(player.alive&&Math.hypot(player.x-CX,player.y-CY)>zr));
+  $('stormWarn').classList.toggle('hidden',!(player.alive&&!shelterOf(player)&&Math.hypot(player.x-CX,player.y-CY)>zr));
   fightPrompt();
   setDash(player.dashCd>0,player.dashCd>0?player.dashCd.toFixed(1):T('dash'));
 }
@@ -2824,7 +2824,7 @@ function updateRestAction(){
  if(own){const left=Math.max(0,1-damageOf(own)),danger=exposed(own),labels=({uk:['Укриття','Листя','Міцність печери',' — виходь!'],en:['Sheltered','Leaves','Cave stability',' — get out!'],ru:['Укрытие','Листва','Прочность пещеры',' — выходи!']}[lang]||['Sheltered','Leaves','Cave stability',' — get out!']);
  setText($('shelterText'),(danger?(own.cave?labels[2]:labels[1])+' · '+Math.ceil(left*100)+'%'+(left<.3?labels[3]:''):labels[0]));
  const meter=$('shelterMeter').firstElementChild;meter.style.width=(left*100)+'%';meter.style.background=left<.3?'#ed7764':left<.6?'#e8bd66':'#9ec884'}
- const now=active?caveOf(player):null;if(now!==lastCave){lastCave=now;caveFade=1}
+ const now=running&&player&&player.alive?caveOf(player):null;if(now!==lastCave){lastCave=now;caveFade=1}
 }
 function toggleRest(){updateRestAction();if(!nearSite)return;const own=shelterOf(player);
  if(mode==='on'){if(!onl||!onl.got)return;wsend({t:'in',dx:0,dy:0});onl.lx=onl.ly=0;wsend({t:'shelter',site:own?0:nearSite.seed+1})}
@@ -3076,8 +3076,7 @@ function draw(){
     ctx.stroke();
   }
 
-  if(caveFade>.001){ctx.fillStyle='rgba(0,0,0,'+Math.min(1,caveFade)+')';ctx.fillRect(0,0,vw,vh)}
-  if(interior)return;
+  if(interior){if(caveFade>.001){ctx.fillStyle='rgba(0,0,0,'+Math.min(1,caveFade)+')';ctx.fillRect(0,0,vw,vh)}return}
   /* minimap */
   var ms=Math.min(120,vw*.28),mx=vw-ms-12,my=vh-ms-118;
   if(vw>520)my=vh-ms-12-(0);
@@ -3089,9 +3088,10 @@ function draw(){
     ctx.fillStyle=site.cave?'#d3c5a4':'#81b68c';ctx.fillRect(mx+site.x/W*ms-1,my+site.y/H*ms-1,2,2);
   }
   ctx.strokeStyle='#ddf2c8';ctx.beginPath();ctx.arc(mx+CX/W*ms,my+CY/H*ms,zr/W*ms,0,6.283);ctx.stroke();
-  for(var q=0;q<birds.length;q++){var o=birds[q];if(!o.alive||(o.inv>0&&!o.me))continue;
+  for(var q=0;q<birds.length;q++){var o=birds[q];if(!o.alive||caveOf(o)||(o.inv>0&&!o.me))continue;
     ctx.fillStyle=o.me?'#ffd23f':(power(o)>power(player)*1.07?'#ff4d6d':(o.human?'#7df9ff':'#fff'));
     ctx.beginPath();ctx.arc(mx+o.x/W*ms,my+o.y/H*ms,o.me?3.5:2,0,6.283);ctx.fill()}
+  if(caveFade>.001){ctx.fillStyle='rgba(0,0,0,'+Math.min(1,caveFade)+')';ctx.fillRect(0,0,vw,vh)}
 }
 
 function loop(){

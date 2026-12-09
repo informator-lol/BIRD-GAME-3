@@ -465,11 +465,11 @@ body.touch #abil{left:auto;right:calc(140px + env(safe-area-inset-right));bottom
   <button id="chatBtn" type="button" aria-label="Chat">💬</button>
 </div>
 <div id="joy"><div id="joyBase"><div id="joyKnob"></div></div></div>
-<div id="flightDock" class="hidden"><span class="dockVersion">UI 56</span><button id="abil" type="button" class="hidden"></button><button id="dash" aria-label="Dash" data-i="dash"></button></div>
+<div id="flightDock" class="hidden"><span class="dockVersion">UI 57</span><button id="restBtn" type="button" disabled data-key="R"></button><button id="fbtn" type="button" disabled data-key="E"></button><button id="abil" type="button" class="hidden"></button><button id="dash" aria-label="Dash" data-i="dash"></button></div>
 <button id="fsBtn" type="button" aria-label="Fullscreen">⛶</button>
 <button id="mus" type="button" aria-label="Music">🎵</button>
 <button id="pbtn" type="button" aria-label="Pause" style="visibility:hidden">⏸</button>
-<button id="restBtn" type="button" class="hidden"></button>
+
 <style>
 #noticeStack{position:fixed;right:12px;top:64px;display:flex;flex-direction:column;align-items:flex-end;max-width:45vw;pointer-events:none;z-index:5}
 #noticeStack #feed{position:static!important;max-width:100%}
@@ -500,7 +500,7 @@ body.spec:has(#watchFight:not(.hidden)) #hud{opacity:0}
 body.spec #joy{display:none!important}
 @media(max-width:600px){#shelterInfo{top:104px;max-width:44vw}#flightDock{right:10px;bottom:10px}#watchFight{top:55px}}
 </style>
-<button id="fbtn" class="hidden"></button>
+
 <button id="admBtn" type="button" class="hidden" aria-label="Admin">🛠️</button>
 <div id="admP" class="hidden">
   <div class="ah"><b>🛠️ Адмін панель</b><button type="button" id="admX">✕</button></div>
@@ -537,7 +537,7 @@ body.spec #joy{display:none!important}
       <div class="langs" id="langs"><button data-l="en">EN</button><button data-l="uk">УК</button><button data-l="ru">РУ</button></div>
     </div>
     <div class="hero">
-      <span class="badge" data-i="badge"></span><span class="buildMark">UI 56</span>
+      <span class="badge" data-i="badge"></span><span class="buildMark">UI 57</span>
       <h1>BIRD<br><span>GAME 2D</span></h1>
       <p class="sub" data-i="sub"></p>
     </div>
@@ -1045,8 +1045,10 @@ function renderCloset() {
   const label=skinPart('label',panel,feather(2)+' ');
   label.className='bird-picker';
   const sel=skinPart('select',label);
-  CHARS.forEach(c=>{const opt=skinPart('option',sel,c.e+' '+T(c.id+'_n'));opt.value=c.id;});
-  sel.value=closetBird || CHARS[selected].id;
+  const unlocked=CHARS.filter(c=>owns(c.id));
+  unlocked.forEach(c=>{const opt=skinPart('option',sel,c.e+' '+T(c.id+'_n'));opt.value=c.id;});
+  sel.value=unlocked.some(c=>c.id===closetBird)?closetBird:unlocked.some(c=>c.id===CHARS[selected]?.id)?CHARS[selected].id:unlocked[0]?.id||'';
+  closetBird=sel.value;sel.disabled=!unlocked.length;
   const rack=skinPart('div',panel);
   rack.className='skinrack';
   const hint=skinPart('p',panel,feather(13));
@@ -1054,7 +1056,8 @@ function renderCloset() {
   renderRack();
   function renderRack(){
     rack.replaceChildren();
-    const c=CHARS.find(c=>c.id===sel.value);
+    const c=unlocked.find(c=>c.id===sel.value);
+    if(!c){hint.hidden=false;return}
     for(let tier=0;tier<=3;tier++){
       const has=!tier || skins.includes(c.id+'/'+tier), active=(equipped[c.id]||0)===tier;
       const btn=skinPart('button',rack); btn.className='skinpick tier'+tier;
@@ -1077,10 +1080,10 @@ function changeSkin(path,data) {
     if(TOK!==token)return;
     if(!r.ok){renderCloset();shopMsg(r.err==='coins'?T('shopNoCoins',{p:CASES[data.box].price}):r.err==='complete'?feather(14):T('e_'+(r.err||'net')),true);return;}
     setProg(r.prog);
-    if(r.drop)closetBird=r.drop.split('/')[0];
+    if(r.drop&&owns(r.drop.split('/')[0]))closetBird=r.drop.split('/')[0];
     renderProgs();renderCloset();
     if(!r.drop)return;
-    const c=CHARS.find(x=>x.id===closetBird), tier=Number(r.drop.split('/')[1]);
+    const c=CHARS.find(x=>x.id===r.drop.split('/')[0]), tier=Number(r.drop.split('/')[1]);if(!c)return;
     if(visit===shopVisit&&!$('shop').classList.contains('hidden'))spinCase(c,tier,data.box,preview);
   });
 }
@@ -1163,10 +1166,11 @@ function shopBuyNow(){
     shopReveal(c);
   });
 }
+function mysteryBird(){return ({uk:'Невідкрита пташка',ru:'Неоткрытая птица',en:'Locked bird'}[lang]||'Locked bird')}
 function spinCase(c,tier,box,pool){
   const r=$('reveal');clearTimeout(r._t);clearTimeout(r._fadeT);if(r._roll)r._roll.cancel();r.classList.remove('closing');r.innerHTML='';r.classList.remove('hidden');r.onclick=null;
   const panel=skinPart('div',r);panel.className='rollPanel';skinPart('h2',panel,feather(15));const windowEl=skinPart('div',panel);windowEl.className='rollWindow';const strip=skinPart('div',windowEl);strip.className='rollStrip';const marker=skinPart('div',windowEl);marker.className='rollMarker';
-  const choices=(pool||[]).flatMap(row=>row.birds.map(id=>({c:CHARS.find(x=>x.id===id),tier:row.tier}))).filter(x=>x.c);const target=36,count=42;for(let i=0;i<count;i++){const pick=i===target||!choices.length?{c,tier}:choices[Math.floor(Math.random()*choices.length)];const card=skinPart('div',strip);card.className='rollCard tier'+pick.tier;const img=skinPart('img',card);img.src=emojiSprite(pick.c.e,96,false,pick.tier).toDataURL();img.alt='';skinPart('b',card,T(pick.c.id+'_n'));skinPart('small',card,feather(3+pick.tier));}
+  const choices=(pool||[]).flatMap(row=>row.birds.map(id=>({c:CHARS.find(x=>x.id===id),tier:row.tier}))).filter(x=>x.c);const target=36,count=42;for(let i=0;i<count;i++){const pick=i===target||!choices.length?{c,tier}:choices[Math.floor(Math.random()*choices.length)];const card=skinPart('div',strip);card.className='rollCard tier'+pick.tier;const known=owns(pick.c.id);if(known){const img=skinPart('img',card);img.src=emojiSprite(pick.c.e,96,false,pick.tier).toDataURL();img.alt=''}else{const unknown=skinPart('span',card,'?');unknown.className='mysterySkin'}skinPart('b',card,known?T(pick.c.id+'_n'):mysteryBird());skinPart('small',card,feather(3+pick.tier));}
   const winner=strip.children[target],end=windowEl.clientWidth/2-winner.offsetLeft-winner.offsetWidth/2;const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;const duration=reduced?250:4600;let completed=false;const finish=()=>{if(completed||r.classList.contains('hidden'))return;completed=true;clearTimeout(r._t);if(r._roll){r._roll.cancel();r._roll=null}shopReveal(c,tier,box,true)};r._roll=strip.animate([{transform:'translateX(0px)'},{transform:'translateX('+end+'px)'}],{duration,easing:'cubic-bezier(.12,.72,.12,1)',fill:'forwards'});r._roll.onfinish=finish;r._t=setTimeout(finish,duration+250);beep(440,.12,'triangle',.035);
 }
 function shopReveal(c,tier,box,rolled=false){
@@ -1175,12 +1179,12 @@ function shopReveal(c,tier,box,rolled=false){
   for(var k=0;k<44;k++){var a=Math.random()*6.283,d=140+Math.random()*320,cf=document.createElement('i');
     cf.style.setProperty('--x',Math.round(Math.cos(a)*d)+'px');cf.style.setProperty('--y',Math.round(Math.sin(a)*d-60)+'px');cf.style.setProperty('--r',Math.round(Math.random()*900-450)+'deg');cf.style.setProperty('--c',cols[k%cols.length]);cf.style.setProperty('--dl',(Math.random()*.25+.1).toFixed(2)+'s');r.appendChild(cf)}
   var rc=document.createElement('div');rc.className='rcard';
-  var im=document.createElement('img');im.alt='';im.src=emojiSprite(c.e,256,false,tier).toDataURL();
-  var rt=document.createElement('div');rt.className='rt';rt.textContent=T('shopGot',{n:c.e+' '+T(c.id+'_n')});
-  var rs=document.createElement('div');rs.className='rs';rs.textContent=T(c.id+'_d');
+  var hiddenBird=!!tier&&!owns(c.id),im=document.createElement(hiddenBird?'div':'img');if(hiddenBird){im.className='mysterySkin bigMystery';im.textContent='?'}else{im.alt='';im.src=emojiSprite(c.e,256,false,tier).toDataURL()}
+  var rt=document.createElement('div');rt.className='rt';rt.textContent=hiddenBird?mysteryBird():T('shopGot',{n:c.e+' '+T(c.id+'_n')});
+  var rs=document.createElement('div');rs.className='rs';rs.textContent=hiddenBird?'':T(c.id+'_d');
   if(tier){
-    rt.textContent=feather(3+tier)+' · '+T(c.id+'_n');
-    rs.textContent=feather(6+tier);
+    rt.textContent=feather(3+tier)+' · '+(hiddenBird?mysteryBird():T(c.id+'_n'));
+    rs.textContent=feather(6+tier)+(hiddenBird?' · '+feather(13):'');
     rc.classList.add('tier'+tier);if(!rolled)rc.classList.add('caseprize');
     var crate=document.createElement('div');crate.className='openingcrate';
     crate.textContent=['🎁','💎','👑'][box];crate.setAttribute('aria-label',feather(15));if(!rolled)r.appendChild(crate);
@@ -1752,6 +1756,21 @@ function botThink(f, s, o, dt, bird) {
   var open = o.slow > .25 || o.stun > 0, oRec = o.pcd > .22, eQ = o.qcd <= 0 && o.stun <= 0 && o.q <= 0, rt = P.react * (1.35 - sk) * 1.7 + .08;
   var plead = s.tr && s.trOwn;   // asking for a truce but still fighting
   var surv = critical || (!allIn && (plead || (s.hp < 40 && o.hp > s.hp + 5 && P !== STY.brute)));   // survival mode (brutes never run)
+  // Ground combat uses peck reach, not the flight AI's charge spacing.
+  if(caveFight){
+    if(calm){s.inx=s.iny=0;return}
+    const ready=s.pcd<=0&&s.lk<=0&&s.stun<=0&&s.p<=0&&s.h<=0&&breathE(s)<.28;
+    const reach=AR*2+PK.reach*sg(s,'rc'),attackDist=reach+PK.lunge*PK.dur*.32;
+    const pleading=critical&&s.tr&&s.trOwn&&s.trAge<1.6;
+    const safeHeal=s.hp<(critical?65:42)&&s.hcd<=0&&s.h<=0&&s.stun<=0&&s.p<=0&&d>reach+35;
+    if(safeHeal){doMove(f,bird,3)}
+    if(s.h>0||pleading){s.inx=-ux*.8;s.iny=-uy*.8;return}
+    // When a truce is refused, even a cautious bird must defend itself.
+    if(ready&&d<=attackDist){const aim=aimAt(s,o,PK.lunge,.65+(sk||0)*.2,0);s.inx=aim[0];s.iny=aim[1];doMove(f,bird,0);return}
+    const cautious=!mercy?.stubborn&&(s.style==='kite'||s.style==='farm'||critical),back=cautious&&(!ready)&&s.p<=0&&d<reach*.8&&s.idle<3;
+    const forward=back?-.4:d>reach*.67?1:.35,side=back?.3:0;
+    s.inx=ux*forward-uy*s.k*side;s.iny=uy*forward+ux*s.k*side;return;
+  }
   // --- reactive defence: read the line of the attack and step out of it (a charge needs a sideways dash, a peck can be side-stepped) ---
   if (o.q > 0) {
     s.sq += dt;
@@ -2020,7 +2039,7 @@ function offDone(w,l){
 }
 function doFight(){
   if(train)return;
-  if(!running||!player||!player.alive||myFight())return;
+  if(!running||!player||!player.alive||myFight()||player.approach||!fightPrompt())return;
   if(mode==='on'){if(onl&&onl.got&&!onl.nofight&&findTarget(player,birds))wsend({t:'fight'});return}
   if(player.fight||player.fcd>0||player.frz>0)return;
   var o=findTarget(player,birds);
@@ -2029,11 +2048,9 @@ function doFight(){
 }
 /* "press E" button appears when a bird is in reach */
 function fightPrompt(){
-  var t=running&&!train&&player&&player.alive&&!player.fight&&!(player.fcd>0)&&!myFight()&&!(mode==='on'&&onl&&onl.nofight)?findTarget(player,birds):null;
+  var t=running&&!train&&!chatOpen&&player&&player.alive&&!player.approach&&!player.fight&&!(player.fcd>0)&&!(player.frz>0)&&!myFight()&&!(onl&&(onl.nofight||onl.spec))&&$('pause').classList.contains('hidden')&&$('over').classList.contains('hidden')?findTarget(player,birds):null;
   if(t&&tut&&t.hunter)t=null;
-  $('fbtn').classList.toggle('hidden',!t);
-  if(t)setText($('fbtn'),'E · '+T('fightBtn'));
-  return t;
+  const button=$('fbtn');button.classList.remove('hidden');button.disabled=!t;button.dataset.state=t?'ready':'wait';setText(button,({uk:'Почати бій',ru:'Начать бой',en:'Start fight'}[lang]||'Start fight'));button.title=t?t.name:'';return t;
 }
 
 /* ---- state ---- */
@@ -2327,8 +2344,7 @@ function inputDir(){
   return{x:0,y:0};
 }
 function doDash(){
-  if(player&&player.approach)return;
-  if(player&&player.site){if(!caveOf(player))toggleRest();return}
+  if(player&&(player.approach||player.site))return;
   if(mode==='on'){if(onl&&onl.got&&player&&player.alive&&!(player.dashCd>0)&&!(player.frz>0)){wsend({t:'dash'});beep(300,.15,'sawtooth',.05)}}
   else if(running&&player.alive)dash(player);
 }
@@ -2717,7 +2733,7 @@ function update(dt){
     if(A.me||(!tut&&A.rest>0)||!canFight(A))continue;
     var tg=findTarget(A,birds);
     if(tg&&tut&&A.hunter&&tg.me){tutCaught(A,tg);continue}
-    if(!tg||tut||winP(A,tg)<.56){A.react=0;continue}
+    if(!tg||tut||winP(A,tg)<(caveOf(A)?.44:.56)){A.react=0;continue}
     A.react=(A.react||0)+dt;
     if(A.react>.6){A.react=0;A.rest=6;startFight(fights,A,tg,offEmit,false,stormAt(A,tg))}
   }
@@ -2942,8 +2958,7 @@ function updateRestAction(){
  const active=running&&player&&player.alive&&!train&&!tut&&!(onl&&onl.spec)&&$('pause').classList.contains('hidden')&&$('over').classList.contains('hidden');
  const watched=onl&&onl.spec?specBird():null;const own=active?shelterOf(player):watched?shelterOf(watched):null,ok=active&&!chatOpen&&!myFight()&&!player.fight;
  nearSite=ok?(own||(!player.approach?nearestSite(player.x,player.y,150):null)):null;if(nearSite&&!own&&damageOf(nearSite)>=1)nearSite=null;
- const button=$('restBtn');button.classList.toggle('hidden',!nearSite);
- if(nearSite){if(own&&own.cave&&player.x>own.x-75)button.classList.add('hidden');setText(button,(TOUCH?'':'R · ')+(restingWords[lang]||restingWords.en)[(own?2:0)+(nearSite.cave?1:0)])}
+ const button=$('restBtn'),ready=!!(nearSite&&!(own&&own.cave&&player.x>own.x-75));button.classList.remove('hidden');button.disabled=!ready;button.dataset.state=ready?'ready':'wait';setText(button,({uk:'Укриття',ru:'Укрытие',en:'Shelter'}[lang]||'Shelter'));button.title=ready?(restingWords[lang]||restingWords.en)[(own?2:0)+(nearSite.cave?1:0)]:'';
  const info=$('shelterInfo');info.classList.toggle('hidden',!own);
  if(own){const left=Math.max(0,1-damageOf(own)),danger=exposed(own),labels=({uk:['Укриття','Листя','Міцність печери',' — виходь!'],en:['Sheltered','Leaves','Cave stability',' — get out!'],ru:['Укрытие','Листва','Прочность пещеры',' — выходи!']}[lang]||['Sheltered','Leaves','Cave stability',' — get out!']);
  setText($('shelterText'),(own.cave&&(watched||player).x>own.x+115?({uk:'Глибина · ',ru:'Глубина · ',en:'Depth · '}[lang]||'Depth · '):'')+(danger?(own.cave?labels[2]:labels[1])+' · '+Math.ceil(left*100)+'%'+(left<.3?labels[3]:''):labels[0]));
@@ -3216,7 +3231,7 @@ function loop(){
   refreshWatch();var ft0=(view&&!view.over||watchDuel)?1:0;fz+=(ft0-fz)*Math.min(1,dt*4);if(Math.abs(ft0-fz)<.004)fz=ft0;if(fz===0&&!view)fgFoe=null;
   shk=Math.max(0,shk-dt*90);
   for(var fi=ftx.length-1;fi>=0;fi--){ftx[fi].t+=dt;if(ftx[fi].t>=ftx[fi].d)ftx.splice(fi,1)}
-  abButton();updateRestAction();$('flightDock').classList.toggle('hidden',!running||!player||!player.alive||!!player.site||!!(onl&&onl.spec)||!!myFight());caveFade=Math.max(0,caveFade-dt*1.8);
+  abButton();updateRestAction();fightPrompt();$('flightDock').classList.toggle('hidden',!running||!player||!player.alive||!!(onl&&onl.spec)||!!myFight()||!$('pause').classList.contains('hidden')||!$('over').classList.contains('hidden'));if(player?.site||player?.approach){$('dash').disabled=true;$('dash').dataset.state='wait'}caveFade=Math.max(0,caveFade-dt*1.8);
   draw();
 }
 
@@ -3354,5 +3369,11 @@ requestAnimationFrame(loop);
 body.touch #flightDock{right:calc(10px + env(safe-area-inset-right))!important;bottom:calc(10px + env(safe-area-inset-bottom))!important;max-width:50vw}
 body.touch #flightDock #abil,body.touch #flightDock #dash{padding:20px 8px 8px!important;font-size:11px!important;min-height:60px!important}
 body.touch #flightDock #dash{min-width:64px!important}
+#flightDock{max-width:min(620px,92vw)!important;display:grid;grid-template-columns:repeat(4,minmax(0,auto));gap:7px!important}
+#flightDock #restBtn,#flightDock #fbtn{position:relative!important;inset:auto!important;transform:none!important;min-height:64px!important;min-width:94px!important;width:auto!important;max-width:none!important;white-space:normal!important;padding:24px 12px 10px!important;border:1px solid #687ba5!important;border-radius:9px!important;background:#303b60!important;color:#edf1ff!important;font:650 13px system-ui!important;text-align:left!important;box-shadow:none!important;margin:0!important}
+#flightDock #restBtn:not(:disabled){background:#3f5279!important;border-color:#a0b7ef!important}#flightDock #fbtn:not(:disabled){background:#c3b2ff!important;border-color:#c3b2ff!important;color:#201936!important}
+#flightDock #restBtn:disabled,#flightDock #fbtn:disabled{background:#222a40!important;color:#7d8aa7!important;border-color:#3d4863!important;cursor:default;opacity:1!important}#flightDock button:disabled{cursor:default}#flightDock:has(#abil.hidden){grid-template-columns:repeat(3,minmax(0,auto))}
+body.touch #flightDock{max-width:52vw!important;grid-template-columns:repeat(2,minmax(0,1fr))}body.touch #flightDock:has(#abil.hidden){grid-template-columns:repeat(2,minmax(0,1fr))}body.touch #flightDock #restBtn,body.touch #flightDock #fbtn{min-width:0!important;min-height:48px!important;padding:17px 8px 6px!important;font-size:11px!important}body.touch #flightDock button::before{left:8px;top:4px;font-size:9px}
+.mysterySkin{display:grid;place-items:center;width:54px;height:54px;color:#c6c9f3;background:#20283f;border:1px dashed #8994c0;border-radius:10px;font:800 34px system-ui}.bigMystery{width:120px;height:120px;font-size:76px;margin:10px auto}
 </style></body>
 </html>

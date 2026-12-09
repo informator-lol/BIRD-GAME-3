@@ -390,7 +390,7 @@ body.touch #abil{left:auto;right:calc(140px + env(safe-area-inset-right));bottom
   <div class="pill hidden" id="stormWarn" data-i="storm"></div>
 </div>
 <div id="tut" class="hidden"><div class="tt"><span id="tutN"></span><b id="tutT"></b></div><p id="tutD"></p><div class="bar"><i id="tutB"></i></div><button id="tutSkip" data-i="skip"></button></div>
-<div id="feed"></div>
+<div id="noticeStack"><div id="shelterInfo" class="hidden" role="status"><span id="shelterText"></span><div id="shelterMeter"><i></i></div></div><div id="feed"></div></div>
 <div id="banner" class="hidden"></div>
 <div id="fin" class="hidden"></div>
 <div id="spec" class="hidden"><button id="specPrev" type="button">‹</button><div class="sn"><small id="specLbl"></small><span id="specName"></span></div><button id="specNext" type="button">›</button></div>
@@ -406,8 +406,14 @@ body.touch #abil{left:auto;right:calc(140px + env(safe-area-inset-right));bottom
 <button id="mus" type="button" aria-label="Music">🎵</button>
 <button id="pbtn" type="button" aria-label="Pause" style="visibility:hidden">⏸</button>
 <button id="restBtn" type="button" class="hidden"></button>
-<div id="shelterInfo" class="hidden" role="status"><span id="shelterText"></span><div id="shelterMeter"><i></i></div></div>
-<style>#shelterInfo{position:fixed;z-index:5;right:12px;top:100px;min-width:120px;max-width:42vw;padding:8px 14px;background:#151f25e8;color:#e8ebcf;border:1px solid #a9b396;border-radius:12px;text-align:center;font:600 13px system-ui;pointer-events:none}#shelterMeter{height:4px;margin-top:6px;background:#66716a;border-radius:5px;overflow:hidden}#shelterMeter i{display:block;height:100%;transition:width .15s}body.touch #shelterInfo{top:calc(154px + env(safe-area-inset-top));right:8px;font-size:11px;min-width:100px}body:has(#fight:not(.hidden)) #shelterInfo{top:146px;right:12px;z-index:9;min-width:110px}body:has(#fight:not(.hidden)) #restBtn{display:none!important}</style>
+<style>
+#noticeStack{position:fixed;right:12px;top:64px;display:flex;flex-direction:column;align-items:flex-end;gap:8px;max-width:60vw;pointer-events:none;z-index:5}
+#noticeStack #feed{position:static;max-width:100%}
+#shelterInfo{min-width:120px;max-width:100%;padding:8px 14px;background:#151f25f5;color:#e8ebcf;border:1px solid #a9b396;border-radius:12px;text-align:center;font:600 13px system-ui;pointer-events:none;box-sizing:border-box}
+#shelterMeter{height:4px;margin-top:6px;background:#66716a;border-radius:5px;overflow:hidden}#shelterMeter i{display:block;height:100%;transition:width .15s}
+body.touch #noticeStack{top:150px;right:8px;max-width:55vw}body.touch #shelterInfo{font-size:11px;min-width:100px}
+body:has(#fight:not(.hidden)) #noticeStack{top:146px;z-index:9}body:has(#fight:not(.hidden)) #restBtn{display:none!important}
+</style>
 <button id="fbtn" class="hidden"></button>
 <button id="abil" type="button" class="hidden"></button>
 <button id="admBtn" type="button" class="hidden" aria-label="Admin">🛠️</button>
@@ -1311,7 +1317,7 @@ function muButton(){var b=document.getElementById('mus');if(b){b.textContent=MU.
 //   Space small dash, does nothing but move you out of the way.
 var HPT = { '🕊️': 100, '🦅': 125, '🐦': 70, '🦉': 105, '🐔': 115, '🦆': 110, '🦜': 85, '🦢': 120, '🦩': 90, '🐧': 130, '🐤': 60, '🦤': 160, '🦚': 95 };   // every bird has its own max HP (the fight meter itself stays 0..100 %, damage and healing are scaled by it)
 var ATK = { '🦅': 1.35, '🦤': 1.15, '🦢': 1.15, '🦉': 1.1, '🦚': 1.05, '🕊️': 1, '🦜': 1, '🦩': .95, '🐧': .95, '🦆': .95, '🐔': .9, '🐦': .8, '🐤': .7 };
-var AW = 800, AH = 460, AR = 26, FLIMIT = 45, INTRO = 1.5, WORLD = 2400;
+var AW = 800, AH = 460, AR = 26, INTRO = 1.5, WORLD = 2400;
 var QD = { cd: 5, dur: .4, spd: 1050, dmg: 10, kb: 900, stun: .35, miss: 3 };
 var PK = { dur: .22, reach: 44, dmg: 15, hit: 1, miss: 2, cd: .35, lunge: 480, cone: .3, kb: 280 };
 var SP = { dur: .14, spd: 780, cd: .9 };
@@ -1643,7 +1649,7 @@ function botThink(f, s, o, dt, bird) {
   s.think -= dt;
   if (s.hp !== s.lh || o.hp !== s.lo) { if (o.hp < s.lo && P.kite) s.runT = 1.2; s.idle = 0; s.lh = s.hp; s.lo = o.hp; } else s.idle += dt;   // hit and run after landing a hit
   if (s.runT > 0) s.runT -= dt;
-  var left = FLIMIT - f.t, impatient = s.idle > 6, safe = left < 16 && s.hp > o.hp + 6 && s.hp > 18, allIn = left < 9 && s.hp <= o.hp, rage = s.hp <= P.rage;
+  var impatient = s.idle > 6, safe = false, allIn = false, rage = s.hp <= P.rage;
   var open = o.slow > .25 || o.stun > 0, oRec = o.pcd > .22, eQ = o.qcd <= 0 && o.stun <= 0 && o.q <= 0, rt = P.react * (1.35 - sk) * 1.7 + .08;
   var plead = s.tr && s.trOwn;   // asking for a truce but still fighting
   var surv = critical || (!allIn && (plead || (s.hp < 40 && o.hp > s.hp + 5 && P !== STY.brute)));   // survival mode (brutes never run)
@@ -1766,9 +1772,9 @@ function updateFights(list, dt, human, emit, done, peace) {
       if (f.lesson < 2) f.sb.hp = Math.max(30, f.sb.hp);
     }
     if (dm) f.sb.hp = 100;   // training dummy: invulnerable
-    var over = f.sa.hp <= 0 || f.sb.hp <= 0 || (!les && !dm && f.t >= FLIMIT);
+    var over = f.sa.hp <= 0 || f.sb.hp <= 0;
     if (!over) { emit(f); f.evs = []; continue; }
-    var ah = f.sa.hp * f.sa.hm, bh = f.sb.hp * f.sb.hm, aw = ah !== bh ? ah > bh : power(a) >= power(b);
+    var ah = f.sa.hp * f.sa.hm, bh = f.sb.hp * f.sb.hm, aw = f.sa.hp>0&&f.sb.hp<=0?true:f.sb.hp>0&&f.sa.hp<=0?false:ah !== bh ? ah > bh : power(a) >= power(b);
     if (!a.god !== !b.god) aw = !!a.god;
     var w = aw ? a : b, l = aw ? b : a;
     list.splice(i, 1); freeBird(w); l.fight = null;
@@ -1782,7 +1788,7 @@ function fightView(f, bird) {
   var sv = function (s) { return { hp: r(s.hp), hm: r(s.hm), sl: s.slow > 0 ? r(s.slow) : 0, st: s.stun > 0 ? 1 : 0, qc: r(Math.max(0, s.qcd)), sc: r(Math.max(0, s.scd)), pc: r(Math.max(0, s.pcd)), q: s.q > 0 ? 1 : 0, p: s.p > 0 ? 1 : 0, sd: s.sd > 0 ? 1 : 0, fa: r(s.fa), hl: r(Math.max(0, s.h)), hc: r(Math.max(0, s.hcd)), tr: s.tr ? 1 : 0, be: r(breathE(s)), pm: r(s.pm), lk: r(Math.max(0, s.lk)), nq: sg(s, 'q') === 0 ? 1 : 0, sb: (s.sm && s.sm.t) || 0 }; };
   var evs = f.evs.map(function (e) { return [e[0], (e[1] === 0) === mine ? 1 : 0, Math.round(f.cx - AW / 2 + e[2]), Math.round(f.cy - AH / 2 + e[3]), Math.round(e[4] || 0)]; });
   return { ph: f.phase, cx: Math.round(f.cx), cy: Math.round(f.cy), me: sv(me), o: sv(foe), evs: evs,
-    intro: r(Math.max(0, INTRO - f.it)), tm: r(f.t), left: Math.max(0, Math.ceil(FLIMIT - f.t)), les: f.lesson, won: f.phase === 'end' && f.won === bird ? 1 : 0, st: f.storm, dm: f.dummy ? 1 : 0 };
+    intro: r(Math.max(0, INTRO - f.it)), tm: r(f.t), left: null, les: f.lesson, won: f.phase === 'end' && f.won === bird ? 1 : 0, st: f.storm, dm: f.dummy ? 1 : 0 };
 }
 var fadeT=0,fights=[],view=null,fgFoe=null,fz=0,fArena={cx:CX,cy:CY},shk=0,ftx=[];
 function myFight(){return !$('fight').classList.contains('hidden')&&view&&!view.over}
@@ -1850,7 +1856,7 @@ function showFight(v){
   setText(L.children[0],player.name+' · '+Math.round(v.me.hp*(v.me.hm||1))+'/'+Math.round(100*(v.me.hm||1))+' HP');setText(R.children[0],view.foe.name+' · '+Math.round(v.o.hp*(v.o.hm||1))+'/'+Math.round(100*(v.o.hm||1))+' HP');
   L.children[1].firstChild.style.width=v.me.hp+'%';R.children[1].firstChild.style.width=v.o.hp+'%';
   setText(L.children[2],statusTag(v.me));setText(R.children[2],statusTag(v.o));
-  setText($('fMid'),v.les>=0?'🎓':(v.ph==='intro'?Math.max(1,Math.ceil(v.intro/(INTRO/3))):(v.dm?'∞':(v.tm<.6?T('fGo'):v.left))));
+  setText($('fMid'),v.les>=0?'🎓':(v.ph==='intro'?Math.max(1,Math.ceil(v.intro/(INTRO/3))):(v.dm?'∞':(v.tm<.6?T('fGo'):'⚔️'))));
   /* the three buttons: name, key, and a cooldown that drains */
   var cds=[v.me.lk>0?v.me.lk:v.me.pc,v.me.qc,v.me.sc,v.me.hc],mx=[v.me.lk>0?BR.lock:(v.me.pm||PK.dur+PK.cd),QD.cd,SP.cd,HL.cd],keys=['E','Q',T('space'),'F'],ico=['🐦 ','💨 ','⚡ ','💚 '],nm=['bPeck','bCharge','bDodge','bHeal'];
   for(var i=0;i<4;i++){
@@ -2739,12 +2745,14 @@ function birdPose(b,fs2,r,now){
   if(fs2&&fs2.sd){if(!an.dOn){an.dOn=1;an.dT=0}an.dT+=dt}else an.dOn=0;
   var dash=!!((!fs2&&b.dashT>0)||(fs2&&(fs2.sd||fs2.q)));
   var hz=dash?10:(mv>.04?2.5+6*mv:1.1);an.ph+=6.283*hz*dt;
-  var flap=Math.sin(an.ph),flight=!FLIGHTLESS[b.e]&&!caveOf(b)&&!shelterOf(b);
-  var ft=(flight&&(mv>.1||dash))?1:0;an.fly=(an.fly||0)+(ft-(an.fly||0))*Math.min(1,dt*5);   /* 0 = standing (the wing is on the body), 1 = flying (two wings up) */
+  const site=shelterOf(b),approach=landmarks[(b.approach||0)-1],tree=site&&!site.cave?site:approach&&!approach.cave?approach:null;const target=tree&&!fs2?(site?1:Math.max(0,1-Math.hypot(b.x-tree.x-13,b.y-tree.y-8)/65)):0;an.perch=(an.perch||0)+(target-(an.perch||0))*(1-Math.exp(-dt*9));
+  var flap=Math.sin(an.ph),flight=!FLIGHTLESS[b.e]&&!caveOf(b);
+  var ft=(flight&&(mv>.1||dash))?1-an.perch:0;an.fly=(an.fly||0)+(ft-(an.fly||0))*Math.min(1,dt*5);   /* 0 = standing (the wing is on the body), 1 = flying (two wings up) */
   var P={an:an,mv:mv,flap:flap,flight:flight,fly:an.fly,dash:dash,sx:1-(.01+.035*mv)*flap,sy:1+(.025+.07*mv)*flap,rot:an.fx*mv*.16,ox:0,oy:-Math.abs(Math.sin(an.ph*.5))*r*(.03+.1*mv),
     flip:(an.fx===(FACE[b.e]||-1))?1:-1};
   if(!flight){P.fly=0;P.dash=false;P.rot=Math.sin(an.ph)*.075*mv;P.oy=-Math.abs(Math.sin(an.ph))*r*.055*mv;P.sx=1;P.sy=1;}                        /* waddle */
   if(dash&&flight){P.sx=1.3;P.sy=.82;P.rot=an.fx*.32;P.oy=0}
+  if(an.perch>.001&&!fs2){const u=an.perch;P.oy=P.oy*(1-u)-r*.78*u;P.rot*=1-u;P.sy=P.sy*(1-u)+.94*u;P.sx=P.sx*(1-u)+u;P.dash=false;}
   if(fs2&&fs2.p){var pk=Math.sin(Math.min(1,an.pT/PK.dur)*Math.PI);     /* peck: the body lunges and the head dips forward */
     P.ox+=Math.cos(fs2.fa)*AR*.55*pk;P.oy+=Math.sin(fs2.fa)*AR*.55*pk;P.rot+=an.fx*.55*pk;P.sx*=1+.2*pk;P.sy*=1-.08*pk}
   return P;
@@ -2821,15 +2829,15 @@ const collapseWords=()=>({uk:['Печера обвалилась!','Треба �
 function nearestSite(x,y,limit){let best=null;for(const s of landmarks){const d=Math.hypot(s.x-x,s.y-y);if(d<limit){best=s;limit=d}}return best}
 function perchPoint(s){return {x:s.x+13,y:s.y+8}}
 function shelterPoint(s){return s.cave?{x:s.x+2,y:s.y+14}:perchPoint(s)}
-function enterLocal(b,s){if(!s||!b.alive||b.fight||b.site||b.approach||b.frz>0||damageOf(s)>=1||Math.hypot(b.x-s.x,b.y-s.y)>150)return false;b.approach=s.seed+1;b.dashT=0;return true}
-function leaveLocal(b){const s=shelterOf(b);b.approach=0;if(!s)return;b.site=0;b.x=s.x+(s.cave?10:46);b.y=s.y+(s.cave?58:25);b.vx=b.vy=0;b.shelterCool=5}
+function enterLocal(b,s){if(!s||!b.alive||b.fight||b.site||b.approach||b.frz>0||damageOf(s)>=1||Math.hypot(b.x-s.x,b.y-s.y)>150)return false;b.approach=s.seed+1;b.dashT=0;b.perchRelease=true;b.ex=0;return true}
+function leaveLocal(b){const s=shelterOf(b);b.approach=0;b.perchRelease=false;if(!s)return;b.site=0;b.x=s.x+(s.cave?10:46);b.y=s.y+(s.cave?58:25);b.vx=b.vy=0;b.shelterCool=5}
 function cancelLocalDuel(b){const f=b.fight;if(!f||typeof f!=='object')return;const i=fights.indexOf(f);if(i>=0)fights.splice(i,1);freeBird(f.a);freeBird(f.b);f.phase='cancel';offEmit(f)}
 function tickLocalShelters(dt,z){for(const s of landmarks){if(!exposed(s,z))continue;localWear[s.seed]=Math.min(shelterLimit(s),localWear[s.seed]+dt);if(damageOf(s)<1)continue;for(const b of birds)if(b.alive&&shelterOf(b)===s){if(s.cave){cancelLocalDuel(b);leaveLocal(b);kill(b,null,'collapse')}else leaveLocal(b)}}}
 function shelterBot(b,dt,z){b.shelterCool=Math.max(0,(b.shelterCool||0)-dt);if(b.shelterCool||b.site||b.approach||b.fight)return;const storm=z<=0||Math.hypot(b.x-CX,b.y-CY)>z,curious=['hunt','ambush','trick'].includes(b.kind),cautious=['farm','kite','bal'].includes(b.kind);if(!storm&&!curious&&!cautious)return;if(Math.random()>dt*(storm?1.8:curious?.45:.18))return;let best=null,score=Infinity;for(const s of landmarks){const d=Math.hypot(b.x-s.x,b.y-s.y);if(d>150||damageOf(s)>.78||(!storm&&!s.cave))continue;const v=d+(s.cave?0:storm?20:100);if(v<score){best=s;score=v}}if(best)enterLocal(b,best)}
-function moveLocalShelter(b,dt){const manual=b.me?inputDir():{x:0,y:0};if(b.approach){const s=landmarks[b.approach-1];if(!s||damageOf(s)>=1||manual.x||manual.y){b.approach=0;return false}const p=shelterPoint(s),dx=p.x-b.x,dy=p.y-b.y,d=Math.hypot(dx,dy);if(d>2){const step=Math.min(d,dt*Math.max(32,Math.min(180,d*4)));b.x+=dx/d*step;b.y+=dy/d*step;b.vx=dx/d*step/dt;b.vy=dy/d*step/dt;return true}b.approach=0;b.site=s.seed+1;b.x=s.cave?s.x-112:p.x;b.y=s.cave?s.y:p.y;b.ex=b.vx=b.vy=0;b.shelterTime=0;b.exploreX=s.x+30+Math.random()*250;b.exploreY=s.y+(Math.random()-.5)*90;return true}
+function moveLocalShelter(b,dt){const manual=b.me?inputDir():{x:0,y:0};if(b.approach){const s=landmarks[b.approach-1];if(!s||damageOf(s)>=1){b.approach=0;return false}const p=shelterPoint(s),dx=p.x-b.x,dy=p.y-b.y,d=Math.hypot(dx,dy);if(d>2){const step=Math.min(d,dt*Math.max(32,Math.min(180,d*4)));b.x+=dx/d*step;b.y+=dy/d*step;b.vx=dx/d*step/dt;b.vy=dy/d*step/dt;return true}b.approach=0;b.site=s.seed+1;b.perchRelease=!s.cave&&b.me;b.x=s.cave?s.x-112:p.x;b.y=s.cave?s.y:p.y;b.ex=b.vx=b.vy=0;b.shelterTime=0;b.exploreX=s.x+30+Math.random()*250;b.exploreY=s.y+(Math.random()-.5)*90;return true}
  const s=shelterOf(b);if(!s)return false;let d=manual;b.ex=0;b.vx=b.vy=0;b.shelterTime=(b.shelterTime||0)+dt;
  if(!b.me){const risky=damageOf(s)>(b.kind==='brute'?.96:.72),safe=!exposed(s);if(risky||(b.shelterTime>(safe?8:16)+((b.risk||.5)*12))){if(!s.cave){leaveLocal(b);return false}b.exploreX=s.x-115;b.exploreY=s.y;if(Math.hypot(b.x-b.exploreX,b.y-b.exploreY)<12){leaveLocal(b);return false}}if(s.cave){const dx=b.exploreX-b.x,dy=b.exploreY-b.y,len=Math.hypot(dx,dy)||1;d=len>12?{x:dx/len,y:dy/len}:{x:0,y:0}}}
- if(!s.cave){if(d.x||d.y){leaveLocal(b);return false}const p=perchPoint(s);b.x=p.x;b.y=p.y;return true}b.x=clamp(b.x+d.x*105*dt,s.x-115,s.x+315);b.y=clamp(b.y+d.y*105*dt,s.y-70,s.y+70);return true}
+ if(!s.cave){if(b.perchRelease){if(!d.x&&!d.y)b.perchRelease=false;d={x:0,y:0}}if(d.x||d.y){leaveLocal(b);return false}const p=perchPoint(s);b.x=p.x;b.y=p.y;return true}b.x=clamp(b.x+d.x*105*dt,s.x-115,s.x+315);b.y=clamp(b.y+d.y*105*dt,s.y-70,s.y+70);return true}
 function caveDepth(b){const s=caveOf(b);return s?clamp((b.x-s.x+115)/430,0,1):0}
 
 function updateRestAction(){
@@ -2961,7 +2969,7 @@ function draw(){
     zoom=zoom*Math.pow(zf/zoom,fz);camx+=(fArena.cx-camx)*fz;camy+=(fArena.cy+30-camy)*fz}
   if(interior&&exposed(interior)&&!lessMapMotion.matches){const d=damageOf(interior);camx+=Math.sin(performance.now()*.04)*(1+8*d);camy+=Math.cos(performance.now()*.05)*(1+5*d)}
   if(shk>0){camx+=(Math.random()-.5)*shk;camy+=(Math.random()-.5)*shk}
-  if(windS>0&&!lessMapMotion.matches){camx+=(Math.random()-.5)*14*windS;camy+=(Math.random()-.5)*14*windS}
+  if(windS>0&&!f.approach&&!shelterOf(f)&&!lessMapMotion.matches){camx+=Math.sin(performance.now()*.027)*5*windS;camy+=Math.cos(performance.now()*.033)*5*windS}
   ctx.save();
   ctx.translate(vw/2,vh/2);ctx.scale(zoom,zoom);ctx.translate(-camx,-camy);
   var vx0=camx-vw/2/zoom,vy0=camy-vh/2/zoom,vx1=camx+vw/2/zoom,vy1=camy+vh/2/zoom;
@@ -3026,7 +3034,7 @@ function draw(){
     var P=birdPose(b,fs2,r,performance.now()/1000);
     const settled=shelterOf(b);
     if(settled&&!settled.cave&&!fs2){
-      P.fly=0;P.flight=false;P.dash=false;P.rot=exposed(settled)&&!lessMapMotion.matches?Math.sin(mapTime*10+settled.seed)*(.025+.055*damageOf(settled)):0;P.oy=-r*.78;P.ox=-8*Math.sin(P.rot);P.sy=.94;
+      const u=P.an.perch||0;P.dash=false;const angle=exposed(settled)&&!lessMapMotion.matches?Math.sin(mapTime*10+settled.seed)*(.025+.055*damageOf(settled)):0;P.rot+=angle*u;P.ox-=8*Math.sin(angle)*u;
     }
     if(look!==b)P.flip=(P.an.fx===(FACE[look.e]||-1))?1:-1;
     if(b.fake>0){P.rot=Math.PI;P.ox=P.oy=0}
@@ -3079,7 +3087,7 @@ function draw(){
   ctx.restore();
 
   // One world-space wind layer, not a second screen-space pattern.
-  if(!interior&&windS>.02&&player&&!shelterOf(player)){ctx.fillStyle='rgba(201,224,212,'+(.07*windS)+')';ctx.fillRect(0,0,vw,vh)}
+  if(!interior&&windS>.02&&player&&!player.approach&&!shelterOf(player)){ctx.fillStyle='rgba(201,224,212,'+(.07*windS)+')';ctx.fillRect(0,0,vw,vh)}
 
   if(interior){if(caveFade>.001){ctx.fillStyle='rgba(0,0,0,'+Math.min(1,caveFade)+')';ctx.fillRect(0,0,vw,vh)}return}
   /* minimap */

@@ -465,7 +465,7 @@ body.touch #abil{left:auto;right:calc(140px + env(safe-area-inset-right));bottom
   <button id="chatBtn" type="button" aria-label="Chat">💬</button>
 </div>
 <div id="joy"><div id="joyBase"><div id="joyKnob"></div></div></div>
-<div id="flightDock" class="hidden"><span class="dockVersion">UI 61</span><button id="restBtn" type="button" disabled data-key="R"></button><button id="fbtn" type="button" disabled data-key="E"></button><button id="abil" type="button" class="hidden"></button><button id="dash" aria-label="Dash" data-i="dash"></button></div>
+<div id="flightDock" class="hidden"><span class="dockVersion">UI 62</span><button id="restBtn" type="button" disabled data-key="R"></button><button id="fbtn" type="button" disabled data-key="E"></button><button id="abil" type="button" class="hidden"></button><button id="dash" aria-label="Dash" data-i="dash"></button></div>
 <button id="fsBtn" type="button" aria-label="Fullscreen">⛶</button>
 <button id="mus" type="button" aria-label="Music">🎵</button>
 <button id="pbtn" type="button" aria-label="Pause" style="visibility:hidden">⏸</button>
@@ -537,7 +537,7 @@ body.spec #joy{display:none!important}
       <div class="langs" id="langs"><button data-l="en">EN</button><button data-l="uk">УК</button><button data-l="ru">РУ</button></div>
     </div>
     <div class="hero">
-      <span class="badge" data-i="badge"></span><span class="buildMark">UI 61</span>
+      <span class="badge" data-i="badge"></span><span class="buildMark">UI 62</span>
       <h1>BIRD<br><span>GAME 2D</span></h1>
       <p class="sub" data-i="sub"></p>
     </div>
@@ -3083,18 +3083,18 @@ const windParcels=Array.from({length:760},(_,i)=>{
  const rand=k=>{const v=Math.sin((i+1)*127.1+k*311.7)*43758.5453;return v-Math.floor(v)};
  return {x:CX+(rand(1)-.5)*3900,y:CY+(rand(2)-.5)*3900,phase:rand(3),life:1.5+rand(4)*1.8,speed:95+rand(5)*150,len:20+rand(6)*43,opacity:.16+rand(7)*.25}
 });
-function drawWeather(left,top,right,bottom,radius,time){
+function drawWeather(left,top,right,bottom,radius,time,arenaMix=0){
  const margin=90,x=left-margin,y=top-margin,w=right-left+margin*2,h=bottom-top+margin*2;
  ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);if(radius>0){ctx.moveTo(CX+radius,CY);ctx.arc(CX,CY,radius,0,Math.PI*2)}ctx.clip('evenodd');
  ctx.fillStyle='rgba(81,122,133,.24)';ctx.fillRect(x,y,w,h);
- const t=lessMapMotion.matches?0:time;
+ const t=lessMapMotion.matches?0:time,boost=1+Math.max(0,Math.min(1,arenaMix))*.65;
  for(const p of windParcels){
   const dx=p.x-CX,dy=p.y-CY,d=Math.hypot(dx,dy)||1;
   if(d<Math.max(0,radius-500))continue;
   const age=((t/p.life+p.phase)%1)*p.life,travel=p.speed*age,rr=d+travel,a=Math.atan2(dy,dx)+.25*Math.log(rr/d),px=CX+Math.cos(a)*rr,py=CY+Math.sin(a)*rr;
   if(px<x||px>x+w||py<y||py>y+h||rr<radius)continue;
   const fade=Math.sin(Math.PI*age/p.life);
-  ctx.save();ctx.translate(px,py);ctx.rotate(a+Math.atan(.25));ctx.strokeStyle='rgba(244,250,231,'+(p.opacity*fade)+')';ctx.lineWidth=1.7;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-p.len,0);ctx.quadraticCurveTo(-p.len*.5,-2,0,0);ctx.stroke();ctx.restore();
+  ctx.save();ctx.translate(px,py);ctx.rotate(a+Math.atan(.25));ctx.strokeStyle='rgba(244,250,231,'+Math.min(.75,p.opacity*fade*boost)+')';ctx.lineWidth=1.7+.45*arenaMix;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-p.len,0);ctx.quadraticCurveTo(-p.len*.5,-2,0,0);ctx.stroke();ctx.restore();
  }
  ctx.restore();
  if(radius>0){ctx.strokeStyle='#487a72';ctx.lineWidth=4;ctx.beginPath();ctx.arc(CX,CY,radius,0,Math.PI*2);ctx.stroke();ctx.strokeStyle='#f4f1cc';ctx.lineWidth=2;ctx.setLineDash([16,10]);ctx.lineDashOffset=-t*10;ctx.stroke();ctx.setLineDash([]);ctx.lineDashOffset=0}
@@ -3222,10 +3222,10 @@ function draw(){
     ctx.restore();
   }
 
-  /* storm overlay */
+  /* Storm stays visible during outdoor duels, including spectators. */
   var zr=curZone();
-  ctx.globalAlpha=Math.max(0,1-fz);
-  if(!interior)drawWeather(vx0,vy0,vx1,vy1,zr,mapTime);else{ctx.globalAlpha=1;caveDarkness(ctx,interior,vx0,vy0,vx1,vy1,fz>.002,mapTime);if(fz<.01)drawRainbow(ctx,interior,mapTime)}
+  ctx.globalAlpha=1;
+  if(!interior)drawWeather(vx0,vy0,vx1,vy1,zr,mapTime,Math.max(0,Math.min(1,fz)));else{ctx.globalAlpha=1;caveDarkness(ctx,interior,vx0,vy0,vx1,vy1,fz>.002,mapTime);if(fz<.01)drawRainbow(ctx,interior,mapTime)}
   ctx.restore();
 
   // One world-space wind layer, not a second screen-space pattern.

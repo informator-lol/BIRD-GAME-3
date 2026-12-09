@@ -2318,6 +2318,31 @@ function startOnline(opt){
   ws.onmessage=function(ev){if(onl!==o)return;var m;try{m=JSON.parse(ev.data)}catch(e){return}onMsgOnline(m)};
   ws.onclose=function(){if(onl!==o)return;if(!o.got)connFail();else disconnected()};
 }
+function resumeOnlineBird(o,b){
+  player=b;b.alive=true;b.first=true;o.dead=false;o.lx=9;o.ly=9;
+  resetControls();hideFight();fgFoe=null;fz=0;specOff();
+  $('over').classList.add('hidden');
+}
+function onlineDeathScreen(o,m){
+  o.dead=true;if(player)player.alive=false;
+  if(!view||!view.over)hideFight();
+  showRw(acct?null:'guest');
+  if(o.fin||(m&&m.spec)){
+    o.specId=m&&m.kid||0;specOn();
+    if(m)say(T('specDead',{p:m.place}));
+    return;
+  }
+  $('overEmoji').textContent='💀';
+  $('overTitle').textContent=m?T(m.why==='storm'?'deadStorm':'deadEaten'):({uk:'Пташка загинула',ru:'Птица погибла',en:'Your bird died'})[lang];
+  $('overSub').textContent=m?(m.bn?T('subEaten',{k:m.bn+' '+m.be}):T('subStorm')):'';
+  $('overStats').textContent='';
+  if(m){
+    var mn=Math.floor(m.s/60),sc=m.s%60;
+    $('overStats').innerHTML='<div class="pill">'+T('place')+' <b>#'+m.place+'</b></div><div class="pill">'+T('kl')+' <b>'+m.k+'</b></div><div class="pill">'+T('tm')+' <b>'+mn+':'+(sc<10?'0':'')+sc+'</b></div><div class="pill">'+T('ms')+' <b>'+m.m+'</b></div>';
+  }
+  $('realBtn').textContent=T('respawn');$('realBtn').classList.remove('hidden');$('again').textContent=T('toMenu');
+  $('over').classList.remove('hidden');
+}
 function onMsgOnline(m){
   var o=onl;
   if(m.t==='init'){
@@ -2341,9 +2366,16 @@ function onMsgOnline(m){
     case 's':
       if(m.fin&&!o.fin)finOn();
       o.tm=m.tm;o.zr=m.zr;o.alive=m.a;o.hum=m.hu;o.wind=m.w||0;
-      for(var i=0;i<m.b.length;i++){var e=m.b[i],b=o.map[e[0]];if(!b)continue;
+      var selfPresent=false;
+      for(var i=0;i<m.b.length;i++){var e=m.b[i],b=o.map[e[0]];
+        if(e[0]===o.id){
+          selfPresent=true;
+          if(b&&(o.dead||!b.alive||player!==b))resumeOnlineBird(o,b);
+        }
+        if(!b)continue;
         b.tx=e[1];b.ty=e[2];b.m=e[3];b.lifeXP=e[8]||0;b.dashT=(e[4]&1)?.1:0;b.shield=!!(e[4]&2);b.fight=!!(e[4]&4);b.kills=e[5];var ab=e[6]||0;b.inv=ab&1;b.frz=ab&2;b.chill=ab&4;b.fake=ab&8;b.boost=ab&16;b.mag=ab&32;b.dry=ab&64;b.mimic=e[7]?o.map[e[7]]:null;b.mim=b.mimic?1:0;
         if(b.first){b.x=b.tx;b.y=b.ty;b.first=false}}
+      if(!selfPresent&&!o.dead)onlineDeathScreen(o,null);
       for(var j=0;j<m.sd.length;j++){var d=m.sd[j];seeds[d[0]]=toSeed(d.slice(1))}
       if(typeof m.dc==='number'&&player&&player.me)player.dashCd=m.dc;
       if(player&&player.me)player.abcd=m.ac||0;
@@ -2360,22 +2392,13 @@ function onMsgOnline(m){
       if(m.by&&m.by===o.id){beep(520,.2,'square',.06)}
       break;
     case 'dead':
-      o.dead=true;var lf=view&&view.over;if(!lf)hideFight();
-      showRw(acct?null:'guest');
-      if(m.spec){o.specId=m.kid||0;specOn();say(T('specDead',{p:m.place}));break}   /* final: you stay out and watch */
-      $('overEmoji').textContent='💀';
-      $('overTitle').textContent=m.why==='storm'?T('deadStorm'):T('deadEaten');
-      $('overSub').textContent=m.bn?T('subEaten',{k:m.bn+' '+m.be}):T('subStorm');
-      var mn=Math.floor(m.s/60),sc=m.s%60;
-      $('overStats').innerHTML='<div class="pill">'+T('place')+' <b>#'+m.place+'</b></div><div class="pill">'+T('kl')+' <b>'+m.k+'</b></div><div class="pill">'+T('tm')+' <b>'+mn+':'+(sc<10?'0':'')+sc+'</b></div><div class="pill">'+T('ms')+' <b>'+m.m+'</b></div>';
-      $('realBtn').textContent=T('respawn');$('realBtn').classList.remove('hidden');$('again').textContent=T('toMenu');
-      setTimeout(function(){if(onl===o&&o.dead)$('over').classList.remove('hidden')},lf?1900:700);
+      onlineDeathScreen(o,m);
       break;
     case 'spawn':
       var nb=mkOB(m.b,m.b.id===o.id);
       var old=o.map[nb.id];if(old){var k=birds.indexOf(old);if(k>-1)birds.splice(k,1)}
       birds.push(nb);o.map[nb.id]=nb;
-      if(nb.me){player=nb;o.dead=false;specOff();$('over').classList.add('hidden')}
+      if(nb.me)resumeOnlineBird(o,nb);
       break;
     case 'gone':
       var g=o.map[m.id];if(g&&!g.me){var gi=birds.indexOf(g);if(gi>-1)birds.splice(gi,1);delete o.map[m.id]}
@@ -2944,7 +2967,7 @@ $('play').onclick=function(){try{beep(600,.1)}catch(e){}if(tutSeen){startOnline(
 $('yes').onclick=function(){start(true)};
 $('no').onclick=function(){markTut();startOnline()};
 $('tutBtn').onclick=function(){start(true)};
-$('realBtn').onclick=function(){if(mode==='on'&&onl&&onl.got){wsend({t:'respawn'});$('over').classList.add('hidden')}else startOnline(lastRoom)};
+$('realBtn').onclick=function(){if(mode==='on'&&onl&&onl.got){wsend({t:'respawn'})}else startOnline(lastRoom)};
 $('shopBtn').onclick=shopEnter;$('shopBack').onclick=shopClose;$('shopBuy').onclick=shopBuyNow;
 $('offBtn').onclick=function(){$('menu').classList.add('hidden');$('off').classList.remove('hidden')};
 $('offPlay').onclick=function(){$('off').classList.add('hidden');start(false)};

@@ -1272,7 +1272,7 @@ function muInit(){
   if(MU.mg)return true;
   try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return false}
   MU.mg=AC.createGain();MU.mg.gain.value=MU.on?1:0;MU.mg.connect(AC.destination);
-  MU.bus={play:AC.createGain(),fight:AC.createGain(),storm:AC.createGain(),stormfight:AC.createGain(),perch:AC.createGain(),cave:AC.createGain(),danger:AC.createGain(),cavefight:AC.createGain(),deep:AC.createGain(),under:AC.createGain()};
+  MU.bus={play:AC.createGain(),fight:AC.createGain(),storm:AC.createGain(),stormfight:AC.createGain(),perch:AC.createGain(),cave:AC.createGain(),danger:AC.createGain(),cavefight:AC.createGain(),deep:AC.createGain(),under:AC.createGain(),town:AC.createGain(),apartment:AC.createGain()};
   Object.values(MU.bus).forEach(b=>b.gain.value=0);
   MU.lp=AC.createBiquadFilter();MU.lp.type='lowpass';MU.lp.frequency.value=18000;MU.lp.Q.value=.4;   /* the storm muffles the music */
   MU.bus.play.connect(MU.lp);MU.bus.fight.connect(MU.lp);MU.mus=AC.createGain();MU.mus.gain.value=2.6;MU.lp.connect(MU.mus);MU.mus.connect(MU.mg);   /* music has its own level, louder than the wind */
@@ -1281,7 +1281,7 @@ function muInit(){
     ed.delayTime.value=.27;ef.gain.value=.45;el.type='lowpass';el.frequency.value=2200;ew.gain.value=.6;
     MU.bus.storm.connect(MU.lp);MU.bus.stormfight.connect(MU.lp);MU.bus.stormfight.connect(ed);ed.connect(el);el.connect(ef);ef.connect(ed);el.connect(ew);ew.connect(MU.lp);
   }catch(e){MU.bus.storm.connect(MU.lp);MU.bus.stormfight.connect(MU.lp)}
-  MU.bus.perch.connect(MU.lp);for(const name of ['cave','danger','cavefight','deep','under']){const b=MU.bus[name],d=AC.createDelay(1),g=AC.createGain();d.delayTime.value=.31;g.gain.value=.31;b.connect(MU.lp);b.connect(d);d.connect(g);g.connect(d);g.connect(MU.lp)}
+  MU.bus.perch.connect(MU.lp);for(const name of ['cave','danger','cavefight','deep','under','town','apartment']){const b=MU.bus[name],d=AC.createDelay(1),g=AC.createGain();d.delayTime.value=.31;g.gain.value=.31;b.connect(MU.lp);b.connect(d);d.connect(g);g.connect(d);g.connect(MU.lp)}
   try{   /* wind: looped soft noise, two band-pass voices, slow gusts */
     var n=(AC.sampleRate*3)|0,wbuf=AC.createBuffer(1,n,AC.sampleRate),a=wbuf.getChannelData(0),y=0;
     for(var i=0;i<n;i++){y+=.2*((Math.random()*2-1)-y);a[i]=y*3}
@@ -1337,7 +1337,7 @@ function mChirp(bus,t){   /* a little bird in the calm music */
   g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.008,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.16);
   o.connect(g);g.connect(bus);o.start(t);o.stop(t+.2);o.onended=function(){o.disconnect();g.disconnect()};
 }
-const SHELTER_TRACKS={under:[{bpm:34,key:38,sc:[0,1,3,6,7,10],prog:[[0,'m'],[-3,'m'],[1,'m'],[-5,'m']]}],storm:[{bpm:146,key:50,sc:[0,2,3,5,7,9,10],prog:[[0,'m'],[3,'M'],[5,'M'],[7,'M']]}],deep:[{bpm:47,key:35,sc:[0,1,3,6,7,10],prog:[[0,'m'],[1,'m'],[6,'M'],[-2,'m']]}],perch:[{bpm:76,key:50,sc:[0,2,3,5,7,10],prog:[[0,'m'],[3,'M'],[-2,'m'],[1,'M']]}],cave:[{bpm:58,key:43,sc:[0,2,3,6,7,10],prog:[[0,'m'],[-2,'m'],[1,'M'],[0,'m']]}],danger:[{bpm:102,key:43,sc:[0,1,3,6,7,10],prog:[[0,'m'],[1,'m'],[6,'M'],[-1,'m']]}],cavefight:[{bpm:132,key:43,sc:[0,1,3,5,6,10],prog:[[0,'m'],[-2,'m'],[1,'M'],[6,'M']]}]};
+const SHELTER_TRACKS={town:[{bpm:65,key:45,sc:[0,2,3,5,7,10],prog:[[0,'m'],[-3,'M'],[3,'M'],[-5,'m']]}],apartment:[{bpm:48,key:45,sc:[0,2,3,5,7,10],prog:[[0,'m'],[-3,'M'],[1,'m'],[-5,'m']]}],under:[{bpm:34,key:38,sc:[0,1,3,6,7,10],prog:[[0,'m'],[-3,'m'],[1,'m'],[-5,'m']]}],storm:[{bpm:146,key:50,sc:[0,2,3,5,7,9,10],prog:[[0,'m'],[3,'M'],[5,'M'],[7,'M']]}],deep:[{bpm:47,key:35,sc:[0,1,3,6,7,10],prog:[[0,'m'],[1,'m'],[6,'M'],[-2,'m']]}],perch:[{bpm:76,key:50,sc:[0,2,3,5,7,10],prog:[[0,'m'],[3,'M'],[-2,'m'],[1,'M']]}],cave:[{bpm:58,key:43,sc:[0,2,3,6,7,10],prog:[[0,'m'],[-2,'m'],[1,'M'],[0,'m']]}],danger:[{bpm:102,key:43,sc:[0,1,3,6,7,10],prog:[[0,'m'],[1,'m'],[6,'M'],[-1,'m']]}],cavefight:[{bpm:132,key:43,sc:[0,1,3,5,6,10],prog:[[0,'m'],[-2,'m'],[1,'M'],[6,'M']]}]};
 function muPick(){if(SHELTER_TRACKS[MU.mode]){MU.trk=0;return}
   if(MU.mode==='stormfight'){MU.trk=(MU.trk+1)%STORM.length;return}
   if(MU.mode==='fight'){MU.trk=(MU.trk+1)%FIGHT.length;return}
@@ -1353,7 +1353,8 @@ function muSet(m){
 function muStep(t){
   var shelterTrack=SHELTER_TRACKS[MU.mode],storm=MU.mode==='stormfight',fight=MU.mode==='fight'||MU.mode==='cavefight',tr=(shelterTrack||(storm?STORM:(fight?FIGHT:CALM)))[MU.trk],bus=MU.bus[MU.mode];
   var spb=60/tr.bpm,sd=spb/4,s=MU.step,ch=tr.prog[MU.bar%4],base=tr.key+ch[0],iv=ch[1]==='m'?[0,3,7]:[0,4,7],k,n,i;
-  if(MU.mode==='under'){if(s===0){mNote(bus,t,mtof(base-12),spb*3.8,'sine',.017,1.2);mNote(bus,t,mtof(base+6),spb*3.4,'sine',.007,1.4)}const motif=[[0,0],[5,7],[11,3],[15,1]];const hit=motif.find(n=>n[0]===s);if(hit&&(MU.bar%3!==2||s===5))underTone(bus,t,mtof(base+24+hit[1]),spb*.8,.014);if(s===10&&MU.bar%2===0)mNote(bus,t,mtof(base+13),spb*1.7,'sine',.007,.5)}
+  if(MU.mode==='town'||MU.mode==='apartment'){if(s===0){mNote(bus,t,mtof(base-12),spb*3.8,'sine',.022,.45);mNote(bus,t,mtof(base+iv[2]),spb*2.8,'sine',.012,.6)}if(s===2||s===8||s===13){const motif=[0,4,2,1,3,0];underTone(bus,t,mtof(tr.key+12+tr.sc[motif[(MU.bar*3+(s===2?0:s===8?1:2))%6]]),spb*1.3,MU.mode==='town'?.023:.015)}}
+  else if(MU.mode==='under'){if(s===0){mNote(bus,t,mtof(base-12),spb*3.8,'sine',.017,1.2);mNote(bus,t,mtof(base+6),spb*3.4,'sine',.007,1.4)}const motif=[[0,0],[5,7],[11,3],[15,1]];const hit=motif.find(n=>n[0]===s);if(hit&&(MU.bar%3!==2||s===5))underTone(bus,t,mtof(base+24+hit[1]),spb*.8,.014);if(s===10&&MU.bar%2===0)mNote(bus,t,mtof(base+13),spb*1.7,'sine',.007,.5)}
   else if(MU.mode==='storm'){
     const melody=[0,2,4,2,5,4,3,6,4,2,5,3,4,6,5,2];
     if([0,6,8,12].includes(s))mKick(bus,t,.065);
@@ -1419,7 +1420,7 @@ function muSync(){   /* called every frame: pick calm or fight music */
   var sf=!!(f&&dv&&dv.st),windFight=!!(f&&dv&&(z<=0||Math.hypot((dv.cx??fArena.cx)-CX,(dv.cy??fArena.cy)-CY)>z));
   if(MU.st>.5)MU.sm=true;else if(MU.st<.15)MU.sm=false;   /* outside the circle the tense storm track plays (with a little hysteresis at the edge) */
   const musicBird=onl&&onl.spec?specBird():player,site=running&&musicBird&&musicBird.alive?shelterOf(musicBird):null,cave=site&&site.cave;
-  if(MU.mg)muSet(cave?(f?'cavefight':damageOf(site)>.65?'danger':caveDepth(musicBird)>.58?'deep':'cave'):(f?(sf?'stormfight':'fight'):(site&&exposed(site)?'perch':MU.sm?'storm':'play')));
+  if(MU.mg)muSet(site?.apartment?(f?'cavefight':damageOf(site)>.65?'danger':'apartment'):cave?(f?'cavefight':damageOf(site)>.65?'danger':caveDepth(musicBird)>.58?'deep':'cave'):(f?(sf?'stormfight':'fight'):(site&&exposed(site)?'perch':MU.sm?'storm':running&&mapName==='town'?'town':'play')));
   const musicDuel=watchDuel||view;MU.hp=!!(f&&musicDuel&&musicDuel.me&&musicDuel.o&&(musicDuel.me.hp<=40||musicDuel.o.hp<=40));
   /* storm: outside the circle the music slowly dulls and the wind comes in; back inside it clears up again */
   var now=performance.now(),dt=Math.min(.1,Math.max(0,(now-(MU.lt||now))/1000));MU.lt=now;
@@ -1922,7 +1923,7 @@ function updateFights(list, dt, human, emit, done, peace) {
 function fightView(f, bird) {
   var mine = f.a === bird, me = mine ? f.sa : f.sb, foe = mine ? f.sb : f.sa;
   var r = function (v) { return Math.round(v * 100) / 100; };
-  var sv = function (s) { return { hp: r(s.hp), hm: r(s.hm), sl: s.slow > 0 ? r(s.slow) : 0, st: s.stun > 0 ? 1 : 0, qc: r(Math.max(0, s.qcd)), sc: r(Math.max(0, s.scd)), pc: r(Math.max(0, s.pcd)), q: s.q > 0 ? 1 : 0, p: s.p > 0 ? 1 : 0, sd: s.sd > 0 ? 1 : 0, fa: r(s.fa), hl: r(Math.max(0, s.h)), hc: r(Math.max(0, s.hcd)), tr: s.tr ? 1 : 0, be: r(breathE(s)), pm: r(s.pm), lk: r(Math.max(0, s.lk)), nq: sg(s, 'q') === 0 ? 1 : 0, sb: (s.sm && s.sm.t) || 0 }; };
+  var sv = function (s) { return { hp: r(s.hp), cap:r(s.maxHp??100), hm: r(s.hm), sl: s.slow > 0 ? r(s.slow) : 0, st: s.stun > 0 ? 1 : 0, qc: r(Math.max(0, s.qcd)), sc: r(Math.max(0, s.scd)), pc: r(Math.max(0, s.pcd)), q: s.q > 0 ? 1 : 0, p: s.p > 0 ? 1 : 0, sd: s.sd > 0 ? 1 : 0, fa: r(s.fa), hl: r(Math.max(0, s.h)), hc: r(Math.max(0, s.hcd)), tr: s.tr ? 1 : 0, be: r(breathE(s)), pm: r(s.pm), lk: r(Math.max(0, s.lk)), nq: sg(s, 'q') === 0 ? 1 : 0, sb: (s.sm && s.sm.t) || 0 }; };
   var evs = f.evs.map(function (e) { return [e[0], (e[1] === 0) === mine ? 1 : 0, Math.round(f.cx - AW / 2 + e[2]), Math.round(f.cy - AH / 2 + e[3]), Math.round(e[4] || 0)]; });
   return { ph: f.phase, cx: Math.round(f.cx), cy: Math.round(f.cy), me: sv(me), o: sv(foe), evs: evs,
     intro: r(Math.max(0, INTRO - f.it)), tm: r(f.t), left: '⚔️', reason:f.reason||'', les: f.lesson, won: f.phase === 'end' && f.won === bird ? 1 : 0, st: f.storm, dm: f.dummy ? 1 : 0 };
@@ -1975,7 +1976,7 @@ function fightEvent(e){
 let breathAnim=null;function fadeBreath(){const el=$('breathTxt');if(!breathAnim)return;const cs=getComputedStyle(el),opacity=cs.opacity,transform=cs.transform,filter=cs.filter;breathAnim.cancel();breathAnim=el.animate([{opacity,transform,filter},{opacity:0,transform,filter:'blur(12px)'}],{duration:550,easing:'ease-out',fill:'forwards'});}function breathFloat(){const el=$('breathTxt');if(breathAnim)breathAnim.cancel();el.firstChild.textContent=T('breathMsg');el.classList.remove('fly');const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;breathAnim=el.animate(reduce?[{opacity:0},{opacity:1,offset:.2},{opacity:1,offset:.65},{opacity:0}]:[{opacity:0,transform:'translate(-22vw,6vh) rotate(-5deg)',filter:'blur(12px)'},{opacity:.96,transform:'translate(-12vw,-2vh) rotate(3deg)',filter:'blur(1px)',offset:.18},{opacity:.88,transform:'translate(0,4vh) rotate(-4deg)',filter:'blur(3px)',offset:.40},{opacity:.8,transform:'translate(12vw,-5vh) rotate(4deg)',filter:'blur(4px)',offset:.65},{opacity:0,transform:'translate(25vw,1vh) rotate(-3deg)',filter:'blur(15px)'}],{duration:4400,easing:'ease-in-out',fill:'forwards'});}
 function statusTag(s){return (s.be>.3?'😮‍💨 ':'')+(s.st?'💫 '+T('fStun'):(s.hl>0?'💚 '+s.hl.toFixed(1)+'s':(s.sl>0?'🐌 '+s.sl.toFixed(1)+'s':'')))}
 function duelCancelText(reason){const words={uk:{collapse:'Бій перервано: обвал печери',round:'Бій завершено: кінець раунду',left:'Бій перервано: суперник вийшов',gone:'Бій перервано: суперник більше не в грі'},ru:{collapse:'Бой прерван: обвал пещеры',round:'Бой завершён: конец раунда',left:'Бой прерван: соперник вышел',gone:'Бой прерван: соперник больше не в игре'},en:{collapse:'Fight interrupted: cave collapse',round:'Fight ended: round over',left:'Fight interrupted: opponent left',gone:'Fight interrupted: opponent no longer in play'}};return (words[lang]||words.en)[reason]||(words[lang]||words.en).gone}
-function showFight(v){
+function showFight(v){if(cityReading)closeUnderNote();
   if(v.ph==='cancel'){const msg=duelCancelText(v.reason);if(!view){say(msg);return}view.over=true;const cancelled=view;setText($('fMid'),'⚠');setText($('fHelp'),msg);$('breath').style.opacity=0;fadeBreath();for(const btn of $('acts').children)btn.disabled=true;clearTimeout(fadeT);fadeT=setTimeout(()=>{if(view===cancelled)hideFight(true)},2400);say(msg);return}
   var now=performance.now();
   var fresh=!view||view.over||$('fight').classList.contains('hidden');
@@ -1991,9 +1992,9 @@ function showFight(v){
   fArena.cx=v.cx;fArena.cy=v.cy;
   view.cx=v.cx;view.cy=v.cy;view.me=v.me;view.o=v.o;view.ph=v.ph;view.les=v.les;view.st=v.st||0;view.foe=v.foe||view.foe;fgFoe=view.foe;
   var L=$('fL'),R=$('fR'),bs=$('acts').children;
-  setText(L.children[0],player.name+' · '+Math.round(v.me.hp*(v.me.hm||1))+'/'+Math.round(100*(v.me.hm||1))+' HP');setText(R.children[0],view.foe.name+' · '+Math.round(v.o.hp*(v.o.hm||1))+'/'+Math.round(100*(v.o.hm||1))+' HP');
+  setText(L.children[0],player.name+' · '+Math.round(v.me.hp*(v.me.hm||1))+'/'+Math.round((v.me.cap??100)*(v.me.hm||1))+' HP');setText(R.children[0],view.foe.name+' · '+Math.round(v.o.hp*(v.o.hm||1))+'/'+Math.round((v.o.cap??100)*(v.o.hm||1))+' HP');
   L.children[1].firstChild.style.width=v.me.hp+'%';R.children[1].firstChild.style.width=v.o.hp+'%';
-  setText(L.children[2],statusTag(v.me));setText(R.children[2],statusTag(v.o));
+  setText(L.children[2],statusTag(v.me)+((v.me.cap??100)<100?' · 🩸':''));setText(R.children[2],statusTag(v.o)+((v.o.cap??100)<100?' · 🩸':''));
   setText($('fMid'),v.les>=0?'🎓':(v.ph==='intro'?Math.max(1,Math.ceil((Number(v.intro)||0)/(INTRO/3))):(v.dm?'∞':'⚔️')));
   /* the three buttons: name, key, and a cooldown that drains */
   var cds=[v.me.lk>0?v.me.lk:v.me.pc,v.me.qc,v.me.sc,v.me.hc],mx=[v.me.lk>0?BR.lock:(v.me.pm||PK.dur+PK.cd),QD.cd,SP.cd,HL.cd],keys=['E','Q',T('space'),'F'],ico=['🐦 ','💨 ','⚡ ','💚 '],nm=['bPeck','bCharge','bDodge','bHeal'];
@@ -2001,7 +2002,7 @@ function showFight(v){
     setText(bs[i].children[0],ico[i]+T(nm[i]));
     setText(bs[i].children[1],keys[i]+(cds[i]>.05?' · '+cds[i].toFixed(1):''));
     bs[i].style.setProperty('--p',(cds[i]>0?Math.min(100,cds[i]/mx[i]*100):0)+'%');
-    bs[i].classList.toggle('low',cds[i]>.05||v.ph!=='go'||!!v.me.st||(i===3&&(v.me.hl>0||v.me.hp>=100))||(i<2&&v.me.hl>0)||(i===1&&!!v.me.nq));
+    bs[i].classList.toggle('low',cds[i]>.05||v.ph!=='go'||!!v.me.st||(i===3&&(v.me.hl>0||v.me.hp>=(v.me.cap??100)))||(i<2&&v.me.hl>0)||(i===1&&!!v.me.nq));
     const locked=!!caveOf(player)&&(i===1||i===2);bs[i].disabled=locked;if(locked){bs[i].classList.add('low');setText(bs[i].children[1],'🔒 '+({uk:'Пішки',ru:'Пешком',en:'Walking only'}[lang]||'Walking only'))}
     bs[i].classList.toggle('hint',(v.les===0&&i===0)||(v.les===1&&i===1));
   }
@@ -2503,7 +2504,7 @@ function resumeOnlineBird(o,b){
   resetControls();hideFight();fgFoe=null;fz=0;specOff();
   $('over').classList.add('hidden');
 }
-function onlineDeathScreen(o,m){
+function onlineDeathScreen(o,m){if(cityReading)closeUnderNote();
   if(o.deathShown&&o.spec)return;o.dead=true;if(player)player.alive=false;
   if(m?.why==='collapse'||!view||!view.over)hideFight();
   if(!acct)showRw('guest');
@@ -2555,7 +2556,7 @@ function onMsgOnline(m){
           if(b&&(o.dead||!b.alive||player!==b))resumeOnlineBird(o,b);
         }
         if(!b)continue;
-        if((b.site||0)!==(e[9]||0)&&(caveOf(b)||(landmarks[(e[9]||0)-1]?.cave||landmarks[(e[9]||0)-1]?.apartment))){b.x=e[1];b.y=e[2];b.vx=b.vy=0}b.site=e[9]||0;b.approach=e[10]||0;b.indoorFly=!!e[11];b.inj=Array.isArray(e[12])?e[12]:[];if((e[13]||0)>(b.hitN||0)&&b.me){shk=14;cityCrashSound();addFx(e[1],e[2]-15,'−25 HP','#e18d85',24);say(({uk:'Крило поранено · 30 с',ru:'Крыло ранено · 30 с',en:'Wing injured · 30 s'}[lang]||'Wing injured · 30 s'))}b.hitN=e[13]||0;b.crashT=e[14]||0;b.tx=e[1];b.ty=e[2];b.m=e[3];b.lifeXP=e[8]||0;b.dashT=(e[4]&1)?.1:0;b.shield=!!(e[4]&2);b.fight=!!(e[4]&4);b.kills=e[5];var ab=e[6]||0;b.inv=ab&1;b.frz=ab&2;b.chill=ab&4;b.fake=ab&8;b.boost=ab&16;b.mag=ab&32;b.dry=ab&64;b.mimic=e[7]?o.map[e[7]]:null;b.mim=b.mimic?1:0;
+        if((b.site||0)!==(e[9]||0)&&(caveOf(b)||(landmarks[(e[9]||0)-1]?.cave||landmarks[(e[9]||0)-1]?.apartment))){b.x=e[1];b.y=e[2];b.vx=b.vy=0}b.site=e[9]||0;b.approach=e[10]||0;b.indoorFly=!!e[11];b.inj=Array.isArray(e[12])?e[12]:[];if((e[13]||0)>(b.hitN||0)&&b.me){shk=14;cityCrashSound();addFx(e[1],e[2]-15,'−25 HP','#e18d85',24);say(({uk:'Крило поранено · 30 с',ru:'Крыло ранено · 30 с',en:'Wing injured · 30 s'}[lang]||'Wing injured · 30 s'))}b.hitN=e[13]||0;b.crashT=e[14]||0;const mask=e[15]||0;if(b.me&&mask!== (b.cityLootMask||0)&&mask){say(({uk:'Знайдено припаси · +15 XP',ru:'Найдены припасы · +15 XP',en:'Supplies found · +15 XP'}[lang]||'Supplies found · +15 XP'));beep(550,.1,'triangle',.035)}b.cityLootMask=mask;b.tx=e[1];b.ty=e[2];b.m=e[3];b.lifeXP=e[8]||0;b.dashT=(e[4]&1)?.1:0;b.shield=!!(e[4]&2);b.fight=!!(e[4]&4);b.kills=e[5];var ab=e[6]||0;b.inv=ab&1;b.frz=ab&2;b.chill=ab&4;b.fake=ab&8;b.boost=ab&16;b.mag=ab&32;b.dry=ab&64;b.mimic=e[7]?o.map[e[7]]:null;b.mim=b.mimic?1:0;
         if(b.first){b.x=b.tx;b.y=b.ty;b.first=false}}
       if(!selfPresent&&!o.dead)onlineDeathScreen(o,null);
       for(var j=0;j<m.sd.length;j++){var d=m.sd[j];seeds[d[0]]=toSeed(d.slice(1))}
@@ -2661,7 +2662,7 @@ function onlineUpdate(dt){
   if(player&&player.me){
     player.dashCd=Math.max(0,player.dashCd-dt);
     if(player.alive){
-      var d=chatOpen?{x:0,y:0}:landmarkInput(),now=performance.now();
+      var d=chatOpen||cityReading?{x:0,y:0}:landmarkInput(),now=performance.now();
       if(Math.abs(d.x-o.lx)>.02||Math.abs(d.y-o.ly)>.02||now-o.lastIn>2000){
         wsend({t:'in',dx:+d.x.toFixed(2),dy:+d.y.toFixed(2)});o.lx=d.x;o.ly=d.y;o.lastIn=now}
     }
@@ -2976,11 +2977,15 @@ function makeTown(){
  const a=[];for(let y=0;y<4;y++)for(let x=0;x<4;x++){const i=y*4+x;let s={x:300+x*600,y:300+y*600,seed:i,apartment:true,cave:false,w:360,h:300,variant:i%3};
  s.windows=[{x:s.x-180,y:s.y+35,dx:1,dy:0},{x:s.x+180,y:s.y-35,dx:-1,dy:0},{x:s.x+70,y:s.y-150,dx:0,dy:1},{x:s.x-70,y:s.y+150,dx:0,dy:-1}].map((p,j)=>({...p,broken:(i+j)%3!==0}));
  const rect=(x,y,w,h,type)=>({x:s.x+x,y:s.y+y,w,h,type});
- s.blocks=[rect(-5,-150,10,86,'wall'),rect(-5,20,10,130,'wall'),rect(-180,-5,95,10,'wall'),rect(-28,-5,23,10,'wall'),rect(5,-5,58,10,'wall'),rect(122,-5,58,10,'wall'),rect(-150,-117,68,38,'bed'),rect(-158,72,40,62,'sofa'),rect(95,-120,58,30,'kitchen'),rect(95,85,52,35,'table'),rect(30,105,38,28,'wardrobe'),rect(-145,-55,24,29,'cabinet')];if(i%3===1)s.blocks.push(rect(42,-90,26,30,'chair'));if(i%3===2)s.blocks.push(rect(-118,28,24,23,'chair'));s.loot={x:s.x+42,y:s.y+42};a.push(s)}return a
+ s.blocks=[rect(-5,-150,10,86,'wall'),rect(-5,20,10,130,'wall'),rect(-180,-5,95,10,'wall'),rect(-28,-5,23,10,'wall'),rect(5,-5,58,10,'wall'),rect(122,-5,58,10,'wall'),rect(-150,-117,68,38,'bed'),rect(-158,72,40,62,'sofa'),rect(95,-120,58,30,'kitchen'),rect(95,85,52,35,'table'),rect(30,105,38,28,'wardrobe'),rect(-145,-55,24,29,'cabinet')];if(i%3===1)s.blocks.push(rect(42,-90,26,30,'chair'));if(i%3===2)s.blocks.push(rect(-58,-132,24,23,'chair'));s.loot={x:s.x+42,y:s.y+42};a.push(s)}return a
 }
 const townSites=makeTown();
 function cityWindow(s,b,limit=95){let best=null,d=limit;for(const w of s.windows){const q=Math.hypot(b.x-w.x,b.y-w.y);if(q<d){d=q;best=w}}return best}
-function cityEntry(b,w){const speed=Math.hypot(b.vx||0,b.vy||0),dot=((b.vx||0)*w.dx+(b.vy||0)*w.dy)/Math.max(1,speed);return speed>=125&&dot>.45}
+const CITY_LORE=[["АРХІВ 028","Об'єкт не є птахом. Він лише набуває знайомої форми. Підземні тунелі — не його домівка. Вони є його кліткою.","АРХИВ 028","Объект не является птицей. Он лишь принимает знакомую форму. Подземные тоннели — не его дом. Они его клетка.","ARCHIVE 028","The subject is not a bird. It merely assumes a familiar shape. The underground tunnels are not its home. They are its cage."],["Оголошення мешканцям","У разі шторму зачиніть вікна. Не реагуйте на стукіт із зовнішнього боку, навіть якщо впізнаєте голос.","Объявление жильцам","Во время шторма закройте окна. Не реагируйте на стук снаружи, даже если узнаёте голос.","RESIDENT NOTICE","Close all windows during the storm. Do not respond to knocking from outside, even if you recognize the voice."],["Запис на столі","Вони повернулися з долини. На відео було 27 птахів. На даху — 28.","Запись на столе","Они вернулись из долины. На видео было 27 птиц. На крыше — 28.","TABLE NOTE","They returned from the valley. The footage showed 27 birds. On the roof, there were 28."],["Лист без адреси","Залишив ключ під вазоном. Якщо повернешся — постукай тричі. Чомусь зранку вікно було відчинене.","Письмо без адреса","Оставил ключ под горшком. Если вернёшься — постучи трижды. Почему-то утром окно было открыто.","UNSENT LETTER","Left the key under the flowerpot. If you come back, knock three times. For some reason the window was open in the morning."],["Звіт експедиції","Нижче фундаменту знайдено порожнину. Її розміри на двох кресленнях не збігаються. Роботи припинено.","Отчёт экспедиции","Ниже фундамента найдена полость. Её размеры на двух чертежах не совпадают. Работы прекращены.","EXPEDITION REPORT","A cavity was found below the foundation. Its dimensions differ between the two surveys. Work has stopped."],["Клаптик газети","Евакуація кварталу. Причину не повідомляють. Усі радіостанції передають однакові три ноти.","Обрывок газеты","Эвакуация квартала. Причина не сообщается. Все радиостанции передают одинаковые три ноты.","NEWSPAPER SCRAP","District evacuation. No cause was given. Every radio station broadcasts the same three notes."],["Нотатка","Ай, знову це кляте вікно. Крило болить. Наступного разу краще зайти пішки.","Записка","Ай, опять это проклятое окно. Крыло болит. В следующий раз лучше войти пешком.","SCRAWLED NOTE","Ow, that stupid window again. My wing hurts. Next time I should walk in."],["Останнє повідомлення","Якщо ви бачите його на поверхні — ізоляція порушена. Не шукайте колонію. Вона вже не там.","Последнее сообщение","Если вы видите его на поверхности — изоляция нарушена. Не ищите колонию. Она уже не там.","FINAL TRANSMISSION","If you see it on the surface, containment has failed. Do not search for the colony. It is no longer there."]];
+let cityReading=false,cityAmbientT=3;
+function cityNoteNear(s,b){return !!(s?.apartment&&b?.alive&&!b.fight&&!b.indoorFly&&s.seed%2===0&&Math.hypot(b.x-s.loot.x,b.y-s.loot.y)<38)}
+function readCityNote(s){const n=CITY_LORE[Math.floor(s.seed/2)%CITY_LORE.length],i=lang==='uk'?0:lang==='ru'?2:4;cityReading=true;resetControls();wsend({t:'in',dx:0,dy:0});underSound('paper');$('underNoteTitle').textContent=n[i];$('underNoteText').textContent=n[i+1];$('underNoteClose').textContent=({uk:'Закрити · R',ru:'Закрыть · R',en:'Close · R'}[lang]||'Close · R');$('underNote').classList.remove('hidden')}
+function cityEntry(b,w){const speed=Math.hypot(b.vx||0,b.vy||0),dot=((b.vx||0)*w.dx+(b.vy||0)*w.dy)/Math.max(1,speed);const lateral=Math.abs((b.x-w.x)*w.dy-(b.y-w.y)*w.dx),outside=(b.x-w.x)*w.dx+(b.y-w.y)*w.dy;return speed>=125&&dot>.55&&lateral<=25&&outside<=12}
 function cityCap(b){return Math.max(0,100-(b.inj||[]).length*2500/(HPT[b.e]||100))}
 function setMap(name){mapName=name==='town'?'town':'meadow';landmarks=mapName==='town'?townSites:meadowSites;nearSite=null;lastCave=null;const label=$('mapName');if(label)label.textContent=mapName==='town'?'Abandoned Town':'Green Meadow'}
 const restingWords={
@@ -3020,7 +3025,7 @@ function updateRestAction(){
  const active=running&&player&&player.alive&&!train&&(!tut||tut.step>=6)&&!(onl&&onl.spec)&&$('pause').classList.contains('hidden')&&$('over').classList.contains('hidden');
  const watched=onl&&onl.spec?specBird():null;const own=active?shelterOf(player):watched?shelterOf(watched):null,ok=active&&!chatOpen&&!view&&!player.fight;
  nearSite=ok?(own||(!player.approach?nearestSite(player.x,player.y,150):null)):null;if(tut&&nearSite!==tut.site)nearSite=null;if(nearSite&&!own&&damageOf(nearSite)>=1)nearSite=null;
- const button=$('restBtn'),ready=!!(nearSite&&!(own&&own.cave&&player.x>own.x-75)&&(!own?.apartment||cityWindow(own,player,49)));button.classList.remove('hidden');button.disabled=!ready;button.dataset.state=ready?'ready':'wait';setText(button,nearSite?.apartment?(own?({uk:'Вийти',ru:'Выйти',en:'Exit'}[lang]||'Exit'):(cityEntry(player,cityWindow(nearSite,player)||nearSite.windows[0])?({uk:'Влетіти',ru:'Влететь',en:'Fly in'}[lang]||'Fly in'):({uk:'Увійти',ru:'Войти',en:'Enter'}[lang]||'Enter'))):({uk:'Укриття',ru:'Укрытие',en:'Shelter'}[lang]||'Shelter'));button.title=ready?(restingWords[lang]||restingWords.en)[(own?2:0)+(nearSite.cave?1:0)]:'';
+ const button=$('restBtn'),ready=!!(nearSite&&!(own&&own.cave&&player.x>own.x-75)&&(!own?.apartment||cityWindow(own,player,49)||cityNoteNear(own,player)));button.classList.remove('hidden');button.disabled=!ready;button.dataset.state=ready?'ready':'wait';setText(button,nearSite?.apartment?(own?({uk:'Вийти',ru:'Выйти',en:'Exit'}[lang]||'Exit'):(cityEntry(player,cityWindow(nearSite,player)||nearSite.windows[0])?({uk:'Влетіти',ru:'Влететь',en:'Fly in'}[lang]||'Fly in'):({uk:'Увійти',ru:'Войти',en:'Enter'}[lang]||'Enter'))):({uk:'Укриття',ru:'Укрытие',en:'Shelter'}[lang]||'Shelter'));button.title=ready?(restingWords[lang]||restingWords.en)[(own?2:0)+(nearSite.cave?1:0)]:'';if(cityNoteNear(own,player)&&!cityWindow(own,player,49))setText(button,({uk:'Записка',ru:'Записка',en:'Read note'}[lang]||'Read note'));
  const info=$('shelterInfo');info.classList.toggle('hidden',!own);
  if(own){const left=Math.max(0,1-damageOf(own)),danger=exposed(own)||!!(tut&&tut.step===6),labels=({uk:['Укриття','Листя','Міцність печери',' — виходь!'],en:['Sheltered','Leaves','Cave stability',' — get out!'],ru:['Укрытие','Листва','Прочность пещеры',' — выходи!']}[lang]||['Sheltered','Leaves','Cave stability',' — get out!']);
  setText($('shelterText'),(own.cave&&(watched||player).x>own.x+115?({uk:'Глибина · ',ru:'Глубина · ',en:'Depth · '}[lang]||'Depth · '):'')+(danger?(own.cave?labels[2]:labels[1])+' · '+Math.ceil(left*100)+'%'+(left<.3?labels[3]:''):labels[0]));
@@ -3028,7 +3033,7 @@ function updateRestAction(){
  if(own?.apartment){const left=Math.max(0,1-damageOf(own)),who=watched||player;setText($('shelterText'),(who.indoorFly?({uk:'Політ',ru:'Полёт',en:'Flight'}[lang]||'Flight'):({uk:'Ходьба',ru:'Ходьба',en:'Walking'}[lang]||'Walking'))+' · '+({uk:'Будинок',ru:'Дом',en:'Building'}[lang]||'Building')+' '+Math.ceil(left*100)+'%')}
  const now=running&&player&&player.alive?caveOf(player):null;if(now!==lastCave){lastCave=now;caveFade=1}
 }
-function toggleRest(){updateRestAction();if(!nearSite)return;const own=shelterOf(player);
+function toggleRest(){if(cityReading){closeUnderNote();return}updateRestAction();if(!nearSite)return;const own=shelterOf(player);if(cityNoteNear(own,player)&&!cityWindow(own,player,49)){readCityNote(own);return}
  if(player.fight||myFight()||(own&&own.cave&&player.x>own.x-75)||(own?.apartment&&!cityWindow(own,player,49)))return;if(mode==='on'){if(!onl||!onl.got)return;if(!nearSite.apartment){wsend({t:'in',dx:0,dy:0});onl.lx=onl.ly=0}wsend({t:'shelter',site:own?0:nearSite.seed+1})}
  else if(own){if(!player.fight&&!myFight())leaveLocal(player)}else enterLocal(player,nearSite);updateRestAction()}
 function landmarkInput(){return inputDir()}
@@ -3135,7 +3140,7 @@ function apartmentArt(s){if(aptCache.has(s.seed))return aptCache.get(s.seed);con
  aptCache.set(s.seed,c);return c}
 function drawApartment(g,s,x0,y0,x1,y1,fight,t){g.fillStyle='#171c1c';g.fillRect(x0-100,y0-100,x1-x0+200,y1-y0+200);if(fight){const x=fArena.cx-AW/2,y=fArena.cy-AH/2;g.fillStyle='#756d5b';g.fillRect(x,y,AW,AH);g.strokeStyle='#524b40';for(let i=0;i<AW;i+=38)for(let j=0;j<AH;j+=18)g.strokeRect(x+i,y+j,38,18);g.strokeStyle='#b3a38b';g.lineWidth=6;g.strokeRect(x,y,AW,AH);return}
  g.drawImage(apartmentArt(s),s.x-180,s.y-150);const d=damageOf(s);for(let i=0;i<Math.floor(d*14);i++)townCrack(g,s.x-155+(i*59)%310,s.y-130+(i*41)%260,35+i*3,s.seed*33+i,'#242726cc');
- g.fillStyle='#99916f';g.fillRect(s.loot.x-5,s.loot.y-4,10,8);g.fillStyle='#dad49c';g.fillRect(s.loot.x-2,s.loot.y-2,4,4);
+ if(!((player?.cityLootMask||0)&(1<<s.seed))){g.fillStyle='#8f7c55';g.fillRect(s.loot.x-8,s.loot.y-6,12,10);g.fillStyle='#dad49c';g.fillRect(s.loot.x-4,s.loot.y-3,4,4)}if(s.seed%2===0){g.save();g.translate(s.loot.x+8,s.loot.y+3);g.rotate(.22);g.fillStyle='#c2b79c';g.fillRect(-5,-7,10,14);g.strokeStyle='#746a56';g.lineWidth=.7;for(let i=0;i<3;i++){g.beginPath();g.moveTo(-3,-4+i*3);g.lineTo(3,-4+i*3);g.stroke()}g.restore()}
 }
 function townDust(g,s,t){const d=damageOf(s);if(exposed(s)&&d>.1&&!lessMapMotion.matches){g.save();for(let i=0;i<Math.ceil(d*18);i++){const p=(t*(.6+d)+i*.231)%1;g.globalAlpha=(1-p)*.65;g.fillStyle=i%2?'#9c9683':'#554f43';g.fillRect(s.x-160+(i*71)%320,s.y-135+(i*29)%260+p*25,2+d*4,2+d*3)}g.restore()}}
 function caveFloor(g,s,x0,y0,x1,y1,fight,t){
@@ -3236,7 +3241,7 @@ function draw(){
 
   /* birds (small first) */
   var order=birds.filter(function(b){return b.alive}).sort(function(a,b){return arenaRadius(a)-arenaRadius(b)});
-  for(var k=0;k<order.length;k++){var b=order[k],r=arenaRadius(b);
+  for(var k=0;k<order.length;k++){var b=order[k],r=interior?.apartment&&fz<.01?14:arenaRadius(b);
     if(caveOf(b)!==interior||b.x<vx0-r||b.x>vx1+r||b.y<vy0-r||b.y>vy1+r)continue;
     var al=(fz>.001&&b!==focusA&&b!==focusB)?1-fz:1;   /* everyone but the two duelists fades away */
     if(al<.02)continue;
@@ -3333,7 +3338,7 @@ const UNDER_CELL=72;
 const UNDER_LORE=[["День 1. Нас було двадцять сім. Шторм відрізав шлях назад. Старий ворон сказав: під землею вітер нас не дістане.","День 1. Нас было двадцать семь. Шторм отрезал путь назад. Старый ворон сказал: под землёй ветер нас не достанет.","Day 1. There were twenty-seven of us. The storm cut off the way back. The old raven said the wind could not reach us underground."],["День 3. Тут тихо. Занадто тихо. Навіть коли хтось кричить, відлуння повертається лише через кілька секунд.","День 3. Здесь тихо. Слишком тихо. Даже когда кто-то кричит, эхо возвращается лишь через несколько секунд.","Day 3. It is quiet here. Too quiet. Even when someone cries out, the echo returns seconds too late."],["Ай. Забив крило об камінь. Якщо знайдете цей листок, принесіть ягід. Не смійтеся.","Ай. Ушиб крыло о камень. Если найдёте этот листок, принесите ягод. Не смейтесь.","Ow. Hit my wing on a rock. If you find this note, bring berries. Don't laugh."],["День 6. Ми нарахували двадцять вісім тіней. Птахів досі двадцять сім.","День 6. Мы насчитали двадцать восемь теней. Птиц всё ещё двадцать семь.","Day 6. We counted twenty-eight shadows. There are still twenty-seven birds."],["На стіні була подряпина, схожа на стрілку. Сьогодні вона вказує в інший бік.","На стене была царапина, похожая на стрелку. Сегодня она указывает в другую сторону.","There was a scratch on the wall like an arrow. Today it points the other way."],["Чий це скарб? Залишаю монети тут. Вони не допоможуть знайти небо.","Чей это клад? Оставляю монеты здесь. Они не помогут найти небо.","Whose treasure is this? I'm leaving the coins here. They won't help me find the sky."],["Маленький горобець пішов на голос матері. Його мати була поруч зі мною.","Маленький воробей пошёл на голос матери. Его мать была рядом со мной.","The little sparrow followed his mother's call. His mother was standing beside me."],["Не знаю, який сьогодні день. Капає вода. Між краплями чути кроки.","Не знаю, какой сегодня день. Капает вода. Между каплями слышны шаги.","I don't know what day it is. Water drips. Between the drops, I hear footsteps."],["Пір'я чорного птаха не відбиває світло. Я не певен, що він узагалі має пір'я.","Перья чёрной птицы не отражают свет. Не уверен, что у неё вообще есть перья.","The black bird's feathers do not reflect light. I am not sure it has feathers at all."],["Якщо бачиш мене в коридорі — не йди за мною. Я залишився біля скрині.","Если увидишь меня в коридоре — не иди за мной. Я остался возле сундука.","If you see me in the corridor, do not follow me. I stayed beside the chest."],["Ми залишили мітки на камінні. Хтось залишив мітки на наших мітках. Вони свіжі.","Мы оставили метки на камнях. Кто-то оставил метки поверх наших. Они свежие.","We left marks on the stones. Someone marked over them. The marks are fresh."],["Тут є інший вихід. Звідти пахне дощем. Нарешті. Нарешті!","Здесь есть другой выход. Оттуда пахнет дождём. Наконец. Наконец!","There is another exit. It smells of rain. Finally. Finally!"],["Воно не женеться за нами. Воно чекає, поки ми самі підемо далі.","Оно не гонится за нами. Оно ждёт, пока мы сами пойдём дальше.","It does not chase us. It waits for us to keep going."],["Я чув спів за стіною. Три ноти. Потім тиша. Ніхто не відповів.","Я слышал пение за стеной. Три ноты. Потом тишина. Никто не ответил.","I heard singing behind the wall. Three notes. Then silence. Nobody answered."],["Мамо, якщо ти знайдеш цей листок, я вже майже вдома. Я бачу світло. [нижній край обірвано]","Мама, если ты найдёшь этот листок, я уже почти дома. Я вижу свет. [нижний край оборван]","Mum, if you find this note, I am almost home. I can see the light. [bottom torn away]"]];
 function underNote(u){if(!u||u.phase!=='walk')return null;return (u.notes||[]).filter(n=>Math.hypot(u.x-n.x,u.y-n.y)<43).sort((a,b)=>Math.hypot(u.x-a.x,u.y-a.y)-Math.hypot(u.x-b.x,u.y-b.y))[0]||null}
 function underActionKind(u){if(!u||u.phase!=='walk'||u.reading)return '';const n=underNote(u),c=u.chest&&!u.opened&&Math.hypot(u.x-u.chest.x,u.y-u.chest.y)<42;if(n&&(!c||Math.hypot(u.x-n.x,u.y-n.y)<Math.hypot(u.x-u.chest.x,u.y-u.chest.y)))return 'note';return c?'chest':''}
-function closeUnderNote(){if(under)under.reading=null;$('underNote').classList.add('hidden');resetControls()}
+function closeUnderNote(){cityReading=false;if(under)under.reading=null;$('underNote').classList.add('hidden');resetControls()}
 function readUnderNote(n){if(!under||!n)return;under.reading=n;under.read.add(n.id);resetControls();wsend({t:'in',dx:0,dy:0});underSound('paper');$('underNoteText').textContent=UNDER_LORE[n.id]?.[lang==='uk'?0:lang==='ru'?1:2]||'…';$('underNoteTitle').textContent=({uk:'Знайдений клаптик',ru:'Найденный обрывок',en:'A torn note'}[lang]||'A torn note');$('underNoteClose').textContent=({uk:'Закрити · R',ru:'Закрыть · R',en:'Close · R'}[lang]||'Close · R');$('underNote').classList.remove('hidden')}
 
 function underText(k){const tr={uk:{wake:'...',exit:'Вихід...',chest:'R · Відкрити скриню',heal:'+200 HP',reward:'Монети +',death:'Тебе завалило...',wait:'Повернення до наступного раунду…'},ru:{wake:'...',exit:'Выход...',chest:'R · Открыть сундук',heal:'+200 HP',reward:'Монеты +',death:'Тебя завалило...',wait:'Возвращение в следующий раунд…'},en:{wake:'...',exit:'An exit...',chest:'R · Open chest',heal:'+200 HP',reward:'Coins +',death:'Buried beneath the rocks...',wait:'Returning in the next round…'}};return (tr[lang]||tr.en)[k]||''}
@@ -3403,14 +3408,15 @@ function drawUnder(){const u=under;if(!u)return;ctx.setTransform(DPR,0,0,DPR,0,0
  if(u.phase==='end'){if(u.endT<.55&&!lessMapMotion.matches){ctx.fillStyle='#5b5950';for(let i=0;i<18;i++){const x=(i*97.3)%vw,y=(i*41.7)%vh+u.endT*vh;ctx.beginPath();ctx.moveTo(x-18,y);ctx.lineTo(x+7,y-15);ctx.lineTo(x+21,y+7);ctx.lineTo(x-7,y+15);ctx.fill()}}ctx.fillStyle='rgba(0,0,0,'+Math.min(1,u.endT*.95)+')';ctx.fillRect(0,0,vw,vh);if(u.endT>1.2){ctx.fillStyle='#b9b5ae';ctx.textAlign='center';ctx.font='600 18px system-ui';ctx.fillText(underText(u.waiting?'wait':'death'),vw/2,vh/2)}}
 }
 function hideMapVote(){const el=$('mapVotePanel');if(el)el.classList.add('hidden');if(onl)onl.voting=false}
-function showMapVote(m){if(!onl)return;onl.voting=true;const el=$('mapVotePanel');el.classList.remove('hidden');$('mapVoteTitle').textContent=({uk:'Голосування за карту',ru:'Голосование за карту',en:'Map vote'}[lang]||'Map vote');$('mapVoteTime').textContent=Math.max(0,m.left)+' s';$('mapVoteHint').textContent=({uk:'Голоси гравців мають пріоритет. Боти вирішують нічию.',ru:'Голоса игроков важнее. Боты решают ничью.',en:'Human votes take priority. Bots break ties.'}[lang]||'Human votes take priority. Bots break ties.');for(const [id,map] of [['voteMeadow','meadow'],['voteTown','town']]){const b=$(id);b.classList.toggle('chosen',m.choice===map);b.querySelector('small').textContent='👤 '+(m.human?.[map]||0)+'  ·  🤖 '+(m.bots?.[map]||0);b.onclick=()=>wsend({t:'mapVote',map})}}
+function showMapVote(m){if(!onl)return;if(cityReading)closeUnderNote();onl.voting=true;const el=$('mapVotePanel');el.classList.remove('hidden');$('mapVoteTitle').textContent=({uk:'Голосування за карту',ru:'Голосование за карту',en:'Map vote'}[lang]||'Map vote');$('mapVoteTime').textContent=Math.max(0,m.left)+' s';$('mapVoteHint').textContent=({uk:'Голоси гравців мають пріоритет. Боти вирішують нічию.',ru:'Голоса игроков важнее. Боты решают ничью.',en:'Human votes take priority. Bots break ties.'}[lang]||'Human votes take priority. Bots break ties.');for(const [id,map] of [['voteMeadow','meadow'],['voteTown','town']]){const b=$(id);b.classList.toggle('chosen',m.choice===map);b.querySelector('small').textContent='👤 '+(m.human?.[map]||0)+'  ·  🤖 '+(m.bots?.[map]||0);b.onclick=()=>wsend({t:'mapVote',map})}}
 function cityCrashSound(){try{if(AC&&AC.state==='running'){const t=AC.currentTime;underNoise(t,.23,130,.7,.09,0,'lowpass');underNoise(t+.025,.15,1400,1,.035,0);underNoise(t+.08,.25,430,.9,.03,0)}}catch(e){}}
+function townAmbience(dt){if(!running||under||mapName!=='town'||onl?.voting||!player?.alive||player.fight||document.hidden){cityAmbientT=3;return}cityAmbientT-=dt;if(cityAmbientT>0)return;const s=shelterOf(player);cityAmbientT=s?.apartment?3+Math.random()*6:7+Math.random()*9;try{if(!AC||AC.state!=='running')return;const t=AC.currentTime,pan=(Math.random()-.5)*1.4;if(s?.apartment){if(exposed(s)&&damageOf(s)>.35){underSound('creak');if(Math.random()<damageOf(s)*.45)underNoise(t+.25,.42,200,.9,.04,pan)}else if(Math.random()<.5){underNoise(t,.2,850,4,.018,pan);underNoise(t+.12,.14,330,1.4,.02,pan)}else underSound('drip')}else{underNoise(t,1.1,410,2,.013,pan);if(Math.random()<.4)underNoise(t+.15,.22,1750,1.8,.013,pan)}}catch(e){}}
 function injuryHUD(){const p=player,el=$('wingInjury');const active=running&&p?.alive&&p.inj?.length&&!under&&!onl?.voting;el.classList.toggle('hidden',!active);if(active){const n=p.inj.length,cap=Math.round((HPT[p.e]||100)*cityCap(p)/100),t=Math.max(...p.inj);el.textContent='🩸 '+({uk:'Крило поранено',ru:'Крыло ранено',en:'Wing injured'}[lang]||'Wing injured')+' · −'+n*25+' HP · '+cap+' HP · '+t+'s'}}
 function loop(){
   requestAnimationFrame(loop);
   var now=performance.now()/1000,dt=Math.min(.05,Math.max(0,now-lastT));lastT=now;syncTouchUI();injuryHUD();if(under){updateUnder(dt);drawUnder();return}
   if(!running)windS=0;
-  muSync();
+  muSync();townAmbience(dt);
   if(!running&&!$('pause').classList.contains('hidden'))closePause();
   if(running&&!paused){if(mode==='on'&&onl)onlineUpdate(dt);else update(dt)}
   else if(parts&&parts.length){for(var p=parts.length-1;p>=0;p--){var pt=parts[p];pt.x+=pt.vx*dt;pt.y+=pt.vy*dt;pt.l-=dt*1.6;if(pt.l<=0)parts.splice(p,1)}}
@@ -3429,7 +3435,8 @@ addEventListener('keydown',function(e){
   }
   if(!running||!$('pause').classList.contains('hidden')||!$('over').classList.contains('hidden')||chatOpen)return;
   if(onl?.voting){e.preventDefault();return}
-  if(e.code==='Escape'){e.preventDefault();if(!e.repeat){if(under?.reading)closeUnderNote();else togglePause()}return}
+  if(e.code==='Escape'){e.preventDefault();if(!e.repeat){if(under?.reading||cityReading)closeUnderNote();else togglePause()}return}
+  if(cityReading){if(e.code==='KeyR'&&!e.repeat)closeUnderNote();e.preventDefault();return}
   if(under){if(e.code==='KeyR'&&!e.repeat){underOpen();return}if(under.reading)return;if(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code)){keys[e.code]=true;e.preventDefault()}return}
   if(e.target&&e.target.tagName==='BUTTON'&&(e.key==='Enter'||e.code==='Space'))return;
   if(e.key==='Enter'&&mode==='on'){e.preventDefault();openChat();return}

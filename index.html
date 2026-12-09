@@ -407,7 +407,7 @@ body.touch #abil{left:auto;right:calc(140px + env(safe-area-inset-right));bottom
 <button id="pbtn" type="button" aria-label="Pause" style="visibility:hidden">⏸</button>
 <button id="restBtn" type="button" class="hidden"></button>
 <div id="shelterInfo" class="hidden" role="status"><span id="shelterText"></span><div id="shelterMeter"><i></i></div></div>
-<style>#shelterInfo{position:fixed;z-index:5;left:50%;bottom:210px;transform:translateX(-50%);min-width:180px;max-width:85vw;padding:8px 14px;background:#151f25e8;color:#e8ebcf;border:1px solid #a9b396;border-radius:12px;text-align:center;font:600 13px system-ui;pointer-events:none}#shelterMeter{height:4px;margin-top:6px;background:#66716a;border-radius:5px;overflow:hidden}#shelterMeter i{display:block;height:100%;transition:width .15s}body.touch #shelterInfo{bottom:calc(143px + env(safe-area-inset-bottom))}body:has(#fight:not(.hidden)) #shelterInfo{bottom:auto;top:146px;z-index:9}body:has(#fight:not(.hidden)) #restBtn{z-index:10;bottom:auto;top:192px}</style>
+<style>#shelterInfo{position:fixed;z-index:5;left:50%;bottom:210px;transform:translateX(-50%);min-width:180px;max-width:85vw;padding:8px 14px;background:#151f25e8;color:#e8ebcf;border:1px solid #a9b396;border-radius:12px;text-align:center;font:600 13px system-ui;pointer-events:none}#shelterMeter{height:4px;margin-top:6px;background:#66716a;border-radius:5px;overflow:hidden}#shelterMeter i{display:block;height:100%;transition:width .15s}body.touch #shelterInfo{bottom:calc(143px + env(safe-area-inset-bottom))}body:has(#fight:not(.hidden)) #shelterInfo{bottom:auto;top:146px;left:auto;right:12px;transform:none;z-index:9;min-width:110px}body:has(#fight:not(.hidden)) #restBtn{display:none!important}</style>
 <button id="fbtn" class="hidden"></button>
 <button id="abil" type="button" class="hidden"></button>
 <button id="admBtn" type="button" class="hidden" aria-label="Admin">🛠️</button>
@@ -1157,7 +1157,7 @@ function muInit(){
   if(MU.mg)return true;
   try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return false}
   MU.mg=AC.createGain();MU.mg.gain.value=MU.on?1:0;MU.mg.connect(AC.destination);
-  MU.bus={play:AC.createGain(),fight:AC.createGain(),storm:AC.createGain(),perch:AC.createGain(),cave:AC.createGain(),danger:AC.createGain(),cavefight:AC.createGain()};
+  MU.bus={play:AC.createGain(),fight:AC.createGain(),storm:AC.createGain(),perch:AC.createGain(),cave:AC.createGain(),danger:AC.createGain(),cavefight:AC.createGain(),deep:AC.createGain()};
   Object.values(MU.bus).forEach(b=>b.gain.value=0);
   MU.lp=AC.createBiquadFilter();MU.lp.type='lowpass';MU.lp.frequency.value=18000;MU.lp.Q.value=.4;   /* the storm muffles the music */
   MU.bus.play.connect(MU.lp);MU.bus.fight.connect(MU.lp);MU.mus=AC.createGain();MU.mus.gain.value=2.6;MU.lp.connect(MU.mus);MU.mus.connect(MU.mg);   /* music has its own level, louder than the wind */
@@ -1166,7 +1166,7 @@ function muInit(){
     ed.delayTime.value=.27;ef.gain.value=.45;el.type='lowpass';el.frequency.value=2200;ew.gain.value=.6;
     MU.bus.storm.connect(MU.lp);MU.bus.storm.connect(ed);ed.connect(el);el.connect(ef);ef.connect(ed);el.connect(ew);ew.connect(MU.lp);
   }catch(e){MU.bus.storm.connect(MU.lp)}
-  MU.bus.perch.connect(MU.lp);for(const name of ['cave','danger','cavefight']){const b=MU.bus[name],d=AC.createDelay(1),g=AC.createGain();d.delayTime.value=.31;g.gain.value=.31;b.connect(MU.lp);b.connect(d);d.connect(g);g.connect(d);g.connect(MU.lp)}
+  MU.bus.perch.connect(MU.lp);for(const name of ['cave','danger','cavefight','deep']){const b=MU.bus[name],d=AC.createDelay(1),g=AC.createGain();d.delayTime.value=.31;g.gain.value=.31;b.connect(MU.lp);b.connect(d);d.connect(g);g.connect(d);g.connect(MU.lp)}
   try{   /* wind: looped soft noise, two band-pass voices, slow gusts */
     var n=(AC.sampleRate*3)|0,wbuf=AC.createBuffer(1,n,AC.sampleRate),a=wbuf.getChannelData(0),y=0;
     for(var i=0;i<n;i++){y+=.2*((Math.random()*2-1)-y);a[i]=y*3}
@@ -1222,7 +1222,7 @@ function mChirp(bus,t){   /* a little bird in the calm music */
   g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.008,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.16);
   o.connect(g);g.connect(bus);o.start(t);o.stop(t+.2);o.onended=function(){o.disconnect();g.disconnect()};
 }
-const SHELTER_TRACKS={perch:[{bpm:76,key:50,sc:[0,2,3,5,7,10],prog:[[0,'m'],[3,'M'],[-2,'m'],[1,'M']]}],cave:[{bpm:58,key:43,sc:[0,2,3,6,7,10],prog:[[0,'m'],[-2,'m'],[1,'M'],[0,'m']]}],danger:[{bpm:102,key:43,sc:[0,1,3,6,7,10],prog:[[0,'m'],[1,'m'],[6,'M'],[-1,'m']]}],cavefight:[{bpm:132,key:43,sc:[0,1,3,5,6,10],prog:[[0,'m'],[-2,'m'],[1,'M'],[6,'M']]}]};
+const SHELTER_TRACKS={deep:[{bpm:47,key:35,sc:[0,1,3,6,7,10],prog:[[0,'m'],[1,'m'],[6,'M'],[-2,'m']]}],perch:[{bpm:76,key:50,sc:[0,2,3,5,7,10],prog:[[0,'m'],[3,'M'],[-2,'m'],[1,'M']]}],cave:[{bpm:58,key:43,sc:[0,2,3,6,7,10],prog:[[0,'m'],[-2,'m'],[1,'M'],[0,'m']]}],danger:[{bpm:102,key:43,sc:[0,1,3,6,7,10],prog:[[0,'m'],[1,'m'],[6,'M'],[-1,'m']]}],cavefight:[{bpm:132,key:43,sc:[0,1,3,5,6,10],prog:[[0,'m'],[-2,'m'],[1,'M'],[6,'M']]}]};
 function muPick(){if(SHELTER_TRACKS[MU.mode]){MU.trk=0;return}
   if(MU.mode==='storm'){MU.trk=(MU.trk+1)%STORM.length;return}
   if(MU.mode==='fight'){MU.trk=(MU.trk+1)%FIGHT.length;return}
@@ -1238,7 +1238,7 @@ function muSet(m){
 function muStep(t){
   var shelterTrack=SHELTER_TRACKS[MU.mode],storm=MU.mode==='storm',fight=MU.mode==='fight'||MU.mode==='cavefight',tr=(shelterTrack||(storm?STORM:(fight?FIGHT:CALM)))[MU.trk],bus=MU.bus[MU.mode];
   var spb=60/tr.bpm,sd=spb/4,s=MU.step,ch=tr.prog[MU.bar%4],base=tr.key+ch[0],iv=ch[1]==='m'?[0,3,7]:[0,4,7],k,n,i;
-  if(shelterTrack){const danger=MU.mode==='danger',battle=MU.mode==='cavefight',perch=MU.mode==='perch';if(s===0){for(k=0;k<3;k++)mNote(bus,t,mtof(base+iv[k]),spb*3.9,'sine',.018,.35);mNote(bus,t,mtof(base-12),spb*3,'triangle',.035,.25)}if(s%4===2)mNote(bus,t,mtof(tr.key+12+tr.sc[(s+MU.bar)%tr.sc.length]),spb*.7,'triangle',.018,.015);if(battle||danger){if(s%4===0||battle&&s===10)mKick(bus,t,.07);if(s%4===2)mNoise(bus,t,.09,.018,1200);if(s%2===0)mNote(bus,t,mtof(base-12+(s%8===6?6:0)),sd*1.8,'triangle',.04,.01)}else if(!perch&&s===8){mNoise(bus,t,.16,.012,1600);mNote(bus,t,mtof(base+24),.35,'sine',.012,.01)}if(perch&&s===8&&MU.bar%2===0)mHowl(bus,t);if(danger&&s===0)mThunder(bus,t);
+  if(shelterTrack){const danger=MU.mode==='danger',battle=MU.mode==='cavefight',perch=MU.mode==='perch',deep=MU.mode==='deep';if(deep&&s===0)mThunder(bus,t);if(s===0){for(k=0;k<3;k++)mNote(bus,t,mtof(base+iv[k]),spb*3.9,'sine',.018,.35);mNote(bus,t,mtof(base-12),spb*3,'triangle',.035,.25)}if(s%4===2)mNote(bus,t,mtof(tr.key+12+tr.sc[(s+MU.bar)%tr.sc.length]),spb*.7,'triangle',.018,.015);if(battle||danger){if(s%4===0||battle&&s===10)mKick(bus,t,.07);if(s%4===2)mNoise(bus,t,.09,.018,1200);if(s%2===0)mNote(bus,t,mtof(base-12+(s%8===6?6:0)),sd*1.8,'triangle',.04,.01)}else if(!perch&&s===8){mNoise(bus,t,.16,.012,1600);mNote(bus,t,mtof(base+24),.35,'sine',.012,.01)}if(perch&&s===8&&MU.bar%2===0)mHowl(bus,t);if(danger&&s===0)mThunder(bus,t);
   }else if(storm){   /* denser and darker than a normal duel: driving kicks, dissonant tremolo pad, rolling bass, sirens, thunder and howling wind */
     var kk4=MU.bar%4===3;
     if(s===0||s===3||s===6||s===8||s===10||s===11||s===14||(kk4&&s>=12))mKick(bus,t,.1);
@@ -1291,7 +1291,7 @@ function muSync(){   /* called every frame: pick calm or fight music */
   var sf=!!(f&&view.st);
   if(MU.st>.5)MU.sm=true;else if(MU.st<.15)MU.sm=false;   /* outside the circle the tense storm track plays (with a little hysteresis at the edge) */
   const site=running&&player&&player.alive?shelterOf(player):null,cave=site&&site.cave;
-  if(MU.mg)muSet(cave?(f?'cavefight':damageOf(site)>.65?'danger':'cave'):(f?(sf?'storm':'fight'):(site&&exposed(site)?'perch':MU.sm?'storm':'play')));
+  if(MU.mg)muSet(cave?(f?'cavefight':damageOf(site)>.65?'danger':caveDepth(player)>.58?'deep':'cave'):(f?(sf?'storm':'fight'):(site&&exposed(site)?'perch':MU.sm?'storm':'play')));
   MU.hp=!!(f&&view.me&&view.o&&(view.me.hp<=40||view.o.hp<=40));
   /* storm: outside the circle the music slowly dulls and the wind comes in; back inside it clears up again */
   var now=performance.now(),dt=Math.min(.1,Math.max(0,(now-(MU.lt||now))/1000));MU.lt=now;
@@ -1474,8 +1474,8 @@ var mkSide = function (bird, cx, cy) {
     think: .6, saw: 0, did: false, lv: bird.lv || 1, skill: bird.skill !== undefined ? bird.skill : (bird.iq !== undefined ? .4 + .55 * bird.iq : .55 + Math.random() * .3), style: bird.kind || 'bal', strafe: Math.random() < .5 ? -1 : 1 };
 };
 function startFight(list, a, b, emit, lesson, storm, opt) {
-  if(a.site&&!caveOf(a))leaveLocal(a);if(b.site&&!caveOf(b))leaveLocal(b);
-  var cx = clamp((a.x + b.x) / 2, AW / 2, WORLD - AW / 2), cy = clamp((a.y + b.y) / 2, AH / 2, WORLD - AH / 2);
+  a.approach=b.approach=0;if(a.site&&!caveOf(a))leaveLocal(a);if(b.site&&!caveOf(b))leaveLocal(b);
+  var cave=caveOf(a),cx = cave?(a.x+b.x)/2:clamp((a.x + b.x) / 2, AW / 2, WORLD - AW / 2), cy = cave?(a.y+b.y)/2:clamp((a.y + b.y) / 2, AH / 2, WORLD - AH / 2);
   var f = { a: a, b: b, cx: cx, cy: cy, sa: mkSide(a, cx, cy), sb: mkSide(b, cx, cy), t: 0, it: 0, gt: 0, storm: storm ? 1 : 0, phase: 'intro', evs: [], by: null, lesson: lesson ? 0 : -1, dummy: !!(opt && opt.dummy) };
   f.sa.sm = f.storm ? (STM[a.e] || {}) : {}; f.sb.sm = f.storm ? (STM[b.e] || {}) : {};
   abReveal(a); abReveal(b); a.fight = b.fight = f; a.vx = a.vy = b.vx = b.vy = 0; a.dashT = b.dashT = 0;
@@ -1485,6 +1485,7 @@ function startFight(list, a, b, emit, lesson, storm, opt) {
 function pushEv(f, type, side, s, d) { f.evs.push([type, side, s.x, s.y, d || 0]); }
 // k: 0 peck, 1 charge, 2 small dash. Direction = where you are steering, or at the enemy if you stand still.
 function doMove(f, bird, k) {
+  if(caveOf(bird)&&(k===1||k===2))return;
   var me = f.a === bird, s = me ? f.sa : f.sb, o = me ? f.sb : f.sa;
   if (k === 4) { if (f.phase === 'go' && f.lesson < 0 && !f.dummy && s.hp > 0) s.tr = s.tr ? 0 : 1; s.trOwn = false; return; }   // T: offer / withdraw a truce
   if (f.phase !== 'go' || s.stun > 0 || s.q > 0 || s.p > 0 || s.sd > 0) return;
@@ -1727,7 +1728,7 @@ function botThink(f, s, o, dt, bird) {
   }
 }
 // truce: both walk away alive, a little smaller the more health they lost (100 hp = no change, 0 hp = -30% mass)
-function freeBird(b) { b.fight = null; b.fcd = 2; b.shield = Math.max(b.shield || 0, 1.5); b.ex = 0; }
+function freeBird(b) { const s=caveOf(b);if(s){b.x=clamp(b.x,s.x-115,s.x+315);b.y=clamp(b.y,s.y-70,s.y+70)}b.fight = null; b.fcd = 2; b.shield = Math.max(b.shield || 0, 1.5); b.ex = 0; }
 // human(bird) tells whether a bird is controlled by a player; done(winner, loser) applies the result
 function updateFights(list, dt, human, emit, done, peace) {
   for (var i = list.length - 1; i >= 0; i--) {
@@ -1857,6 +1858,7 @@ function showFight(v){
     setText(bs[i].children[1],keys[i]+(cds[i]>.05?' · '+cds[i].toFixed(1):''));
     bs[i].style.setProperty('--p',(cds[i]>0?Math.min(100,cds[i]/mx[i]*100):0)+'%');
     bs[i].classList.toggle('low',cds[i]>.05||v.ph!=='go'||!!v.me.st||(i===3&&(v.me.hl>0||v.me.hp>=100))||(i<2&&v.me.hl>0)||(i===1&&!!v.me.nq));
+    const locked=!!caveOf(player)&&(i===1||i===2);bs[i].disabled=locked;if(locked){bs[i].classList.add('low');setText(bs[i].children[1],'🔒 '+({uk:'Пішки',ru:'Пешком',en:'Walking only'}[lang]||'Walking only'))}
     bs[i].classList.toggle('hint',(v.les===0&&i===0)||(v.les===1&&i===1));
   }
   var be=v.me.be||0,bl='blur('+(be*7).toFixed(1)+'px)';   /* out of breath: the screen darkens and blurs */
@@ -1895,7 +1897,7 @@ function showFight(v){
   }
 }
 function act(k){
-  if(!myFight())return;
+  if(!myFight()||(caveOf(player)&&(k===1||k===2)))return;
   if(mode==='on')wsend({t:'move',m:k});else pickMove(player,k);
 }
 function offEmit(f){
@@ -2300,7 +2302,7 @@ function exitToMenu(){
   showMenuUI();
 }
 function stopOnline(){
-  hideFight();document.body.classList.remove('fin','spec');$('spec').classList.add('hidden');$('fin').classList.add('hidden');
+  running=false;paused=false;resetControls();hideFight();fgFoe=null;fz=0;shk=0;ftx=[];windS=0;caveFade=0;lastCave=null;nearSite=null;document.body.classList.remove('fin','spec');$('spec').classList.add('hidden');$('fin').classList.add('hidden');
   var o=onl;onl=null;if(mode==='on')mode=null;
   if(o){clearTimeout(o.to);if(o.ws){try{o.ws.close()}catch(e){}}}
   chatOpen=false;$('chat').classList.add('hidden');$('chat').classList.remove('open');$('banner').classList.add('hidden');$('conn').classList.add('hidden');
@@ -2323,14 +2325,14 @@ function startOnline(opt){
   trainStop();lastRoom=opt&&opt.room?opt:null;
   $('priv').classList.add('hidden');
   stopOnline();tut=null;running=false;over=false;
-  birds=[];seeds=[];parts=[];
+  birds=[];seeds=[];parts=[];fights=[];player={x:CX,y:CY,m:20,alive:false,me:true};
   $('menu').classList.add('hidden');$('ask').classList.add('hidden');$('over').classList.add('hidden');$('menuNote').textContent='';$('tut').classList.add('hidden');
   $('conn').classList.remove('hidden');
   var ws;try{ws=new WebSocket(lastRoom?WS_URL+(WS_URL.indexOf('?')>-1?'&':'?')+'room='+encodeURIComponent(lastRoom.room):WS_URL)}catch(e){connFail();return}
   var o=onl={ws:ws,id:0,map:{},got:false,dead:false,tm:0,zr:950,alive:0,hum:0,lx:9,ly:9,lastIn:0,nextAt:0};
   mode='on';
   o.to=setTimeout(function(){if(onl===o&&!o.got)connFail()},9000);
-  ws.onopen=function(){var j={t:'join',name:($('nick').value||'').trim(),ch:selected};if(acct&&TOK)j.tok=TOK;if(lastRoom){j.pw=lastRoom.pw||'';if(lastRoom.create){j.create=1;j.rname=lastRoom.rname;j.cfg=lastRoom.cfg}}ws.send(JSON.stringify(j))};
+  ws.onopen=function(){if(onl!==o)return;var j={t:'join',name:($('nick').value||'').trim(),ch:selected};if(acct&&TOK)j.tok=TOK;if(lastRoom){j.pw=lastRoom.pw||'';if(lastRoom.create){j.create=1;j.rname=lastRoom.rname;j.cfg=lastRoom.cfg}}ws.send(JSON.stringify(j))};
   ws.onmessage=function(ev){if(onl!==o)return;var m;try{m=JSON.parse(ev.data)}catch(e){return}onMsgOnline(m)};
   ws.onclose=function(){if(onl!==o)return;if(!o.got)connFail();else disconnected()};
 }
@@ -2362,6 +2364,7 @@ function onlineDeathScreen(o,m){
 function onMsgOnline(m){
   var o=onl;
   if(m.t==='init'){
+    resetControls();hideFight();fz=0;fgFoe=null;paused=false;over=false;lastCave=null;caveFade=0;
     o.id=m.id;o.got=true;o.wear=landmarks.map(()=>0);clearTimeout(o.to);
     admState={};o.room=m.room||null;o.nofight=!!(m.room&&!m.room.fi);if(lastRoom)lastRoom.create=false;
     setText($('roomTag'),m.room?('🔒 '+m.room.code+' · '+m.room.name):'');$('pCopy').classList.toggle('hidden',!m.room);
@@ -2389,7 +2392,7 @@ function onMsgOnline(m){
           if(b&&(o.dead||!b.alive||player!==b))resumeOnlineBird(o,b);
         }
         if(!b)continue;
-        if((b.site||0)!==(e[9]||0)){b.x=e[1];b.y=e[2];b.vx=b.vy=0}b.site=e[9]||0;b.tx=e[1];b.ty=e[2];b.m=e[3];b.lifeXP=e[8]||0;b.dashT=(e[4]&1)?.1:0;b.shield=!!(e[4]&2);b.fight=!!(e[4]&4);b.kills=e[5];var ab=e[6]||0;b.inv=ab&1;b.frz=ab&2;b.chill=ab&4;b.fake=ab&8;b.boost=ab&16;b.mag=ab&32;b.dry=ab&64;b.mimic=e[7]?o.map[e[7]]:null;b.mim=b.mimic?1:0;
+        if((b.site||0)!==(e[9]||0)&&(caveOf(b)||landmarks[(e[9]||0)-1]?.cave)){b.x=e[1];b.y=e[2];b.vx=b.vy=0}b.site=e[9]||0;b.approach=e[10]||0;b.tx=e[1];b.ty=e[2];b.m=e[3];b.lifeXP=e[8]||0;b.dashT=(e[4]&1)?.1:0;b.shield=!!(e[4]&2);b.fight=!!(e[4]&4);b.kills=e[5];var ab=e[6]||0;b.inv=ab&1;b.frz=ab&2;b.chill=ab&4;b.fake=ab&8;b.boost=ab&16;b.mag=ab&32;b.dry=ab&64;b.mimic=e[7]?o.map[e[7]]:null;b.mim=b.mimic?1:0;
         if(b.first){b.x=b.tx;b.y=b.ty;b.first=false}}
       if(!selfPresent&&!o.dead)onlineDeathScreen(o,null);
       for(var j=0;j<m.sd.length;j++){var d=m.sd[j];seeds[d[0]]=toSeed(d.slice(1))}
@@ -2529,7 +2532,7 @@ function update(dt){
     var b=birds[i];if(!b.alive)continue;aliveN++;
     var r=arenaRadius(b),dx=0,dy=0;
     abTick(b,dt);b.dashCd-=dt;if(b.dashT>0)b.dashT-=dt;if(b.fcd>0)b.fcd-=dt;if(b.shield>0)b.shield-=dt;
-    if(!tut&&!b.me&&!b.site&&!b.fight&&player&&player.alive&&caveOf(player)&&Math.hypot(b.x-caveOf(player).x,b.y-caveOf(player).y)<90)enterLocal(b,caveOf(player));
+    if(!tut&&!b.me)shelterBot(b,dt,zr);
     if(!b.fight&&moveLocalShelter(b,dt)){if(b.me)windS=0;continue}
     if(b.fight){if(b.me)windS=0;continue}   /* locked in a fight: the wind can't move you */
 
@@ -2735,12 +2738,12 @@ function birdPose(b,fs2,r,now){
   if(fs2&&fs2.sd){if(!an.dOn){an.dOn=1;an.dT=0}an.dT+=dt}else an.dOn=0;
   var dash=!!((!fs2&&b.dashT>0)||(fs2&&(fs2.sd||fs2.q)));
   var hz=dash?10:(mv>.04?2.5+6*mv:1.1);an.ph+=6.283*hz*dt;
-  var flap=Math.sin(an.ph),flight=!FLIGHTLESS[b.e];
+  var flap=Math.sin(an.ph),flight=!FLIGHTLESS[b.e]&&!caveOf(b)&&!shelterOf(b);
   var ft=(flight&&(mv>.1||dash))?1:0;an.fly=(an.fly||0)+(ft-(an.fly||0))*Math.min(1,dt*5);   /* 0 = standing (the wing is on the body), 1 = flying (two wings up) */
   var P={an:an,mv:mv,flap:flap,flight:flight,fly:an.fly,dash:dash,sx:1-(.01+.035*mv)*flap,sy:1+(.025+.07*mv)*flap,rot:an.fx*mv*.16,ox:0,oy:-Math.abs(Math.sin(an.ph*.5))*r*(.03+.1*mv),
     flip:(an.fx===(FACE[b.e]||-1))?1:-1};
-  if(!flight)P.rot+=Math.sin(an.ph)*.12*(.2+mv);                        /* waddle */
-  if(dash){P.sx=1.3;P.sy=.82;P.rot=an.fx*.32;P.oy=0}
+  if(!flight){P.fly=0;P.dash=false;P.rot=Math.sin(an.ph)*.075*mv;P.oy=-Math.abs(Math.sin(an.ph))*r*.055*mv;P.sx=1;P.sy=1;}                        /* waddle */
+  if(dash&&flight){P.sx=1.3;P.sy=.82;P.rot=an.fx*.32;P.oy=0}
   if(fs2&&fs2.p){var pk=Math.sin(Math.min(1,an.pT/PK.dur)*Math.PI);     /* peck: the body lunges and the head dips forward */
     P.ox+=Math.cos(fs2.fa)*AR*.55*pk;P.oy+=Math.sin(fs2.fa)*AR*.55*pk;P.rot+=an.fx*.55*pk;P.sx*=1+.2*pk;P.sy*=1-.08*pk}
   return P;
@@ -2807,7 +2810,7 @@ const restingWords={
 };
 const lessMapMotion=matchMedia('(prefers-reduced-motion: reduce)');
 let nearSite=null,localWear=landmarks.map(()=>0),caveFade=0,lastCave=null;
-const shelterLimit=s=>s.cave?150:75;
+const shelterLimit=s=>s.cave?100:75;
 const shelterOf=b=>b&&landmarks[(b.site||0)-1];
 const caveOf=b=>{const s=shelterOf(b);return s&&s.cave?s:null};
 const wearOf=s=>((mode==='on'&&onl?onl.wear:localWear)||[])[s.seed]||0;
@@ -2815,26 +2818,34 @@ const damageOf=s=>Math.min(1,wearOf(s)/shelterLimit(s));
 const exposed=(s,z=curZone())=>z<=0||Math.hypot(s.x-CX,s.y-CY)>z;
 const collapseWords=()=>({uk:['Печера обвалилась!','Треба було вийти раніше.'],en:['The cave collapsed!','You needed to leave sooner.'],ru:['Пещера обвалилась!','Нужно было выйти раньше.']}[lang]||['The cave collapsed!','Leave sooner.']);
 function nearestSite(x,y,limit){let best=null;for(const s of landmarks){const d=Math.hypot(s.x-x,s.y-y);if(d<limit){best=s;limit=d}}return best}
-function enterLocal(b,s){if(!s||!b.alive||b.fight||b.site||b.frz>0||damageOf(s)>=1||Math.hypot(b.x-s.x,b.y-s.y)>150)return false;b.site=s.seed+1;b.x=s.x;b.y=s.y;b.vx=b.vy=b.ex=b.dashT=0;return true}
-function leaveLocal(b){const s=shelterOf(b);if(!s)return;b.site=0;b.x=s.x+(s.cave?10:46);b.y=s.y+(s.cave?58:25);b.vx=b.vy=0}
+function perchPoint(s){return {x:s.x+13,y:s.y+8}}
+function shelterPoint(s){return s.cave?{x:s.x+2,y:s.y+14}:perchPoint(s)}
+function enterLocal(b,s){if(!s||!b.alive||b.fight||b.site||b.approach||b.frz>0||damageOf(s)>=1||Math.hypot(b.x-s.x,b.y-s.y)>150)return false;b.approach=s.seed+1;b.dashT=0;return true}
+function leaveLocal(b){const s=shelterOf(b);b.approach=0;if(!s)return;b.site=0;b.x=s.x+(s.cave?10:46);b.y=s.y+(s.cave?58:25);b.vx=b.vy=0;b.shelterCool=5}
 function cancelLocalDuel(b){const f=b.fight;if(!f||typeof f!=='object')return;const i=fights.indexOf(f);if(i>=0)fights.splice(i,1);freeBird(f.a);freeBird(f.b);f.phase='cancel';offEmit(f)}
 function tickLocalShelters(dt,z){for(const s of landmarks){if(!exposed(s,z))continue;localWear[s.seed]=Math.min(shelterLimit(s),localWear[s.seed]+dt);if(damageOf(s)<1)continue;for(const b of birds)if(b.alive&&shelterOf(b)===s){if(s.cave){cancelLocalDuel(b);leaveLocal(b);kill(b,null,'collapse')}else leaveLocal(b)}}}
-function moveLocalShelter(b,dt){const s=shelterOf(b);if(!s)return false;const d=b.me?inputDir():{x:0,y:0};b.ex=0;b.vx=b.vy=0;if(!s.cave){if(d.x||d.y){leaveLocal(b);return false}b.x=s.x;b.y=s.y;return true}b.x=Math.max(s.x-100,Math.min(s.x+100,b.x+d.x*125*dt));b.y=Math.max(s.y-65,Math.min(s.y+65,b.y+d.y*125*dt));return true}
+function shelterBot(b,dt,z){b.shelterCool=Math.max(0,(b.shelterCool||0)-dt);if(b.shelterCool||b.site||b.approach||b.fight)return;const storm=z<=0||Math.hypot(b.x-CX,b.y-CY)>z,curious=['hunt','ambush','trick'].includes(b.kind),cautious=['farm','kite','bal'].includes(b.kind);if(!storm&&!curious&&!cautious)return;if(Math.random()>dt*(storm?1.8:curious?.45:.18))return;let best=null,score=Infinity;for(const s of landmarks){const d=Math.hypot(b.x-s.x,b.y-s.y);if(d>150||damageOf(s)>.78||(!storm&&!s.cave))continue;const v=d+(s.cave?0:storm?20:100);if(v<score){best=s;score=v}}if(best)enterLocal(b,best)}
+function moveLocalShelter(b,dt){const manual=b.me?inputDir():{x:0,y:0};if(b.approach){const s=landmarks[b.approach-1];if(!s||damageOf(s)>=1||manual.x||manual.y){b.approach=0;return false}const p=shelterPoint(s),dx=p.x-b.x,dy=p.y-b.y,d=Math.hypot(dx,dy);if(d>2){const step=Math.min(d,dt*Math.max(32,Math.min(180,d*4)));b.x+=dx/d*step;b.y+=dy/d*step;b.vx=dx/d*step/dt;b.vy=dy/d*step/dt;return true}b.approach=0;b.site=s.seed+1;b.x=s.cave?s.x-112:p.x;b.y=s.cave?s.y:p.y;b.ex=b.vx=b.vy=0;b.shelterTime=0;b.exploreX=s.x+30+Math.random()*250;b.exploreY=s.y+(Math.random()-.5)*90;return true}
+ const s=shelterOf(b);if(!s)return false;let d=manual;b.ex=0;b.vx=b.vy=0;b.shelterTime=(b.shelterTime||0)+dt;
+ if(!b.me){const risky=damageOf(s)>(b.kind==='brute'?.96:.72),safe=!exposed(s);if(risky||(b.shelterTime>(safe?8:16)+((b.risk||.5)*12))){if(!s.cave){leaveLocal(b);return false}b.exploreX=s.x-115;b.exploreY=s.y;if(Math.hypot(b.x-b.exploreX,b.y-b.exploreY)<12){leaveLocal(b);return false}}if(s.cave){const dx=b.exploreX-b.x,dy=b.exploreY-b.y,len=Math.hypot(dx,dy)||1;d=len>12?{x:dx/len,y:dy/len}:{x:0,y:0}}}
+ if(!s.cave){if(d.x||d.y){leaveLocal(b);return false}const p=perchPoint(s);b.x=p.x;b.y=p.y;return true}b.x=clamp(b.x+d.x*105*dt,s.x-115,s.x+315);b.y=clamp(b.y+d.y*105*dt,s.y-70,s.y+70);return true}
+function caveDepth(b){const s=caveOf(b);return s?clamp((b.x-s.x+115)/430,0,1):0}
+
 function updateRestAction(){
  const active=running&&player&&player.alive&&!train&&!tut&&!(onl&&onl.spec)&&$('pause').classList.contains('hidden')&&$('over').classList.contains('hidden');
- const own=active?shelterOf(player):null,ok=active&&!chatOpen&&(!myFight()&&!player.fight||!!(own&&own.cave));
- nearSite=ok?(own||nearestSite(player.x,player.y,150)):null;if(nearSite&&!own&&damageOf(nearSite)>=1)nearSite=null;
+ const own=active?shelterOf(player):null,ok=active&&!chatOpen&&!myFight()&&!player.fight;
+ nearSite=ok?(own||(!player.approach?nearestSite(player.x,player.y,150):null)):null;if(nearSite&&!own&&damageOf(nearSite)>=1)nearSite=null;
  const button=$('restBtn');button.classList.toggle('hidden',!nearSite);
- if(nearSite)setText(button,(TOUCH?'':'R · ')+(restingWords[lang]||restingWords.en)[(own?2:0)+(nearSite.cave?1:0)]);
+ if(nearSite){if(own&&own.cave&&player.x>own.x-75)button.classList.add('hidden');setText(button,(TOUCH?'':'R · ')+(restingWords[lang]||restingWords.en)[(own?2:0)+(nearSite.cave?1:0)])}
  const info=$('shelterInfo');info.classList.toggle('hidden',!own);
  if(own){const left=Math.max(0,1-damageOf(own)),danger=exposed(own),labels=({uk:['Укриття','Листя','Міцність печери',' — виходь!'],en:['Sheltered','Leaves','Cave stability',' — get out!'],ru:['Укрытие','Листва','Прочность пещеры',' — выходи!']}[lang]||['Sheltered','Leaves','Cave stability',' — get out!']);
- setText($('shelterText'),(danger?(own.cave?labels[2]:labels[1])+' · '+Math.ceil(left*100)+'%'+(left<.3?labels[3]:''):labels[0]));
+ setText($('shelterText'),(own.cave&&player.x>own.x+115?({uk:'Глибина · ',ru:'Глубина · ',en:'Depth · '}[lang]||'Depth · '):'')+(danger?(own.cave?labels[2]:labels[1])+' · '+Math.ceil(left*100)+'%'+(left<.3?labels[3]:''):labels[0]));
  const meter=$('shelterMeter').firstElementChild;meter.style.width=(left*100)+'%';meter.style.background=left<.3?'#ed7764':left<.6?'#e8bd66':'#9ec884'}
  const now=running&&player&&player.alive?caveOf(player):null;if(now!==lastCave){lastCave=now;caveFade=1}
 }
 function toggleRest(){updateRestAction();if(!nearSite)return;const own=shelterOf(player);
- if(mode==='on'){if(!onl||!onl.got)return;wsend({t:'in',dx:0,dy:0});onl.lx=onl.ly=0;wsend({t:'shelter',site:own?0:nearSite.seed+1})}
- else if(own){if(player.fight)cancelLocalDuel(player);leaveLocal(player)}else enterLocal(player,nearSite);updateRestAction()}
+ if(player.fight||myFight()||(own&&own.cave&&player.x>own.x-75))return;if(mode==='on'){if(!onl||!onl.got)return;wsend({t:'in',dx:0,dy:0});onl.lx=onl.ly=0;wsend({t:'shelter',site:own?0:nearSite.seed+1})}
+ else if(own){if(!player.fight&&!myFight())leaveLocal(player)}else enterLocal(player,nearSite);updateRestAction()}
 function landmarkInput(){return inputDir()}
 
 function oval(g,x,y,rx,ry,color,angle=0){
@@ -2901,17 +2912,18 @@ let outerGrass;
 function fillOutside(g,x,y,w,h){if(!outerGrass){const c=document.createElement('canvas');c.width=c.height=512;const p=c.getContext('2d');p.fillStyle='#b7cd93';p.fillRect(0,0,512,512);let seed=9817;const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};for(let i=0;i<35;i++)oval(p,rand()*512,rand()*512,24+rand()*48,12+rand()*20,'#b2c98e',.3);for(let i=0;i<220;i++){const a=rand()*512,b=rand()*512;p.strokeStyle=i%3?'#92ad77':'#cedba1';p.beginPath();p.moveTo(a-3,b-3);p.lineTo(a,b);p.lineTo(a+2,b-5);p.stroke()}outerGrass=g.createPattern(c,'repeat')}g.fillStyle=outerGrass||'#b7cd93';g.fillRect(x,y,w,h)}
 function caveFloor(g,s,x0,y0,x1,y1,fight,t){
  g.fillStyle='#101316';g.fillRect(x0-80,y0-80,x1-x0+160,y1-y0+160);
- const rx=fight?AW*.69:190,ry=fight?AH*.76:122,cx=fight?fArena.cx:s.x,cy=fight?fArena.cy:s.y;
+ const rx=fight?AW*.69:260,ry=fight?AH*.76:126,cx=fight?fArena.cx:s.x+100,cy=fight?fArena.cy:s.y;
  g.fillStyle='#343638';g.beginPath();for(let i=0;i<=32;i++){const a=i*Math.PI*2/32,k=1+.07*Math.sin(i*5.4),x=cx+Math.cos(a)*rx*k,y=cy+Math.sin(a)*ry*k;i?g.lineTo(x,y):g.moveTo(x,y)}g.closePath();g.fill();
  g.fillStyle='#55534c';g.beginPath();g.ellipse(cx,cy,rx*.83,ry*.77,0,0,Math.PI*2);g.fill();
  for(let i=0;i<36;i++){const a=i*2.39996,k=.82+.15*Math.sin(i*9);rock(g,cx+Math.cos(a)*rx*k,cy+Math.sin(a)*ry*k,.24+(i%5)*.17)}
  const ex=cx-rx*.78,ey=cy;oval(g,ex,ey,10,26,'#f5ebbd');g.fillStyle='#c6bf7b44';g.beginPath();g.moveTo(ex,ey-25);g.lineTo(cx+rx*.7,cy-ry*.55);g.lineTo(cx+rx*.7,cy+ry*.65);g.lineTo(ex,ey+25);g.closePath();g.fill();
+ if(!fight){g.strokeStyle='#222725';g.lineWidth=7;g.beginPath();g.moveTo(s.x+118,s.y-89);g.lineTo(s.x+146,s.y-56);g.lineTo(s.x+155,s.y-20);g.moveTo(s.x+118,s.y+89);g.lineTo(s.x+147,s.y+53);g.lineTo(s.x+155,s.y+22);g.stroke();for(let j=0;j<6;j++)rock(g,s.x+215+j*16,s.y+75-Math.sin(j*3)*12,.4+j*.08)}
  if(fight){g.strokeStyle='#96866a';g.lineWidth=3;g.strokeRect(cx-AW/2,cy-AH/2,AW,AH)}
  if(damageOf(s)>.3){g.strokeStyle='#16191a';g.lineWidth=3;for(let j=0;j<5;j++){const a=j*1.33;g.beginPath();g.moveTo(cx+Math.cos(a)*rx*.85,cy+Math.sin(a)*ry*.8);g.lineTo(cx+Math.cos(a+.2)*rx*.65,cy+Math.sin(a+.2)*ry*.65);g.lineTo(cx+Math.cos(a-.1)*rx*.4,cy+Math.sin(a-.1)*ry*.45);g.stroke()}}
 }
 function caveDarkness(g,s,x0,y0,x1,y1,fight,t){
- const cx=fight?fArena.cx:s.x,cy=fight?fArena.cy:s.y,rx=fight?AW*.69:190,ex=cx-rx*.78;
- const light=g.createRadialGradient(ex,cy,7,ex,cy,rx*1.65);light.addColorStop(0,'rgba(4,7,10,.05)');light.addColorStop(.3,'rgba(4,7,10,.40)');light.addColorStop(1,'rgba(4,7,10,.88)');g.fillStyle=light;g.fillRect(x0-100,y0-100,x1-x0+200,y1-y0+200);
+ const cx=fight?fArena.cx:s.x+100,cy=fight?fArena.cy:s.y,rx=fight?AW*.69:260,ex=cx-rx*.78;
+ const light=g.createRadialGradient(ex,cy,7,ex,cy,rx*1.65);light.addColorStop(0,'rgba(4,7,10,.05)');light.addColorStop(.3,'rgba(4,7,10,.40)');light.addColorStop(1,'rgba(4,7,10,.96)');g.fillStyle=light;g.fillRect(x0-100,y0-100,x1-x0+200,y1-y0+200);
  const damage=damageOf(s);if(exposed(s)&&damage>.15&&!lessMapMotion.matches){for(let i=0;i<Math.ceil(12*damage);i++){const p=(t*(.7+damage)+i*.271)%1;rock(g,cx+Math.sin(i*25)*rx*.9,cy-100+p*180,.12+.15*damage)}}
 }
 // World-space wind parcels use the same radial/tangential field as flight physics.
@@ -2943,7 +2955,7 @@ function draw(){
   var sbd2=(mode==='on'&&onl&&onl.spec)?specBird():null;
   var f=sbd2||(player&&player.alive?player:(player||{x:CX,y:CY,m:20}));
   var zoom=Math.max(.45,Math.min(1.15,.95*Math.pow(22/arenaRadius(f),.35)*Math.min(1,Math.min(vw,vh)/520+.35)));
-  const interior=caveOf(f);var camx=f.x,camy=f.y;if(interior&&fz<.001){camx=interior.x;camy=interior.y;zoom=Math.max(.7,Math.min(2.1,Math.min(vw/430,vh/310)))}
+  const interior=caveOf(f);var camx=f.x,camy=f.y;if(interior&&fz<.001){camx=clamp(f.x,interior.x-40,interior.x+250);camy=interior.y;zoom=Math.max(.7,Math.min(2.1,Math.min(vw/430,vh/310)))}
   if(fz>.001){var zf=TOUCH?Math.max(.3,Math.min(vw/(AW+40),vh/(AH+170))):Math.max(.3,Math.min(vw/(AW+90),vh/(AH+250)));
     zoom=zoom*Math.pow(zf/zoom,fz);camx+=(fArena.cx-camx)*fz;camy+=(fArena.cy+30-camy)*fz}
   if(interior&&exposed(interior)&&!lessMapMotion.matches){const d=damageOf(interior);camx+=Math.sin(performance.now()*.04)*(1+8*d);camy+=Math.cos(performance.now()*.05)*(1+5*d)}
@@ -3013,7 +3025,7 @@ function draw(){
     var P=birdPose(b,fs2,r,performance.now()/1000);
     const settled=shelterOf(b);
     if(settled&&!settled.cave&&!fs2){
-      P.fly=0;P.flight=false;P.dash=false;P.rot=0;P.oy=settled.cave?2:-r*.42;
+      P.fly=0;P.flight=false;P.dash=false;P.rot=0;P.oy=-r*.78;
       P.sy*=settled.cave?.80:.88;
     }
     if(look!==b)P.flip=(P.an.fx===(FACE[look.e]||-1))?1:-1;
@@ -3088,6 +3100,7 @@ function draw(){
 }
 
 function loop(){
+  requestAnimationFrame(loop);
   var now=performance.now()/1000,dt=Math.min(.05,now-lastT);lastT=now;syncTouchUI();
   if(!running)windS=0;
   muSync();
@@ -3099,7 +3112,6 @@ function loop(){
   for(var fi=ftx.length-1;fi>=0;fi--){ftx[fi].t+=dt;if(ftx[fi].t>=ftx[fi].d)ftx.splice(fi,1)}
   abButton();updateRestAction();caveFade=Math.max(0,caveFade-dt*1.8);
   draw();
-  requestAnimationFrame(loop);
 }
 
 /* ---- input ---- */
@@ -3198,7 +3210,7 @@ $('aTabL').onclick=function(){authSet('login');$('authNote').textContent=''};$('
 $('aGo').onclick=authSubmit;$('aGuest').onclick=closeAuth;
 ['aUser','aPass','aPass2','aMail','aCode'].forEach(function(id){$(id).addEventListener('keydown',function(e){e.stopPropagation();if(e.key==='Enter')authSubmit()});$(id).addEventListener('keyup',function(e){e.stopPropagation()})});
 $('pResume').onclick=closePause;$('pExit').onclick=exitToMenu;
-$('again').onclick=function(){stopOnline();$('tut').classList.add('hidden');$('over').classList.add('hidden');showMenuUI();$('hud').classList.add('hidden')};
+$('again').onclick=exitToMenu;
 [].forEach.call(document.querySelectorAll('#langs button'),function(b){b.onclick=function(){lang=b.getAttribute('data-l');try{localStorage.setItem('bg3lang',lang)}catch(e){}applyLang()}});
 $('nick').addEventListener('input',function(){try{localStorage.setItem('bg3nick',$('nick').value)}catch(e){}});
 $('nick').addEventListener('keydown',function(e){e.stopPropagation()});

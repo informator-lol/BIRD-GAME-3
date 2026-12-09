@@ -1752,7 +1752,7 @@ function botThink(f, s, o, dt, bird) {
   if (s.sq === undefined) { s.sq = 0; s.sp = 0; s.dq = false; s.dp = false; s.k = s.strafe || 1; s.flipT = 0; s.dgT = 0; s.dgx = 0; s.dgy = 0; s.idle = 0; s.lh = s.hp; s.lo = o.hp; s.qT = 0; s.wo = false; s.sub = ''; s.subT = 0; s.runT = 0; }
   const D=botProfile(bird,f),err=D?.error||0; s.botWait=Math.max(0,(s.botWait||0)-dt);s.botGroundThink=Math.max(0,(s.botGroundThink||0)-dt);
   const aim=(ss,oo,spd,lead,error)=>aimAt(ss,oo,spd,lead*(D?.lead??1),error+(Math.random()-.5)*err);
-  const act=(ff,bb,k)=>{if((k===0||k===1)&&s.botWait>0)return;doMove(ff,bb,k);if(D&&(k===0&&s.p>0||k===1&&s.q>0))s.botWait=D.pause*(.8+Math.random()*.4)};
+  const act=(ff,bb,k)=>{if((k===0||k===1)&&s.botWait>0)return;doMove(ff,bb,k);if(D?.pause>0&&(k===0&&s.p>0||k===1&&s.q>0))s.botWait=Math.max(0,k===0?s.pcd:s.q)+D.pause*(.8+Math.random()*.4)};
   var P = STY[s.style] || STY.bal, sk = D?D.skill:s.skill;
   if (s.style === 'trick') { s.subT -= dt; if (!s.sub || s.subT <= 0) { s.sub = TRICKS[(Math.random() * TRICKS.length) | 0]; s.subT = 2.5 + Math.random() * 3.5; } P = STY[s.sub]; }
   // truce: a bot sometimes accepts an offer (more likely when hurt), and a badly beaten bot sometimes asks for one

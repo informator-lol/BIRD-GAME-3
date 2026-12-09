@@ -306,6 +306,8 @@ body.touch .pill{font-size:12px;padding:4px 8px}
 body.touch #feed{top:150px;font-size:12px}
 body.touch #chat{bottom:auto;top:calc(48px + env(safe-area-inset-top));left:calc(8px + env(safe-area-inset-left));width:min(300px,52vw)}
 body.touch #dash{width:96px;height:96px;right:calc(20px + env(safe-area-inset-right));bottom:calc(26px + env(safe-area-inset-bottom));font-size:14px}
+#restBtn{position:fixed;z-index:6;left:50%;bottom:158px;transform:translateX(-50%);max-width:90vw;min-height:42px;padding:8px 15px;border:2px solid #cfe5aa;border-radius:20px;background:#26493c;color:#fff8dc;font:700 14px system-ui;cursor:pointer}
+body.touch #restBtn{bottom:calc(92px + env(safe-area-inset-bottom))}
 body.touch #fbtn{left:auto;right:calc(18px + env(safe-area-inset-right));transform:none;bottom:calc(136px + env(safe-area-inset-bottom));padding:15px 20px;font-size:15px}
 body.touch:has(#fight:not(.hidden)) #dash,body.touch:has(#fight:not(.hidden)) #fbtn{display:none!important}
 body.touch #fHelp{bottom:auto;top:78px;font-size:13px;width:min(440px,60vw)}
@@ -403,6 +405,7 @@ body.touch #abil{left:auto;right:calc(140px + env(safe-area-inset-right));bottom
 <button id="fsBtn" type="button" aria-label="Fullscreen">⛶</button>
 <button id="mus" type="button" aria-label="Music">🎵</button>
 <button id="pbtn" type="button" aria-label="Pause" style="visibility:hidden">⏸</button>
+<button id="restBtn" type="button" class="hidden"></button>
 <button id="fbtn" class="hidden"></button>
 <button id="abil" type="button" class="hidden"></button>
 <button id="admBtn" type="button" class="hidden" aria-label="Admin">🛠️</button>
@@ -671,7 +674,7 @@ en:{tileShop:"Shop",authMail:"Email (a code will be sent)",authCode:"6-digit cod
  tdTitle:"Tutorial complete!",tdSub:"You know everything now. Go be the last bird gliding.",tdGo:"START REAL GAME",caught:"Caught! Try again 😅",
  badge:"for a console that doesn't exist · Xbox 50",sub:"The most chaotic aerial battle royale ever made. No teams. Just sky.",nick:"Your nickname (e.g. BirdFan67)",play:"FLY",
  how:"⌨️ WASD / arrows to fly (on a phone: the joystick on the left) · Space = dash · E = fight · F = bird ability<br><b>In a fight</b> the other birds fade out and you duel in a small arena: <b>E</b> peck (−15 HP; you are slowed 1s, or 2s if you miss) · <b>Q</b> charge (−10 HP and knockback, 5s cooldown, slowed 3s if you miss) · <b>Space</b> small dodge. Enter = chat online.",
- alive:"Alive:",mass:"Mass:",kills:"Kills:",storm:"⚡ The storm is closing in!",dash:"DASH",again:"AGAIN",you:"You",
+ alive:"Alive:",mass:"Mass:",kills:"Kills:",storm:"💨 Strong wind! Fly back inside the circle.",dash:"DASH",again:"AGAIN",you:"You",
  pigeon_n:"Pigeon",pigeon_d:"All-rounder. Nothing special, but no weak spots either.",
  eagle_n:"Eagle",eagle_d:"Big and strong, but slower. Starts with higher attack power.",
  hummer_n:"Hummingbird",hummer_d:"Tiny and very fast. Dash recharges quicker.",
@@ -691,7 +694,7 @@ uk:{tileShop:"Магазин",authMail:"Пошта (прийде код)",authCo
  tdTitle:"Тутор пройдено!",tdSub:"Тепер ти знаєш усе. Іди ставай останнім, хто літає.",tdGo:"ПОЧАТИ СПРАВЖНЮ ГРУ",caught:"Спіймали! Ще раз 😅",
  badge:"для консолі, якої не існує · Xbox 50",sub:"Найхаотичніша пташина королівська битва. Жодних команд. Лише небо.",nick:"Твій нік (напр. BirdFan67)",play:"ЛЕТІТИ",
  how:"⌨️ WASD / стрілки — летіти (на телефоні: джойстик зліва) · Пробіл — ривок · E — бій · F — абілка пташки<br><b>У бою</b> інші пташки зникають, і ви б'єтесь на маленькій арені: <b>E</b> удар клювом (−15 HP; ти сповільнюєшся на 1 с, а якщо схибив — на 2 с) · <b>Q</b> ривок (−10 HP і відкидання, перезарядка 5 с, промах — сповільнення на 3 с) · <b>Пробіл</b> невеликий ухил. Enter — чат онлайн.",
- alive:"Живих:",mass:"Маса:",kills:"Кіли:",storm:"⚡ Шторм стискається!",dash:"ДЕШ",again:"ЩЕ РАЗ",you:"Ти",
+ alive:"Живих:",mass:"Маса:",kills:"Кіли:",storm:"💨 Вітер зносить! Повертайся в коло.",dash:"ДЕШ",again:"ЩЕ РАЗ",you:"Ти",
  pigeon_n:"Голуб",pigeon_d:"Універсал. Нічого особливого, але й слабких місць нема.",
  eagle_n:"Орел",eagle_d:"Великий і сильний, але повільніший. Починає з більшою масою.",
  hummer_n:"Колібрі",hummer_d:"Дрібний і дуже швидкий. Ривок відновлюється швидше.",
@@ -711,7 +714,7 @@ ru:{tileShop:"Магазин",authMail:"Почта (придёт код)",authCo
  tdTitle:"Туториал пройден!",tdSub:"Теперь ты знаешь всё. Иди становись последним, кто летает.",tdGo:"НАЧАТЬ НАСТОЯЩУЮ ИГРУ",caught:"Поймали! Ещё раз 😅",
  badge:"для консоли, которой не существует · Xbox 50",sub:"Самая хаотичная птичья королевская битва. Никаких команд. Только небо.",nick:"Твой ник (напр. BirdFan67)",play:"ЛЕТЕТЬ",
  how:"⌨️ WASD / стрелки — лететь (на телефоне: джойстик слева) · Пробел — рывок · E — бой · F — абилка птицы<br><b>В бою</b> остальные птицы исчезают, и вы дерётесь на маленькой арене: <b>E</b> удар клювом (−15 HP; ты замедляешься на 1 с, а если промахнулся — на 2 с) · <b>Q</b> рывок (−10 HP и отброс, перезарядка 5 с, промах — замедление на 3 с) · <b>Пробел</b> небольшой уклон. Enter — чат онлайн.",
- alive:"Живых:",mass:"Масса:",kills:"Киллы:",storm:"⚡ Шторм сужается!",dash:"ДЭШ",again:"ЕЩЁ РАЗ",you:"Ты",
+ alive:"Живых:",mass:"Масса:",kills:"Киллы:",storm:"💨 Ветер сносит! Вернись в круг.",dash:"ДЭШ",again:"ЕЩЁ РАЗ",you:"Ты",
  pigeon_n:"Голубь",pigeon_d:"Универсал. Ничего особенного, но и слабых мест нет.",
  eagle_n:"Орёл",eagle_d:"Большой и сильный, но медленнее. Начинает с большей массой.",
  hummer_n:"Колибри",hummer_d:"Мелкий и очень быстрый. Рывок восстанавливается быстрее.",
@@ -2204,6 +2207,7 @@ function inputDir(){
   return{x:0,y:0};
 }
 function doDash(){
+  restSite=null;
   if(mode==='on'){if(onl&&onl.got&&player&&player.alive&&!(player.dashCd>0)&&!(player.frz>0)){wsend({t:'dash'});beep(300,.15,'sawtooth',.05)}}
   else if(running&&player.alive)dash(player);
 }
@@ -2476,7 +2480,7 @@ function onlineUpdate(dt){
   if(player&&player.me){
     player.dashCd=Math.max(0,player.dashCd-dt);
     if(player.alive){
-      var d=chatOpen?{x:0,y:0}:inputDir(),now=performance.now();
+      var d=chatOpen?{x:0,y:0}:landmarkInput(),now=performance.now();
       if(Math.abs(d.x-o.lx)>.02||Math.abs(d.y-o.ly)>.02||now-o.lastIn>2000){
         wsend({t:'in',dx:+d.x.toFixed(2),dy:+d.y.toFixed(2)});o.lx=d.x;o.ly=d.y;o.lastIn=now}
     }
@@ -2515,7 +2519,7 @@ function update(dt){
     if(b.fight){if(b.me)windS=0;continue}   /* locked in a fight: the wind can't move you */
 
     if(b.me){
-      var idr=inputDir();dx=idr.x;dy=idr.y;
+      var idr=landmarkInput();dx=idr.x;dy=idr.y;
     }else{
       /* AI */
       var best=null,bd=1e9,threat=null,td=1e9,prey=null,pd=1e9;
@@ -2771,6 +2775,142 @@ function drawTrail(b,P,r){   /* speed lines behind a dashing bird */
     ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(sx-ux*r*(1.1+.3*(i+1)),sy-uy*r*(1.1+.3*(i+1)));ctx.stroke()}
   ctx.restore();
 }
+/* Landmarks share world coordinates on every client. The approach uses normal
+   movement input, so collisions, combat and storm forces stay authoritative. */
+const landmarks=[];
+for(let row=0;row<6;row++)for(let col=0;col<6;col++){
+  const i=row*6+col;
+  landmarks.push({x:180+col*400+Math.round(Math.sin(i*3.1)*95),
+    y:180+row*400+Math.round(Math.cos(i*1.7)*95),cave:(row+col*2)%5===1,seed:i});
+}
+const restingWords={
+  uk:['Сісти на гілку','Зайти в печеру','Злетіти','Вийти з печери'],
+  en:['Perch on branch','Enter cave','Take flight','Leave cave'],
+  ru:['Сесть на ветку','Войти в пещеру','Взлететь','Выйти из пещеры']
+};
+const lessMapMotion=matchMedia('(prefers-reduced-motion: reduce)');
+let restSite=null,restBird=null,nearSite=null,departure=null;
+function nearestSite(x,y,limit){
+  let best=null;
+  for(const site of landmarks){
+    const d=(site.x-x)**2+(site.y-y)**2;
+    if(d<limit*limit){best=site;limit=Math.sqrt(d)}
+  }
+  return best;
+}
+function updateRestAction(){
+  const ok=running&&player&&player.alive&&!train&&!player.fight&&!myFight()&&!chatOpen&&
+    $('pause').classList.contains('hidden')&&$('over').classList.contains('hidden')&&!(onl&&onl.spec);
+  if(restBird!==player||!ok){restSite=null;departure=null}
+  nearSite=ok?nearestSite(player.x,player.y,150):null;
+  if(restSite!==nearSite)restSite=null;
+  const button=$('restBtn');button.classList.toggle('hidden',!nearSite);
+  if(nearSite)setText(button,(TOUCH?'':'R · ')+(restingWords[lang]||restingWords.en)[(restSite?2:0)+(nearSite.cave?1:0)]);
+}
+function toggleRest(){
+  updateRestAction();
+  if(!nearSite)return;
+  if(restSite){
+    departure={x:restSite.x+(restSite.cave?10:54),y:restSite.y+(restSite.cave?58:30)};
+    restSite=null;
+  }else{departure=null;restSite=nearSite}
+  restBird=player;
+  updateRestAction();
+}
+function landmarkInput(){
+  const manual=inputDir();
+  if(manual.x||manual.y||!player||player!==restBird||player.fight||player.dashT>0){restSite=null;departure=null}
+  const target=restSite||departure;
+  if(!target)return manual;
+  const dx=target.x-player.x,dy=target.y-player.y,d=Math.hypot(dx,dy);
+  if(d>150){restSite=null;departure=null;return manual}
+  if(departure&&d<6)departure=null;
+  // Slow down before reaching the branch, allowing for flight inertia.
+  const scale=Math.max(94,d);
+  return d<4?{x:0,y:0}:{x:dx/scale,y:dy/scale};
+}
+function oval(g,x,y,rx,ry,color,angle=0){
+  g.fillStyle=color;g.beginPath();g.ellipse(x,y,rx,ry,angle,0,Math.PI*2);g.fill();
+}
+function rock(g,x,y,size){
+  g.save();g.translate(x,y);g.scale(size,size);
+  g.fillStyle='#788b7a';g.beginPath();g.moveTo(-18,5);g.lineTo(-11,-9);g.lineTo(4,-16);g.lineTo(19,-3);g.lineTo(16,8);g.lineTo(-8,10);g.fill();
+  g.fillStyle='#bac8aa';g.beginPath();g.moveTo(-18,5);g.lineTo(-11,-9);g.lineTo(4,-16);g.lineTo(1,-3);g.fill();g.restore();
+}
+function paintLandmark(g,s){
+  g.save();g.translate(s.x,s.y);
+  if(s.cave){
+    oval(g,0,13,67,24,'#7a9e77');
+    rock(g,-28,-10,2.5);rock(g,20,-9,2.8);rock(g,4,-30,2.65);
+    oval(g,0,-5,26,30,'#394d48');oval(g,1,2,21,22,'#263e3c');
+    oval(g,1,14,22,6,'#958e70');rock(g,-46,10,.7);rock(g,42,14,.55);
+    for(let i=0;i<6;i++)oval(g,-30+i*10,-46-Math.sin(i)*4,9,4,'#86a76f');
+  }else{
+    const warm=s.seed%4===0;
+    oval(g,-10,29,58,18,'#87aa79',.1);
+    g.lineCap='round';g.strokeStyle='#685e41';g.lineWidth=15;
+    g.beginPath();g.moveTo(-17,27);g.quadraticCurveTo(-20,-4,-24,-34);g.stroke();
+    g.strokeStyle='#a17d4c';g.lineWidth=7;g.beginPath();g.moveTo(-19,8);g.quadraticCurveTo(-4,10,19,9);g.lineTo(29,3);g.stroke();
+    const crowns=[[-44,-24,27],[-5,-33,28],[-31,-56,32],[10,-54,21]];
+    for(const [x,y,r] of crowns){
+      oval(g,x,y+4,r,r*.8,warm?'#678347':'#467753');
+      oval(g,x-2,y-3,r-1,r*.76,warm?'#a2ad53':'#73a463');
+      oval(g,x-6,y-8,r*.63,r*.46,warm?'#c8c56d':'#96bf78');
+      for(let j=0;j<4;j++)oval(g,x-12+j*6,y-10+Math.sin(j+s.seed)*5,3.6,1.9,warm?'#d7cf82':'#b3d58d',-.4);
+    }
+  }
+  g.restore();
+}
+let groundArt;
+function meadowArt(){
+  if(groundArt)return groundArt;
+  const c=document.createElement('canvas');c.width=W;c.height=H;
+  const g=c.getContext('2d');let seed=7021;
+  const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
+  g.fillStyle='#b7cd93';g.fillRect(0,0,W,H);
+  for(let i=0;i<320;i++)oval(g,rand()*W,rand()*H,24+rand()*100,13+rand()*39,['#b2c98e','#bed29a','#acc78c'][i%3],rand()*.8);
+  const trail=new Path2D('M -50 510 C 650 320 630 1300 1220 1220 S 2000 760 2450 1080 M 1220 1220 C 1430 1530 1680 1920 1490 2440');
+  g.lineCap='round';g.strokeStyle='#abb883';g.lineWidth=46;g.stroke(trail);
+  g.strokeStyle='#d7c79b';g.lineWidth=37;g.stroke(trail);
+  for(let i=0;i<3700;i++){
+    const x=rand()*W,y=rand()*H;
+    g.strokeStyle=i%4?'#92ad77':'#cedba1';g.lineWidth=1.6;
+    g.beginPath();g.moveTo(x-3,y-3);g.lineTo(x,y);g.lineTo(x+2,y-5);g.stroke();
+    if(i%17===0){oval(g,x+3,y-4,2.5,2.2,i%2?'#fff1c9':'#e6b29c');oval(g,x-4,y+2,2,2,'#fff5d6')}
+  }
+  for(const [x,y] of [[700,420],[1540,960],[570,1810],[2050,1940]]){
+    oval(g,x,y,108,51,'#91b289',-.18);oval(g,x,y,95,42,'#72aaa0',-.18);
+    oval(g,x+4,y,76,30,'#83bbad',-.18);
+    for(let j=0;j<12;j++){const px=x+(rand()-.5)*120,py=y+(rand()-.5)*38;oval(g,px,py,5+rand()*9,1.1,'#b5d9c4')}
+    for(let j=0;j<9;j++){const px=x-65+j*5,py=y+30+rand()*10;g.fillStyle='#708656';g.fillRect(px,py-10,2,13);oval(g,px+1,py-12,2,5,'#967955')}
+  }
+  for(let i=0;i<85;i++)rock(g,rand()*W,rand()*H,.23+rand()*.38);
+  for(const site of landmarks)paintLandmark(g,site);
+  g.strokeStyle='#65876e';g.lineWidth=7;g.strokeRect(0,0,W,H);
+  groundArt=c;return c;
+}
+function drawWeather(left,top,right,bottom,radius,time){
+  const margin=70,x=left-margin,y=top-margin,w=right-left+margin*2,h=bottom-top+margin*2;
+  ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.moveTo(CX+radius,CY);ctx.arc(CX,CY,radius,0,Math.PI*2);ctx.clip('evenodd');
+  ctx.fillStyle='rgba(81,122,133,.28)';ctx.fillRect(x,y,w,h);
+  // Each gust follows the same outward, slightly spiralling field as the storm.
+  const t=lessMapMotion.matches?0:time;
+  for(let i=0;i<190;i++){
+    const angle=i*2.39996,phase=(i*.618034+t*(.11+(i%5)*.015))%1;
+    const d=radius-14+phase*(1760-radius*.6);
+    const a=angle+phase*.16,ux=Math.cos(a),uy=Math.sin(a),px=CX+ux*d,py=CY+uy*d;
+    if(px<x||py<y||px>x+w||py>y+h)continue;
+    ctx.save();ctx.translate(px,py);ctx.rotate(a+.245);
+    ctx.strokeStyle='rgba(250,255,239,.72)';ctx.lineWidth=2.4;ctx.lineCap='round';ctx.beginPath();
+    ctx.moveTo(-36,1);ctx.quadraticCurveTo(-19,-5,-3,0);ctx.stroke();
+    oval(ctx,3,0,6.6,2.7,i%3===0?'#ae7544':'#687e48',Math.sin(i+phase*8)*.85);
+    ctx.restore();
+  }
+  ctx.restore();
+  ctx.strokeStyle='#487a72';ctx.lineWidth=5;ctx.beginPath();ctx.arc(CX,CY,radius,0,Math.PI*2);ctx.stroke();
+  ctx.strokeStyle='#f4f1cc';ctx.lineWidth=2.8;ctx.setLineDash([16,10]);ctx.lineDashOffset=-t*10;ctx.stroke();ctx.setLineDash([]);ctx.lineDashOffset=0;
+}
+
 function draw(){
   ctx.setTransform(DPR,0,0,DPR,0,0);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.fillStyle=skyG;ctx.fillRect(0,0,vw,vh);
   if(!birds)return;
@@ -2781,32 +2921,37 @@ function draw(){
   if(fz>.001){var zf=TOUCH?Math.max(.3,Math.min(vw/(AW+40),vh/(AH+170))):Math.max(.3,Math.min(vw/(AW+90),vh/(AH+250)));
     zoom=zoom*Math.pow(zf/zoom,fz);camx+=(fArena.cx-camx)*fz;camy+=(fArena.cy+30-camy)*fz}
   if(shk>0){camx+=(Math.random()-.5)*shk;camy+=(Math.random()-.5)*shk}
-  if(windS>0){camx+=(Math.random()-.5)*14*windS;camy+=(Math.random()-.5)*14*windS}
+  if(windS>0&&!lessMapMotion.matches){camx+=(Math.random()-.5)*14*windS;camy+=(Math.random()-.5)*14*windS}
   ctx.save();
   ctx.translate(vw/2,vh/2);ctx.scale(zoom,zoom);ctx.translate(-camx,-camy);
   var vx0=camx-vw/2/zoom,vy0=camy-vh/2/zoom,vx1=camx+vw/2/zoom,vy1=camy+vh/2/zoom;
 
-  /* world floor */
-  ctx.fillStyle='rgba(255,255,255,.35)';ctx.fillRect(0,0,W,H);
-  ctx.strokeStyle='rgba(30,80,150,.12)';ctx.lineWidth=2;
-  var gs=120,sx=Math.floor(vx0/gs)*gs,sy=Math.floor(vy0/gs)*gs;
-  ctx.beginPath();
-  for(var x=sx;x<vx1;x+=gs){ctx.moveTo(x,vy0);ctx.lineTo(x,vy1)}
-  for(var y=sy;y<vy1;y+=gs){ctx.moveTo(vx0,y);ctx.lineTo(vx1,y)}
-  ctx.stroke();
-  /* clouds */
-  ctx.fillStyle='rgba(255,255,255,.55)';
-  for(var i=0;i<40;i++){var cx=(i*977)%W,cy=(i*613)%H;
-    if(cx<vx0-200||cx>vx1+200||cy<vy0-100||cy>vy1+100)continue;
-    ctx.beginPath();ctx.ellipse(cx,cy,90,32,0,0,6.283);ctx.ellipse(cx+50,cy-14,60,28,0,0,6.283);ctx.ellipse(cx-50,cy-8,55,24,0,0,6.283);ctx.fill();}
-  ctx.strokeStyle='#0b2a5a';ctx.lineWidth=8;ctx.strokeRect(0,0,W,H);
+  ctx.drawImage(meadowArt(),0,0);
+  const mapTime=performance.now()/1000;
+  for(const site of landmarks){
+    if(site.cave||site.x<vx0-110||site.x>vx1+110||site.y<vy0-110||site.y>vy1+110)continue;
+    const dx=site.x-CX,dy=site.y-CY,d=Math.hypot(dx,dy)||1;
+    if(d<curZone()||lessMapMotion.matches)continue;
+    for(let j=0;j<3;j++){
+      const u=(mapTime*.68+j/3+site.seed*.19)%1;
+      oval(ctx,site.x-20+(dx-dy*.25)/d*86*u,site.y-32+(dy+dx*.25)/d*86*u+7*Math.sin(u*8),4.3,2.2,'#938347',u*5);
+    }
+  }
+  if(nearSite&&fz<.01){
+    ctx.strokeStyle='#fff4b8';ctx.lineWidth=2.5;ctx.beginPath();
+    ctx.ellipse(nearSite.x,nearSite.y+9,23,9,0,0,Math.PI*2);ctx.stroke();
+  }
 
   /* seeds */
   ctx.globalAlpha=Math.max(0,1-fz);
   for(var s=0;s<seeds.length;s++){var sd=seeds[s];
     if(sd.x<vx0-20||sd.x>vx1+20||sd.y<vy0-20||sd.y>vy1+20)continue;
     if(sd.egg)drawEmoji('🥚',sd.x,sd.y,22,zoom);
-    else{ctx.fillStyle=sd.c;ctx.beginPath();ctx.arc(sd.x,sd.y,5,0,6.283);ctx.fill()}
+    else{
+      ctx.beginPath();ctx.ellipse(sd.x,sd.y,5,3.6,-.48,0,Math.PI*2);
+      ctx.fillStyle=sd.c;ctx.fill();ctx.lineWidth=1.1;ctx.strokeStyle='#616e4d';ctx.stroke();
+      ctx.fillStyle='#fff6cc';ctx.fillRect(sd.x-2,sd.y-2,2.2,1.3);
+    }
   }
 
   ctx.globalAlpha=1;
@@ -2842,11 +2987,19 @@ function draw(){
     var fs2=view?(b===player?view.me:(b===view.foe?view.o:null)):null,esz=r*1.8;
     if(fz>.001&&(b===player||b===fgFoe))esz+=Math.max(0,AR*2.2-esz)*fz;
     var P=birdPose(b,fs2,r,performance.now()/1000);
+    const settled=b.me?restSite:(!b.fight&&b.human&&Math.abs(b.vx)+Math.abs(b.vy)<18?nearestSite(b.x,b.y,9):null);
+    if(settled&&!fs2&&Math.hypot(b.x-settled.x,b.y-settled.y)<12){
+      P.fly=0;P.flight=false;P.dash=false;P.rot=0;P.oy=settled.cave?2:-r*.42;
+      P.sy*=settled.cave?.80:.88;
+    }
     if(look!==b)P.flip=(P.an.fx===(FACE[look.e]||-1))?1:-1;
     if(b.fake>0){P.rot=Math.PI;P.ox=P.oy=0}
     var dressed=look===b?b:{x:b.x,y:b.y,e:look.e,skin:look.skin};
     drawTrail(b,P,r);if(!(b.fake>0))drawWings(dressed,P,r);
     drawBirdPose(dressed,P,esz,zoom);
+    if(settled&&settled.cave&&!fs2&&Math.hypot(b.x-settled.x,b.y-settled.y)<12){
+      rock(ctx,settled.x-20,settled.y+14,.62);rock(ctx,settled.x+20,settled.y+16,.49);
+    }
     var mark=b.frz>0?'🌀':(b.chill>0?'❄️':(b.mag>0?'🧲':(b.dry>0?'💧':(b.boost>0?'💨':(b.me&&b.mim>0?'🎭':'')))));
     if(mark&&!b.fight)drawEmoji(mark,b.x+r,b.y-r*.6,r*.9,zoom);
     if(b.fight&&b!==player&&b!==fgFoe)drawEmoji('⚔️',b.x,b.y-r*1.7,r*1.1,zoom);
@@ -2888,16 +3041,13 @@ function draw(){
   /* storm overlay */
   var zr=curZone();
   ctx.globalAlpha=Math.max(0,1-fz);
-  ctx.fillStyle='rgba(60,20,110,.5)';
-  ctx.beginPath();ctx.rect(vx0-50,vy0-50,vx1-vx0+100,vy1-vy0+100);ctx.arc(CX,CY,zr,0,Math.PI*2,false);ctx.fill('evenodd');
-  ctx.strokeStyle='rgba(255,90,200,.9)';ctx.lineWidth=6;ctx.setLineDash([22,14]);
-  ctx.beginPath();ctx.arc(CX,CY,zr,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
+  drawWeather(vx0,vy0,vx1,vy1,zr,mapTime);
   ctx.restore();
 
   /* wind streaks + vignette while the storm is throwing you around */
-  if(windS>.02&&player){
-    var wd=Math.hypot(player.x-CX,player.y-CY)||1;windDx=(player.x-CX)/wd;windDy=(player.y-CY)/wd;
-    ctx.fillStyle='rgba(110,30,190,'+(.22*windS)+')';ctx.fillRect(0,0,vw,vh);
+  if(windS>.02&&player&&!lessMapMotion.matches){
+    var wd=Math.hypot(player.x-CX,player.y-CY)||1;windDx=((player.x-CX)-.25*(player.y-CY))/wd;windDy=((player.y-CY)+.25*(player.x-CX))/wd;
+    ctx.fillStyle='rgba(201,224,212,'+(.15*windS)+')';ctx.fillRect(0,0,vw,vh);
     var tt=performance.now()/1000,n=Math.floor(16+70*windS),spd=500+1500*windS,len=40+170*windS;
     ctx.strokeStyle='rgba(255,255,255,'+(.2+.5*windS)+')';ctx.lineWidth=2;ctx.lineCap='round';ctx.beginPath();
     for(var wi=0;wi<n;wi++){
@@ -2915,7 +3065,10 @@ function draw(){
   if(TOUCH){ms=Math.min(92,Math.min(vw,vh)*.26);mx=vw-ms-8;my=58}   /* phones: small map under the top buttons, the bottom is for the thumbs */
   ctx.fillStyle='rgba(10,16,38,.55)';ctx.fillRect(mx,my,ms,ms);
   ctx.strokeStyle='rgba(255,255,255,.4)';ctx.lineWidth=1;ctx.strokeRect(mx,my,ms,ms);
-  ctx.strokeStyle='#ff5ac8';ctx.beginPath();ctx.arc(mx+CX/W*ms,my+CY/H*ms,zr/W*ms,0,6.283);ctx.stroke();
+  for(const site of landmarks){
+    ctx.fillStyle=site.cave?'#d3c5a4':'#81b68c';ctx.fillRect(mx+site.x/W*ms-1,my+site.y/H*ms-1,2,2);
+  }
+  ctx.strokeStyle='#ddf2c8';ctx.beginPath();ctx.arc(mx+CX/W*ms,my+CY/H*ms,zr/W*ms,0,6.283);ctx.stroke();
   for(var q=0;q<birds.length;q++){var o=birds[q];if(!o.alive||(o.inv>0&&!o.me))continue;
     ctx.fillStyle=o.me?'#ffd23f':(power(o)>power(player)*1.07?'#ff4d6d':(o.human?'#7df9ff':'#fff'));
     ctx.beginPath();ctx.arc(mx+o.x/W*ms,my+o.y/H*ms,o.me?3.5:2,0,6.283);ctx.fill()}
@@ -2931,7 +3084,7 @@ function loop(){
   var ft0=(view&&!view.over)?1:0;fz+=(ft0-fz)*Math.min(1,dt*4);if(Math.abs(ft0-fz)<.004)fz=ft0;if(fz===0&&!view)fgFoe=null;
   shk=Math.max(0,shk-dt*90);
   for(var fi=ftx.length-1;fi>=0;fi--){ftx[fi].t+=dt;if(ftx[fi].t>=ftx[fi].d)ftx.splice(fi,1)}
-  abButton();
+  abButton();updateRestAction();
   draw();
   requestAnimationFrame(loop);
 }
@@ -2947,6 +3100,7 @@ addEventListener('keydown',function(e){
   if(e.target&&e.target.tagName==='BUTTON'&&(e.key==='Enter'||e.code==='Space'))return;
   if(e.key==='Enter'&&mode==='on'){e.preventDefault();openChat();return}
   if(mode==='on'&&onl&&onl.spec){if(e.code==='ArrowLeft'||e.code==='KeyA'){specCycle(-1);e.preventDefault();return}if(e.code==='ArrowRight'||e.code==='KeyD'){specCycle(1);e.preventDefault();return}}
+  if(e.code==='KeyR'&&!e.repeat){toggleRest();return}
   keys[e.code]=true;
   if(myFight()){var fk={KeyE:0,KeyQ:1,Space:2,KeyF:3,KeyT:4}[e.code];if(fk!==undefined){e.preventDefault();if(!e.repeat)act(fk);return}}
   if(e.code==='KeyE'&&!e.repeat)doFight();
@@ -2959,6 +3113,7 @@ cv.addEventListener('pointermove',function(e){if(ptr.down&&ptr.id!==null&&e.poin
 cv.addEventListener('pointerdown',function(e){ptr.x=e.clientX;ptr.y=e.clientY;ptr.type=e.pointerType||'mouse';ptr.down=true;ptr.has=true;ptr.id=e.pointerId});
 addEventListener('pointerup',function(e){if(ptr.id===null||e.pointerId===ptr.id){ptr.down=false;ptr.id=null}});
 addEventListener('pointercancel',function(e){if(ptr.id===null||e.pointerId===ptr.id){ptr.down=false;ptr.id=null}});
+$('restBtn').onclick=toggleRest;
 $('dash').addEventListener('pointerdown',function(e){e.stopPropagation();doDash()});
 $('abil').addEventListener('pointerdown',function(e){e.preventDefault();e.stopPropagation();doAbility()});
 $('fbtn').addEventListener('pointerdown',function(e){e.stopPropagation();doFight()});

@@ -1606,6 +1606,7 @@ function chargeOdds(o, a) {
 }
 // bots read the fight: they see your cooldowns, side-step while your charge is ready, only walk in when it is not, dodge along the line of your attack,
 // punish every miss with dash + peck combos, protect a lead near the end and go all in when behind. Style (STY) and skill (the bird's IQ) make each one different.
+function caveTemper(bird,style){if(!bird.caveTemper){const stubborn=style==='brute'||Math.random()<(style==='rush'?.60:style==='hunt'?.25:.10);bird.caveTemper={stubborn,hp:style==='farm'||style==='kite'?20:10,accept:style==='farm'||style==='kite'?1:.95}}return bird.caveTemper}
 function botThink(f, s, o, dt, bird) {
   if (f.phase !== 'go') { s.inx = s.iny = 0; return; }
   if (s.sq === undefined) { s.sq = 0; s.sp = 0; s.dq = false; s.dp = false; s.k = s.strafe || 1; s.flipT = 0; s.dgT = 0; s.dgx = 0; s.dgy = 0; s.idle = 0; s.lh = s.hp; s.lo = o.hp; s.qT = 0; s.wo = false; s.sub = ''; s.subT = 0; s.runT = 0; }
@@ -1613,18 +1614,20 @@ function botThink(f, s, o, dt, bird) {
   if (s.style === 'trick') { s.subT -= dt; if (!s.sub || s.subT <= 0) { s.sub = TRICKS[(Math.random() * TRICKS.length) | 0]; s.subT = 2.5 + Math.random() * 3.5; } P = STY[s.sub]; }
   // truce: a bot sometimes accepts an offer (more likely when hurt), and a badly beaten bot sometimes asks for one
   var calm = 0;   // 1: stand still, 2: back off. Either way the bot still dodges what it sees coming
+  const caveFight=!!caveOf(bird),mercy=caveFight?caveTemper(bird,s.style):null,critical=!!(mercy&&s.hp<=mercy.hp&&!mercy.stubborn);
+  if(critical&&!s.cavePanic){s.cavePanic=true;s.trNoT=0;s.trw=-1}if(!critical)s.cavePanic=false;
   if (s.trNoT > 0) s.trNoT -= dt;
   if (s.tr) {
     calm = s.trOwn ? 0 : 1;   // own offer: keep fighting; only the one who ACCEPTED stands still
-    if (s.trOwn) { s.trAge += dt; if (s.trAge > 3.5) { s.tr = 0; s.trOwn = false; s.trNoT = 12; calm = 0; } }   // nobody took the offer: back to fighting
+    if (s.trOwn) { s.trAge += dt; if (s.trAge > (critical?7:3.5)) { s.tr = 0; s.trOwn = false; s.trNoT = critical?4:12; calm = 0; } }   // nobody took the offer: back to fighting
     else if (!o.tr) { s.tr = 0; calm = 0; }
   } else if (o.tr) {
     if (s.trNoT <= 0) {
-      if (s.trw < 0) s.trw = .35 + Math.random() * .55;   // a short moment to think, holding fire
+      if (s.trw < 0) s.trw = critical?.12:.35 + Math.random() * .55;   // a short moment to think, holding fire
       else {
         s.trw -= dt;
         if (s.trw <= 0) {
-          if (Math.random() < .3 + P.truce + (s.hp < 60 ? .35 : 0) + (o.hp > s.hp + 25 ? .2 : 0)) { s.tr = 1; s.trOwn = false; }
+          if (Math.random() < (mercy?(mercy.stubborn?.025:critical?mercy.accept:Math.min(.92,Math.max(.05,.3+P.truce+(s.hp<60?.3:0)+(o.hp>s.hp+25?.15:0)))):.3 + P.truce + (s.hp < 60 ? .35 : 0) + (o.hp > s.hp + 25 ? .2 : 0))) { s.tr = 1; s.trOwn = false; }
           else { s.trNoT = 6; pushEv(f, 'tn', f.sa === s ? 0 : 1, s); }   // refused: tell the player
           s.trw = -1;
         }
@@ -1633,7 +1636,7 @@ function botThink(f, s, o, dt, bird) {
     }
   } else {
     s.trw = -1;
-    if (s.hp < P.offer && o.hp > s.hp + 30 && s.trNoT <= 0 && Math.random() < dt * .5) { s.tr = 1; s.trOwn = true; s.trAge = 0; }
+    if (s.trNoT <= 0 && (critical || (!mercy?.stubborn && s.hp < P.offer && o.hp > s.hp + 30 && Math.random() < dt * .5))) { s.tr = 1; s.trOwn = true; s.trAge = 0; }
   }
   var tx = o.x - s.x, ty = o.y - s.y, d = Math.hypot(tx, ty) || 1, ux = tx / d, uy = ty / d;
   s.think -= dt;
@@ -1642,7 +1645,7 @@ function botThink(f, s, o, dt, bird) {
   var left = FLIMIT - f.t, impatient = s.idle > 6, safe = left < 16 && s.hp > o.hp + 6 && s.hp > 18, allIn = left < 9 && s.hp <= o.hp, rage = s.hp <= P.rage;
   var open = o.slow > .25 || o.stun > 0, oRec = o.pcd > .22, eQ = o.qcd <= 0 && o.stun <= 0 && o.q <= 0, rt = P.react * (1.35 - sk) * 1.7 + .08;
   var plead = s.tr && s.trOwn;   // asking for a truce but still fighting
-  var surv = !allIn && (plead || (s.hp < 40 && o.hp > s.hp + 5 && P !== STY.brute));   // survival mode (brutes never run)
+  var surv = critical || (!allIn && (plead || (s.hp < 40 && o.hp > s.hp + 5 && P !== STY.brute)));   // survival mode (brutes never run)
   // --- reactive defence: read the line of the attack and step out of it (a charge needs a sideways dash, a peck can be side-stepped) ---
   if (o.q > 0) {
     s.sq += dt;
@@ -1666,6 +1669,7 @@ function botThink(f, s, o, dt, bird) {
       }
     }
   } else { s.sp = 0; s.dp = false; }
+  if (critical&&(s.tr||o.tr&&s.trw>=0)){s.inx=-ux*.7;s.iny=-uy*.7;return}
   if (calm) { s.inx = 0; s.iny = 0; return; }   // truce talk: stand or back off, but dodges above still happen
   if (s.dgT > 0) { s.dgT -= dt; s.inx = s.dgx; s.iny = s.dgy; return; }                          // finish the side-step
   if (s.qT > 0) {   // follow-up of a dash: peck as it ends
@@ -1937,7 +1941,7 @@ function setDash(off,label){var db=$('dash');if(db.disabled!==off)db.disabled=of
 function rnd(a,b){return a+Math.random()*(b-a)}
 function stormAt(a,b){return !caveOf(a)&&Math.hypot((a.x+b.x)/2-CX,(a.y+b.y)/2-CY)>curZone()?1:0}
 function curZone(){return (mode==='on'&&onl)?onl.zr:(tut?tut.zr:(train?950:zoneR(tNow)))}
-function zoneR(t){return Math.max(70,950-t*6.5)}
+function zoneR(t){return Math.max(0,950-t*6.5)}
 function say(txt){var f=$('feed'),d=document.createElement('div');d.textContent=txt;f.appendChild(d);
  while(f.children.length>4)f.removeChild(f.firstChild);setTimeout(function(){if(d.parentNode)d.parentNode.removeChild(d)},4100)}
 
@@ -2039,7 +2043,7 @@ function dash(b){if(b.dashCd<=0&&!(b.frz>0)){b.fake=0;if(b.me&&tut)tut.dashed=tr
 function kill(victim,killer,why){
   if(victim.god)return;
   victim.alive=false;
-  if(!victim.me&&!tut)respawnQ.push(tNow+5);
+  if(!victim.me&&!tut&&curZone()>0)respawnQ.push(tNow+5);
   for(var i=0;i<14;i++)parts.push({x:victim.x,y:victim.y,vx:rnd(-160,160),vy:rnd(-160,160),l:1,c:'#fff',s:rnd(2,5)});
   if(killer){say(T('ate',{k:killer.name+' '+killer.e,v:victim.name}))}
   else say(why==='collapse'?collapseWords()[0]+': '+victim.name:T('stormfeed',{v:victim.name}));
@@ -2560,7 +2564,7 @@ function update(dt){
         dx=hx;dy=hy;if(pd<r*4&&b.dashCd<=0&&Math.random()<.03)dash(b);
       }
       else{
-        var lim2=(zr-90)*(zr-90);
+        var lim2=Math.max(0,zr-90)**2;
         for(var k=0;k<seeds.length;k+=3){var s=seeds[k];if((s.x-CX)*(s.x-CX)+(s.y-CY)*(s.y-CY)>lim2)continue;var d2=(s.x-b.x)*(s.x-b.x)+(s.y-b.y)*(s.y-b.y);if(d2<bd){bd=d2;best=s}}
         if(best&&bd<420*420){dx=best.x-b.x;dy=best.y-b.y}
         else{b.wt-=dt;if(b.wt<=0){var p=spawnPos();var pr=Math.hypot(p.x-CX,p.y-CY);if(pr>zr-150){p.x=CX+rnd(-zr/2,zr/2);p.y=CY+rnd(-zr/2,zr/2)}b.wx=p.x;b.wy=p.y;b.wt=rnd(2,5)}
@@ -2579,9 +2583,10 @@ function update(dt){
 
     /* storm: wind throws the bird outward, harder the longer it stays outside */
     var dist=Math.hypot(b.x-CX,b.y-CY);
-    if(dist>zr&&!(b.dry>0||b.god)){
+    if((zr<=0||dist>zr)&&!(b.dry>0||b.god)){
       b.ex=(b.ex||0)+dt;
-      var wnd=Math.min(650,35+28*b.ex+.08*(dist-zr))*b.storm,ux=(b.x-CX)/dist,uy=(b.y-CY)/dist;
+      var pressure=zr<=0?Math.min(5,1+Math.max(0,tNow-950/6.5)*.12):1;
+      var wnd=Math.min(650*pressure,(35+28*b.ex+.08*(dist-zr)+(zr<=0?240:0))*pressure)*b.storm,ux=dist>.01?(b.x-CX)/dist:Math.cos((b.id||i+1)*2.39996),uy=dist>.01?(b.y-CY)/dist:Math.sin((b.id||i+1)*2.39996);
       b.x+=(ux-uy*.25)*wnd*dt;b.y+=(uy+ux*.25)*wnd*dt;
     }else b.ex=Math.max(0,(b.ex||0)-dt*2.5);
     if(b.me)windS=player.alive?Math.min(1,(b.ex||0)/5):0;
@@ -2612,6 +2617,7 @@ function update(dt){
   if(over)return;
 
   /* bots come back small */
+  if(zr<=0)respawnQ.length=0;
   for(var rq=respawnQ.length-1;rq>=0;rq--){
     if(tNow>=respawnQ[rq]){
       respawnQ.splice(rq,1);
@@ -2801,12 +2807,12 @@ const restingWords={
 };
 const lessMapMotion=matchMedia('(prefers-reduced-motion: reduce)');
 let nearSite=null,localWear=landmarks.map(()=>0),caveFade=0,lastCave=null;
-const shelterLimit=s=>s.cave?24:16;
+const shelterLimit=s=>s.cave?150:75;
 const shelterOf=b=>b&&landmarks[(b.site||0)-1];
 const caveOf=b=>{const s=shelterOf(b);return s&&s.cave?s:null};
 const wearOf=s=>((mode==='on'&&onl?onl.wear:localWear)||[])[s.seed]||0;
 const damageOf=s=>Math.min(1,wearOf(s)/shelterLimit(s));
-const exposed=(s,z=curZone())=>Math.hypot(s.x-CX,s.y-CY)>z;
+const exposed=(s,z=curZone())=>z<=0||Math.hypot(s.x-CX,s.y-CY)>z;
 const collapseWords=()=>({uk:['Печера обвалилась!','Треба було вийти раніше.'],en:['The cave collapsed!','You needed to leave sooner.'],ru:['Пещера обвалилась!','Нужно было выйти раньше.']}[lang]||['The cave collapsed!','Leave sooner.']);
 function nearestSite(x,y,limit){let best=null;for(const s of landmarks){const d=Math.hypot(s.x-x,s.y-y);if(d<limit){best=s;limit=d}}return best}
 function enterLocal(b,s){if(!s||!b.alive||b.fight||b.site||b.frz>0||damageOf(s)>=1||Math.hypot(b.x-s.x,b.y-s.y)>150)return false;b.site=s.seed+1;b.x=s.x;b.y=s.y;b.vx=b.vy=b.ex=b.dashT=0;return true}
@@ -2908,26 +2914,27 @@ function caveDarkness(g,s,x0,y0,x1,y1,fight,t){
  const light=g.createRadialGradient(ex,cy,7,ex,cy,rx*1.65);light.addColorStop(0,'rgba(4,7,10,.05)');light.addColorStop(.3,'rgba(4,7,10,.40)');light.addColorStop(1,'rgba(4,7,10,.88)');g.fillStyle=light;g.fillRect(x0-100,y0-100,x1-x0+200,y1-y0+200);
  const damage=damageOf(s);if(exposed(s)&&damage>.15&&!lessMapMotion.matches){for(let i=0;i<Math.ceil(12*damage);i++){const p=(t*(.7+damage)+i*.271)%1;rock(g,cx+Math.sin(i*25)*rx*.9,cy-100+p*180,.12+.15*damage)}}
 }
+// World-space wind parcels use the same radial/tangential field as flight physics.
+// Randomized origins, lifetimes and fades avoid synchronized rows or rotating rings.
+const windParcels=Array.from({length:760},(_,i)=>{
+ const rand=k=>{const v=Math.sin((i+1)*127.1+k*311.7)*43758.5453;return v-Math.floor(v)};
+ return {x:CX+(rand(1)-.5)*3900,y:CY+(rand(2)-.5)*3900,phase:rand(3),life:1.5+rand(4)*1.8,speed:95+rand(5)*150,len:20+rand(6)*43,opacity:.16+rand(7)*.25}
+});
 function drawWeather(left,top,right,bottom,radius,time){
-  const margin=70,x=left-margin,y=top-margin,w=right-left+margin*2,h=bottom-top+margin*2;
-  ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.moveTo(CX+radius,CY);ctx.arc(CX,CY,radius,0,Math.PI*2);ctx.clip('evenodd');
-  ctx.fillStyle='rgba(81,122,133,.28)';ctx.fillRect(x,y,w,h);
-  // Each gust follows the same outward, slightly spiralling field as the storm.
-  const t=lessMapMotion.matches?0:time;
-  for(let i=0;i<190;i++){
-    const angle=i*2.39996,phase=(i*.618034+t*(.11+(i%5)*.015))%1;
-    const d=radius-14+phase*(1760-radius*.6);
-    const a=angle+phase*.16,ux=Math.cos(a),uy=Math.sin(a),px=CX+ux*d,py=CY+uy*d;
-    if(px<x||py<y||px>x+w||py>y+h)continue;
-    ctx.save();ctx.translate(px,py);ctx.rotate(a+.245);
-    ctx.strokeStyle='rgba(250,255,239,.72)';ctx.lineWidth=2.4;ctx.lineCap='round';ctx.beginPath();
-    ctx.moveTo(-36,1);ctx.quadraticCurveTo(-19,-5,-3,0);ctx.stroke();
-    oval(ctx,3,0,6.6,2.7,i%3===0?'#ae7544':'#687e48',Math.sin(i+phase*8)*.85);
-    ctx.restore();
-  }
-  ctx.restore();
-  ctx.strokeStyle='#487a72';ctx.lineWidth=5;ctx.beginPath();ctx.arc(CX,CY,radius,0,Math.PI*2);ctx.stroke();
-  ctx.strokeStyle='#f4f1cc';ctx.lineWidth=2.8;ctx.setLineDash([16,10]);ctx.lineDashOffset=-t*10;ctx.stroke();ctx.setLineDash([]);ctx.lineDashOffset=0;
+ const margin=90,x=left-margin,y=top-margin,w=right-left+margin*2,h=bottom-top+margin*2;
+ ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);if(radius>0){ctx.moveTo(CX+radius,CY);ctx.arc(CX,CY,radius,0,Math.PI*2)}ctx.clip('evenodd');
+ ctx.fillStyle='rgba(81,122,133,.24)';ctx.fillRect(x,y,w,h);
+ const t=lessMapMotion.matches?0:time;
+ for(const p of windParcels){
+  const dx=p.x-CX,dy=p.y-CY,d=Math.hypot(dx,dy)||1;
+  if(d<Math.max(0,radius-500))continue;
+  const age=((t/p.life+p.phase)%1)*p.life,travel=p.speed*age,rr=d+travel,a=Math.atan2(dy,dx)+.25*Math.log(rr/d),px=CX+Math.cos(a)*rr,py=CY+Math.sin(a)*rr;
+  if(px<x||px>x+w||py<y||py>y+h||rr<radius)continue;
+  const fade=Math.sin(Math.PI*age/p.life);
+  ctx.save();ctx.translate(px,py);ctx.rotate(a+Math.atan(.25));ctx.strokeStyle='rgba(244,250,231,'+(p.opacity*fade)+')';ctx.lineWidth=1.7;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-p.len,0);ctx.quadraticCurveTo(-p.len*.5,-2,0,0);ctx.stroke();ctx.restore();
+ }
+ ctx.restore();
+ if(radius>0){ctx.strokeStyle='#487a72';ctx.lineWidth=4;ctx.beginPath();ctx.arc(CX,CY,radius,0,Math.PI*2);ctx.stroke();ctx.strokeStyle='#f4f1cc';ctx.lineWidth=2;ctx.setLineDash([16,10]);ctx.lineDashOffset=-t*10;ctx.stroke();ctx.setLineDash([]);ctx.lineDashOffset=0}
 }
 
 function draw(){
@@ -2951,10 +2958,10 @@ function draw(){
   for(const site of landmarks){
     if(interior||site.cave||damageOf(site)>=1||site.x<vx0-110||site.x>vx1+110||site.y<vy0-110||site.y>vy1+110)continue;
     const dx=site.x-CX,dy=site.y-CY,d=Math.hypot(dx,dy)||1;
-    if(d<curZone()||lessMapMotion.matches)continue;
+    if(!exposed(site)||lessMapMotion.matches)continue;
     for(let j=0;j<Math.ceil(3*(1-damageOf(site)));j++){
-      const u=(mapTime*.68+j/3+site.seed*.19)%1;
-      oval(ctx,site.x-20+(dx-dy*.25)/d*86*u,site.y-32+(dy+dx*.25)/d*86*u+7*Math.sin(u*8),4.3,2.2,'#938347',u*5);
+      const u=(mapTime*(.43+j*.12)+j*.37+site.seed*.19)%1;
+      ctx.save();ctx.globalAlpha=Math.sin(u*Math.PI);oval(ctx,site.x-20+(dx-dy*.25)/d*150*u,site.y-32+(dy+dx*.25)/d*150*u+7*Math.sin(u*8+j),4.3,2.2,'#938347',u*8+j);ctx.restore();
     }
   }
   if(!interior&&nearSite&&fz<.01){
@@ -2982,13 +2989,10 @@ function draw(){
   /* the duel arena: everything around it is dimmed */
   if(fz>.002&&!interior){var ax=fArena.cx-AW/2,ay=fArena.cy-AH/2;ctx.save();ctx.globalAlpha=fz;
     ctx.fillStyle='rgba(8,12,30,.62)';ctx.beginPath();ctx.rect(vx0-80,vy0-80,vx1-vx0+160,vy1-vy0+160);ctx.rect(ax,ay,AW,AH);ctx.fill('evenodd');
-    ctx.fillStyle='rgba(236,248,255,.8)';ctx.fillRect(ax,ay,AW,AH);
-    ctx.strokeStyle='rgba(30,80,150,.18)';ctx.lineWidth=2;ctx.beginPath();
-    for(var gx=ax+80;gx<ax+AW;gx+=80){ctx.moveTo(gx,ay);ctx.lineTo(gx,ay+AH)}
-    for(var gy=ay+80;gy<ay+AH;gy+=80){ctx.moveTo(ax,gy);ctx.lineTo(ax+AW,gy)}
-    ctx.stroke();
-    ctx.strokeStyle='#ffd23f';ctx.lineWidth=10;ctx.strokeRect(ax,ay,AW,AH);
-    ctx.strokeStyle='#0b2a5a';ctx.lineWidth=3;ctx.strokeRect(ax-7,ay-7,AW+14,AH+14);ctx.restore()}
+    // Preserve the actual meadow, paths and ponds inside the arena.
+    if(view&&view.st){ctx.fillStyle='rgba(62,91,83,.20)';ctx.fillRect(ax,ay,AW,AH)}
+    ctx.strokeStyle='#617b53';ctx.lineWidth=6;ctx.strokeRect(ax,ay,AW,AH);
+    ctx.strokeStyle='#c9d6a5';ctx.lineWidth=2;ctx.strokeRect(ax+3,ay+3,AW-6,AH-6);ctx.restore()}
 
   /* birds (small first) */
   var order=birds.filter(function(b){return b.alive}).sort(function(a,b){return arenaRadius(a)-arenaRadius(b)});
@@ -3062,19 +3066,8 @@ function draw(){
   if(!interior)drawWeather(vx0,vy0,vx1,vy1,zr,mapTime);else{ctx.globalAlpha=1;caveDarkness(ctx,interior,vx0,vy0,vx1,vy1,fz>.002,mapTime)}
   ctx.restore();
 
-  /* wind streaks + vignette while the storm is throwing you around */
-  if(!interior&&windS>.02&&player&&!shelterOf(player)&&!lessMapMotion.matches){
-    var wd=Math.hypot(player.x-CX,player.y-CY)||1;windDx=((player.x-CX)-.25*(player.y-CY))/wd;windDy=((player.y-CY)+.25*(player.x-CX))/wd;
-    ctx.fillStyle='rgba(201,224,212,'+(.15*windS)+')';ctx.fillRect(0,0,vw,vh);
-    var tt=performance.now()/1000,n=Math.floor(16+70*windS),spd=500+1500*windS,len=40+170*windS;
-    ctx.strokeStyle='rgba(255,255,255,'+(.2+.5*windS)+')';ctx.lineWidth=2;ctx.lineCap='round';ctx.beginPath();
-    for(var wi=0;wi<n;wi++){
-      var bx=((wi*7919)%1000)/1000*vw,by=((wi*104729)%1000)/1000*vh,off=tt*spd*(.6+((wi*13)%10)/20);
-      var wx=(((bx+windDx*off)%vw)+vw)%vw,wy=(((by+windDy*off)%vh)+vh)%vh;
-      ctx.moveTo(wx,wy);ctx.lineTo(wx-windDx*len,wy-windDy*len);
-    }
-    ctx.stroke();
-  }
+  // One world-space wind layer, not a second screen-space pattern.
+  if(!interior&&windS>.02&&player&&!shelterOf(player)){ctx.fillStyle='rgba(201,224,212,'+(.07*windS)+')';ctx.fillRect(0,0,vw,vh)}
 
   if(interior){if(caveFade>.001){ctx.fillStyle='rgba(0,0,0,'+Math.min(1,caveFade)+')';ctx.fillRect(0,0,vw,vh)}return}
   /* minimap */
@@ -3087,7 +3080,7 @@ function draw(){
   for(const site of landmarks){
     ctx.fillStyle=site.cave?'#d3c5a4':'#81b68c';ctx.fillRect(mx+site.x/W*ms-1,my+site.y/H*ms-1,2,2);
   }
-  ctx.strokeStyle='#ddf2c8';ctx.beginPath();ctx.arc(mx+CX/W*ms,my+CY/H*ms,zr/W*ms,0,6.283);ctx.stroke();
+  if(zr>0){ctx.strokeStyle='#ddf2c8';ctx.beginPath();ctx.arc(mx+CX/W*ms,my+CY/H*ms,zr/W*ms,0,6.283);ctx.stroke()}
   for(var q=0;q<birds.length;q++){var o=birds[q];if(!o.alive||caveOf(o)||(o.inv>0&&!o.me))continue;
     ctx.fillStyle=o.me?'#ffd23f':(power(o)>power(player)*1.07?'#ff4d6d':(o.human?'#7df9ff':'#fff'));
     ctx.beginPath();ctx.arc(mx+o.x/W*ms,my+o.y/H*ms,o.me?3.5:2,0,6.283);ctx.fill()}

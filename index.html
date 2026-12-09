@@ -407,7 +407,7 @@ body.touch #abil{left:auto;right:calc(140px + env(safe-area-inset-right));bottom
 <button id="pbtn" type="button" aria-label="Pause" style="visibility:hidden">⏸</button>
 <button id="restBtn" type="button" class="hidden"></button>
 <div id="shelterInfo" class="hidden" role="status"><span id="shelterText"></span><div id="shelterMeter"><i></i></div></div>
-<style>#shelterInfo{position:fixed;z-index:5;left:50%;bottom:210px;transform:translateX(-50%);min-width:180px;max-width:85vw;padding:8px 14px;background:#151f25e8;color:#e8ebcf;border:1px solid #a9b396;border-radius:12px;text-align:center;font:600 13px system-ui;pointer-events:none}#shelterMeter{height:4px;margin-top:6px;background:#66716a;border-radius:5px;overflow:hidden}#shelterMeter i{display:block;height:100%;transition:width .15s}body.touch #shelterInfo{bottom:calc(143px + env(safe-area-inset-bottom))}body:has(#fight:not(.hidden)) #shelterInfo{bottom:auto;top:146px;left:auto;right:12px;transform:none;z-index:9;min-width:110px}body:has(#fight:not(.hidden)) #restBtn{display:none!important}</style>
+<style>#shelterInfo{position:fixed;z-index:5;right:12px;top:100px;min-width:120px;max-width:42vw;padding:8px 14px;background:#151f25e8;color:#e8ebcf;border:1px solid #a9b396;border-radius:12px;text-align:center;font:600 13px system-ui;pointer-events:none}#shelterMeter{height:4px;margin-top:6px;background:#66716a;border-radius:5px;overflow:hidden}#shelterMeter i{display:block;height:100%;transition:width .15s}body.touch #shelterInfo{top:calc(154px + env(safe-area-inset-top));right:8px;font-size:11px;min-width:100px}body:has(#fight:not(.hidden)) #shelterInfo{top:146px;right:12px;z-index:9;min-width:110px}body:has(#fight:not(.hidden)) #restBtn{display:none!important}</style>
 <button id="fbtn" class="hidden"></button>
 <button id="abil" type="button" class="hidden"></button>
 <button id="admBtn" type="button" class="hidden" aria-label="Admin">🛠️</button>
@@ -1708,7 +1708,7 @@ function botThink(f, s, o, dt, bird) {
     if (s.hcd <= 0 && s.h <= 0 && s.hp <= (surv ? 60 : Math.min(P.heal, 45)) && s.hp <= 60 && (!rage || surv) && ((d > P.hs * (surv ? .75 : 1) && (!eQ || o.slow > .8 || d > 420)) || (o.stun > .2 && d > 200)) && rate(surv ? 1.5 : .9)) {
       doMove(f, bird, 3); s.inx = -ux; s.iny = -uy; return;
     }
-    if (o.stun > .08 && d > 100 && d < 300 && s.scd <= 0 && s.pcd <= 0 && rate(P.combo * 12)) {   // combo: dash in while the enemy is stunned, peck as the dash ends
+    if (!caveOf(bird)&&o.stun > .08 && d > 100 && d < 300 && s.scd <= 0 && s.pcd <= 0 && rate(P.combo * 12)) {   // combo: dash in while the enemy is stunned, peck as the dash ends
       var ca = aimAt(s, o, 780, .9, 0); s.inx = ca[0]; s.iny = ca[1]; doMove(f, bird, 2); s.qT = .15; return;
     }
     var perr = (Math.random() - .5) * ((1 - sk) * .5 + .35);
@@ -1717,12 +1717,12 @@ function botThink(f, s, o, dt, bird) {
       var pr = P.pAtk * mul * (1 - .85 * breathE(s)) * (open ? 3.2 : oRec ? 2.2 : 1) * (o.q > 0 ? .2 : 1) * (P.punish && !open && !oRec && !rage && !(surv && d < 140) ? .25 : 1) * (d < 100 ? 1.2 : .8);
       if (rate(pr)) { var pa = aimAt(s, o, 480, P.lead * (.3 + .7 * sk), perr); s.inx = pa[0]; s.iny = pa[1]; doMove(f, bird, 0); return; }
     }
-    if (s.qcd <= 0 && d > 130 && d < 440 && s.q <= 0) {
+    if (!caveOf(bird)&&s.qcd <= 0 && d > 130 && d < 440 && s.q <= 0) {
       var qa = aimAt(s, o, 1050, P.lead * (.4 + .6 * sk), perr), qc = open ? 1 : chargeOdds(o, qa);
       var qr = P.q * mul * (open ? 7 : .9) * qc * qc * (d < 200 && !open ? .5 : 1) * (P.punish && !open ? .35 : 1);
       if (rate(qr)) { s.inx = qa[0]; s.iny = qa[1]; doMove(f, bird, 1); return; }
     }
-    if (P.adv === 'always' && !open && d > 190 && d < 330 && s.scd <= 0 && s.pcd <= 0 && rate(.35 * P.combo)) {   // rushers close the gap with a dash
+    if (!caveOf(bird)&&P.adv === 'always' && !open && d > 190 && d < 330 && s.scd <= 0 && s.pcd <= 0 && rate(.35 * P.combo)) {   // rushers close the gap with a dash
       var ga = aimAt(s, o, 780, .6, 0); s.inx = ga[0]; s.iny = ga[1]; doMove(f, bird, 2); s.qT = .15; return;
     }
   }
@@ -2221,6 +2221,7 @@ function inputDir(){
   return{x:0,y:0};
 }
 function doDash(){
+  if(player&&player.approach)return;
   if(player&&player.site){if(!caveOf(player))toggleRest();return}
   if(mode==='on'){if(onl&&onl.got&&player&&player.alive&&!(player.dashCd>0)&&!(player.frz>0)){wsend({t:'dash'});beep(300,.15,'sawtooth',.05)}}
   else if(running&&player.alive)dash(player);
@@ -2304,7 +2305,7 @@ function exitToMenu(){
 function stopOnline(){
   running=false;paused=false;resetControls();hideFight();fgFoe=null;fz=0;shk=0;ftx=[];windS=0;caveFade=0;lastCave=null;nearSite=null;document.body.classList.remove('fin','spec');$('spec').classList.add('hidden');$('fin').classList.add('hidden');
   var o=onl;onl=null;if(mode==='on')mode=null;
-  if(o){clearTimeout(o.to);if(o.ws){try{o.ws.close()}catch(e){}}}
+  if(o){clearTimeout(o.to);clearTimeout(o.finT);if(o.ws){try{o.ws.close()}catch(e){}}}
   chatOpen=false;$('chat').classList.add('hidden');$('chat').classList.remove('open');$('banner').classList.add('hidden');$('conn').classList.add('hidden');
 }
 function connFail(msg){
@@ -3025,8 +3026,7 @@ function draw(){
     var P=birdPose(b,fs2,r,performance.now()/1000);
     const settled=shelterOf(b);
     if(settled&&!settled.cave&&!fs2){
-      P.fly=0;P.flight=false;P.dash=false;P.rot=0;P.oy=-r*.78;
-      P.sy*=settled.cave?.80:.88;
+      P.fly=0;P.flight=false;P.dash=false;P.rot=exposed(settled)&&!lessMapMotion.matches?Math.sin(mapTime*10+settled.seed)*(.025+.055*damageOf(settled)):0;P.oy=-r*.78;P.ox=-8*Math.sin(P.rot);P.sy=.94;
     }
     if(look!==b)P.flip=(P.an.fx===(FACE[look.e]||-1))?1:-1;
     if(b.fake>0){P.rot=Math.PI;P.ox=P.oy=0}

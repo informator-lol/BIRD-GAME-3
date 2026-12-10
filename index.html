@@ -1136,7 +1136,7 @@ function renderCloset() {
  const list=skinPart('div',wardrobe);list.className='wardrobeList';const filters=skinPart('div',list);filters.className='skinFilters';for(const k of ['all','owned','legendary']){const b=skinPart('button',filters,labels[k]);b.type='button';b.classList.toggle('chosen',skinFilter===k);b.setAttribute('aria-pressed',String(skinFilter===k));b.onclick=()=>{skinFilter=k;renderCloset()}}
  const rack=skinPart('div',list);rack.className='skinrack';sel.onchange=()=>{closetBird=sel.value;renderCloset()};
  const c=unlocked.find(c=>c.id===sel.value);renderBestSkin(bestRow,c?.id);if(!c){skinPart('p',display,feather(13));return}
- const active=Number(equipped[c.id])||0,ownedCount=skins.filter(k=>k.startsWith(c.id+'/')&&IDSForSkin(k)).length;
+ const active=Number(equipped[c.id])||0,ownedCount=new Set(skins.filter(k=>k.startsWith(c.id+'/')&&IDSForSkin(k))).size;
  display.classList.add('tier'+SKIN_RARITY[active]);const img=skinPart('img',display);img.alt='';img.src=emojiSprite(c.e,192,false,active).toDataURL();skinPart('h3',display,T(c.id+'_n'));skinPart('b',display,skinName(active));skinPart('small',display,ownedCount+' / 9 · '+caseText('зібрано','собрано','collected'));const progress=skinPart('div',display);progress.className='collectionMeter';const fill=skinPart('i',progress);fill.style.width=(ownedCount/9*100)+'%';
  for(let tier=0;tier<=9;tier++){
   const has=!tier||skins.includes(c.id+'/'+tier),isActive=active===tier;
@@ -1156,7 +1156,7 @@ function changeSkin(path,data,fromMenu=false) {
     if(!r.ok){renderBestSkin($('menuBestSkin'),CHARS[selected]?.id);renderCloset();const msg=r.err==='coins'&&path==='/case'?T('shopNoCoins',{p:CASES[data.box].price*(data.count||1)}):r.err==='complete'?feather(14):T('e_'+(r.err||'net'));if(fromMenu)$('menuNote').textContent=msg;else shopMsg(msg,true);return;}
     setProg(r.prog);if(fromMenu)$('menuNote').textContent='';
     if(r.drop&&owns(r.drop.split('/')[0]))closetBird=r.drop.split('/')[0];
-    renderProgs();renderCloset();if(path==='/equip')buildChars();else renderBestSkin($('menuBestSkin'),CHARS[selected]?.id);
+    renderProgs();renderCloset();if(path==='/equip')buildChars();else renderBestSkin($('menuBestSkin'),CHARS[selected]?.id);if(!$('shop').classList.contains('hidden')&&shopTab==='birds')shopBuild();
     const drops=(r.drops||[r.drop]).filter(Boolean).map(k=>{const [id,n]=k.split('/');return {c:CHARS.find(x=>x.id===id),tier:+n}}).filter(x=>x.c);
     if(!drops.length)return;
     if(visit===shopVisit&&!$('shop').classList.contains('hidden')){if(drops.length===1)spinCase(drops[0].c,drops[0].tier,data.box,preview);else spinBatch(drops,data.box,preview,r.cost)}
@@ -1183,7 +1183,7 @@ function shopBuild(){
       b.onclick=function(){
         var prev=g.children[shopSel];
         if(prev){prev.classList.remove('on');prev.setAttribute('aria-pressed','false')}
-        shopSel=i;b.classList.add('on');b.setAttribute('aria-pressed','true');shopInfo();
+        shopSel=i;b.classList.add('on');b.setAttribute('aria-pressed','true');shopInfo();if(window.matchMedia('(max-width:560px)').matches)document.querySelector('#shop .birdDetail')?.scrollIntoView({block:'start',behavior:window.matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
       };
       g.appendChild(b);
     }

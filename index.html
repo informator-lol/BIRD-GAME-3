@@ -519,6 +519,38 @@ body.touch #abil{left:auto;right:calc(140px + env(safe-area-inset-right));bottom
 #shop .caseBuy,#shop .birdDetail .go,.bestSkinBtn{transition:transform .28s,opacity .3s,background .35s,box-shadow .35s}
 #shop .oddsMeter i,#shop .collectionMeter i{transition:width .48s cubic-bezier(.22,.65,.25,1)}
 @media(prefers-reduced-motion:reduce){#shop *,#shop *::before,#shop *::after,#shop .shopShell{animation:none!important;transition:none!important}}
+</style><style id="ui81BirdSelection">
+#menu .mwrap{width:min(1040px,100%);box-sizing:border-box}
+#menu .hero{margin-bottom:14px}#menu .hero h1{font-size:clamp(32px,6vw,54px);line-height:.94;margin:8px 0 9px}#menu .hero .sub{font-size:13px}
+#menu .mpanel{padding:16px;background:linear-gradient(150deg,#202a3de8,#171e30f5);border:1px solid #8293b25e;box-shadow:0 18px 55px #09122363;backdrop-filter:blur(16px)}
+#menu .mpanel .prog{margin:0 0 14px;justify-content:flex-start;padding:10px 13px;border-radius:12px;background:#131c2bb3;border:1px solid #8594b52f}
+#menu .mpanel .prog .co{margin-left:auto}
+.birdMenuWrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.16fr);gap:13px;align-items:start;text-align:left}
+.birdFocus,.birdCollection{min-width:0;box-sizing:border-box;border-radius:16px;padding:13px;border:1px solid #71809f55;background:linear-gradient(150deg,#35415c77,#1a2233a8)}
+.birdFocusArt{--birdglow:#9ab0cd;position:relative;isolation:isolate;height:164px;overflow:hidden;display:grid;place-items:center;border-radius:12px;border:1px solid #8592b54d;background:radial-gradient(ellipse at 50% 49%,color-mix(in srgb,var(--birdglow) 27%,#3a435e),#202b3e 75%)}
+.birdFocusArt[data-rarity="2"]{--birdglow:#b6a4fa}.birdFocusArt[data-rarity="3"]{--birdglow:#efd18d}
+.birdOrbit{position:absolute;z-index:-1;width:123px;height:123px;border-radius:50%;border:1px solid #e0e8ff32;box-shadow:0 0 0 13px #dce6ff08,0 0 0 29px #dce6ff07;animation:birdOrbit81 6s ease-in-out infinite}
+@keyframes birdOrbit81{50%{transform:scale(1.08);opacity:.7}}
+#birdFocusImg{width:175px;height:175px;object-fit:contain;filter:drop-shadow(0 9px 9px #070f214f);animation:birdHover81 4.2s ease-in-out infinite}
+@keyframes birdHover81{50%{transform:translateY(-5px)}}
+.birdFocusIndex,.birdFocusType{position:absolute;top:9px;font-size:10px;font-weight:750;letter-spacing:.05em;color:#d4deee}.birdFocusIndex{left:11px}.birdFocusType{right:10px;background:#1723379e;padding:4px 8px;border-radius:20px;border:1px solid #9facc833}
+.birdFocusHeading{display:flex;flex-wrap:wrap;gap:4px 9px;align-items:center;justify-content:space-between;margin:12px 0 8px}.birdFocusHeading h2,.birdCollectionHead h2{margin:0;font-size:23px;letter-spacing:-.025em;color:#f3f4fc;line-height:1.2}.birdFocusHeading>span{font-size:11px;color:#c0ccdf}.birdFocusHeading>span[data-rarity="2"]{color:#c6b9ff}.birdFocusHeading>span[data-rarity="3"]{color:#f3d59c}
+.birdFocusStats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.birdFocusStats>div{min-width:0;border-radius:9px;background:#182234b0;border:1px solid #7687a531;padding:8px 4px;text-align:center}.birdFocusStats small{display:block;font-size:10px;color:#b3c1d7;overflow-wrap:anywhere}.birdFocusStats b{display:block;font-size:16px;color:#f3f4fc;margin-top:3px}
+#menu #charDesc{margin:0;padding:0;background:transparent;min-height:0;color:#dce4f2;font-size:12px;line-height:1.45}.birdDescription{margin:9px 0;color:#c5d0e2}.birdAbility{display:flex;align-items:flex-start;gap:8px;padding:8px 0;border-top:1px solid #8294b22d}.birdAbility kbd{display:grid;place-items:center;flex-shrink:0;width:25px;height:25px;border-radius:7px;background:#48466b;border:1px solid #a89ad268;color:#e4dbff;font:750 13px system-ui}.birdAbility small{display:block;font-size:10px;font-weight:750;color:#c9bafa;margin-bottom:2px}.birdAbility span{display:block;font-size:11px;color:#dce4f2}.birdFocus .bestSkinRow{margin:8px 0 0}.birdFocus .bestSkinBtn{width:100%;background:#343b56;border-color:#8996ba70}.birdFocus .bestSkinBtn:hover:not(:disabled){background:#4b4d70}
+.birdCollectionHead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 0 11px}.birdCollectionHead h2{font-size:21px}.birdCollectionHead small{font-size:11px;color:#b5c2d9}.birdRandom,.birdFilters button,.birdPager>button,.birdUnlock{font:650 12px system-ui;color:#d9e1f1;background:#263247;border:1px solid #8191b353;border-radius:9px;cursor:pointer;padding:8px 10px;transition:background .32s,border-color .32s,transform .25s,opacity .25s}.birdRandom:hover:not(:disabled),.birdFilters button:hover:not(:disabled),.birdPager>button:hover:not(:disabled),.birdUnlock:hover{background:#3c4863;border-color:#b2bfdd}.birdRandom:disabled,.birdFilters button:disabled,.birdPager>button:disabled{opacity:.35;cursor:default}.birdRandom:active:not(:disabled),.birdPager>button:active:not(:disabled),.birdUnlock:active{transform:scale(.97)}
+.birdFilters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;border:1px solid #8a9cbd2e;background:#131d2d9e;border-radius:11px;margin-bottom:11px}.birdFilters button{background:transparent;border-color:transparent;padding:7px 3px;color:#b3c2da}.birdFilters button.chosen{background:#494665;border-color:#9e93c87a;color:#f1edff}
+#menu #chars{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(2,minmax(108px,auto));gap:7px;margin:0;min-height:223px;align-content:start}
+.birdCard{--tier:#9eacc8;position:relative;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:linear-gradient(155deg,#3e4d688c,#243047bf);border:1px solid #8fa1c347;border-radius:11px;padding:7px 3px;color:#f1f5fc;font:inherit;cursor:pointer;transition:transform .32s cubic-bezier(.22,.65,.25,1),border-color .32s,box-shadow .32s,background .32s}
+.birdCard[data-rarity="2"]{--tier:#c1a9fa}.birdCard[data-rarity="3"]{--tier:#f2ce81}
+.birdCard img{width:65px;height:65px;object-fit:contain;transition:transform .4s cubic-bezier(.22,.65,.25,1)}.birdCard:hover{transform:translateY(-2px);background:#465572;border-color:#a9bbd6}.birdCard:hover img{transform:scale(1.07)}.birdCard:active{transform:scale(.97)}
+.birdCard.sel{border-color:#cbbcf7;background:linear-gradient(155deg,#63577d,#41445c);box-shadow:0 0 0 1px #cbbcf75e,0 5px 15px #0b122644}.birdCardName{max-width:100%;overflow-wrap:anywhere;text-align:center;font-size:11px;line-height:1.15}.birdCardHp{font-size:10px;color:#bdc9dd}.birdCardRarity,.birdCardCheck{position:absolute;top:5px;font-size:11px;line-height:1.2}.birdCardRarity{left:6px;color:var(--tier)}.birdCardCheck{right:6px;color:#e4dcff;opacity:0;transition:opacity .3s}.birdCard.sel .birdCardCheck{opacity:1}
+.birdPager{display:grid;grid-template-columns:36px 1fr 36px;gap:10px;align-items:center;margin-top:11px}.birdPager>button{font-size:23px;line-height:1;padding:5px;height:33px}.birdPageMiddle{display:flex;flex-direction:column;align-items:center;gap:5px;color:#d4deef;font-size:11px;font-weight:700}.birdPageDots{display:flex;align-items:center;gap:5px}.birdPageDots button{width:7px;height:7px;border:0;border-radius:8px;padding:0;background:#6d7c97;cursor:pointer;transition:width .32s,background .32s}.birdPageDots button.chosen{width:19px;background:#c7b8f5}.birdUnlock{width:100%;margin-top:12px}.birdUnlock[hidden]{display:none!important}
+#menu #play{margin-top:14px;box-shadow:none;background:#e8d3a0;border:1px solid #f6e0b0;color:#252b3d;font-size:17px;padding:13px;transition:background .3s,transform .25s}#menu #play:hover{background:#f5e0ad;transform:translateY(-1px)}#menu #play:active{transform:scale(.985)}#menu .tile{background:#253249c7;border:1px solid #8b9eb85e;transition:transform .3s,background .3s,border-color .3s}#menu .tile:hover{transform:translateY(-2px);background:#40516b}
+#menu button:focus-visible{outline:2px solid #d7c7ff;outline-offset:2px}
+#menu .mwrap>*{animation:menuEnter81 .55s ease-out backwards}@keyframes menuEnter81{from{opacity:.6;translate:0 5px}to{opacity:1;translate:0 0}}
+@media(max-width:740px){#menu .mwrap{width:min(580px,100%)}.birdMenuWrap{grid-template-columns:1fr}.birdFocusArt{height:137px}#birdFocusImg{width:148px;height:148px}.birdCollection{padding:12px}.birdFocus{padding:12px}#menu .hero h1{font-size:37px}#menu .mpanel{padding:10px}}
+@media(max-width:390px){#menu{padding:9px}#menu #chars{grid-template-rows:repeat(2,minmax(94px,auto));min-height:195px;gap:5px}.birdCard img{width:51px;height:51px}.birdCardName{font-size:10px}.birdRandom{padding:7px 6px;font-size:11px}.birdCollectionHead h2{font-size:18px}.birdFocusHeading h2{font-size:21px}}
+@media(prefers-reduced-motion:reduce){#menu *,#menu *::before,#menu *::after{animation:none!important;transition:none!important}}
 </style></head>
 <body>
 <canvas id="c"></canvas>
@@ -543,7 +575,7 @@ body.touch #abil{left:auto;right:calc(140px + env(safe-area-inset-right));bottom
   <button id="chatBtn" type="button" aria-label="Chat">💬</button>
 </div>
 <div id="underNote" class="hidden" role="dialog" aria-modal="true"><div class="underPaper"><small id="underNoteTitle"></small><p id="underNoteText"></p><button id="underNoteClose" type="button"></button></div></div><button id="underAction" class="hidden" type="button"></button><div id="joy"><div id="joyBase"><div id="joyKnob"></div></div></div>
-<div id="flightDock" class="hidden"><span class="dockVersion">UI 80</span><button id="restBtn" type="button" disabled data-key="R"></button><button id="fbtn" type="button" disabled data-key="E"></button><button id="abil" type="button" class="hidden"></button><button id="dash" aria-label="Dash" data-i="dash"></button></div>
+<div id="flightDock" class="hidden"><span class="dockVersion">UI 81</span><button id="restBtn" type="button" disabled data-key="R"></button><button id="fbtn" type="button" disabled data-key="E"></button><button id="abil" type="button" class="hidden"></button><button id="dash" aria-label="Dash" data-i="dash"></button></div>
 <button id="fsBtn" type="button" aria-label="Fullscreen">⛶</button>
 <button id="mus" type="button" aria-label="Music">🎵</button>
 <button id="pbtn" type="button" aria-label="Pause" style="visibility:hidden">⏸</button>
@@ -623,15 +655,26 @@ body.spec #joy{display:none!important}
       <div class="langs" id="langs"><button data-l="en">EN</button><button data-l="uk">УК</button><button data-l="ru">РУ</button></div>
     </div>
     <div class="hero">
-      <span class="badge" data-i="badge"></span><span class="buildMark">UI 80</span>
+      <span class="badge" data-i="badge"></span><span class="buildMark">UI 81</span>
       <h1>BIRD<br><span>GAME 2D</span></h1>
       <p class="sub" data-i="sub"></p>
     </div>
     <div class="mpanel">
       <div class="prog" id="menuProg"></div>
-      <div class="chars" id="chars"></div>
-      <div class="cdesc" id="charDesc"></div>
-      <div class="bestSkinRow" id="menuBestSkin" hidden><button type="button" class="bestSkinBtn"></button><small class="bestSkinHint" aria-live="polite"></small></div>
+      <div class="birdMenuWrap">
+        <section class="birdFocus">
+          <div id="birdFocusArt" class="birdFocusArt"><div class="birdOrbit"></div><span class="birdFocusIndex" id="birdFocusIndex"></span><img id="birdFocusImg" alt=""><span id="birdFocusType" class="birdFocusType"></span></div>
+          <div class="birdFocusCopy" id="birdFocusCopy"><div class="birdFocusHeading"><h2 id="birdFocusName"></h2><span id="birdFocusSkin"></span></div><div class="birdFocusStats" id="birdFocusStats"></div><div class="cdesc" id="charDesc"></div></div>
+          <div class="bestSkinRow" id="menuBestSkin" hidden><button type="button" class="bestSkinBtn"></button><small class="bestSkinHint" aria-live="polite"></small></div>
+        </section>
+        <section class="birdCollection">
+          <div class="birdCollectionHead"><div><h2 id="birdListTitle"></h2><small id="birdListCount"></small></div><button type="button" id="birdRandom" class="birdRandom"></button></div>
+          <div class="birdFilters" id="birdFilters"><button type="button" data-bfilter="all"></button><button type="button" data-bfilter="air"></button><button type="button" data-bfilter="ground"></button></div>
+          <div class="chars" id="chars"></div>
+          <div class="birdPager"><button type="button" id="birdPrev">‹</button><div class="birdPageMiddle"><span id="birdPageLabel"></span><div id="birdPageDots" class="birdPageDots"></div></div><button type="button" id="birdNext">›</button></div>
+          <button type="button" class="birdUnlock" id="birdUnlock" hidden></button>
+        </section>
+      </div>
       <input class="name" id="nick" maxlength="14" data-ph="nick">
       <button class="go" id="play" data-i="play"></button>
       <div id="menuNote" style="color:#ff9fb0;font-weight:700;font-size:13px;margin-top:10px;text-align:center"></div>
@@ -921,7 +964,28 @@ var ABL={"en":{"btn":"Ability","pas":"Passive","no":"Nobody close enough","n":["
 for(const [l,n,a,p] of [['uk','Чорний порив','4 с прискорення та захисту від вітру','Без додаткової пасивки'],['ru','Чёрный порыв','4 с ускорения и защиты от ветра','Без дополнительной пассивки'],['en','Black gust','4s speed boost and wind protection','No additional passive']]){ABL[l].n.push(n);ABL[l].a.push(a);ABL[l].p.push(p)}ABE.push('🐦‍⬛');ABICO.push('🪶');
 function duelAbText(e){const A=DUEL_AB[e],t=A&&DUEL_AB_TEXT[A.n],i=lang==='uk'?4:lang==='ru'?5:6;return t?t[3]+' '+t[i]+' · '+t[i+3]+' ('+A.cd+'s)':''}
 function abText(e){var l=ABL[lang]||ABL.en,i=ABE.indexOf(e);return i<0?'':'F · '+ABICO[i]+' '+l.n[i]+': '+l.a[i]+' ('+ABIL[e].cd+'s). '+l.pas+': '+l.p[i]+'.'}
-function showDesc(){var c=CHARS[selected];$('charDesc').innerHTML='<b></b> — <span></span>';$('charDesc').firstChild.textContent=c.e+' '+T(c.id+'_n');$('charDesc').lastChild.textContent=T(c.id+'_d')+' ❤️ '+HPT[c.e]+' ⚔️ '+Math.round(ATK[c.e]*100);var ad=document.createElement('div');ad.className='abd';ad.textContent=abText(c.e)+(DUEL_AB[c.e]?' · R (⚔️) '+duelAbText(c.e):'');$('charDesc').appendChild(ad);renderBestSkin($('menuBestSkin'),c.id)}
+function birdMenuText(uk,ru,en){return lang==='uk'?uk:lang==='ru'?ru:en}
+function birdGround(c){return ['🐧','🦤'].includes(c.e)}
+function birdAnim(el,frames,ms){
+ if(!el?.animate||window.matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+ if(el._birdAnim)el._birdAnim.cancel();el._birdAnim=el.animate(frames,{duration:ms,easing:'cubic-bezier(.22,.65,.25,1)'});
+}
+function birdPart(tag,parent,value,cls){const e=document.createElement(tag);if(cls)e.className=cls;if(value!==undefined)e.textContent=value;parent.appendChild(e);return e}
+function showDesc(motion=false){
+ const c=CHARS[selected];if(!c)return;
+ const skin=Number(PROG.equipped?.[c.id])||0,art=$('birdFocusArt'),img=$('birdFocusImg'),key=c.id+'/'+skin;
+ if(img.dataset.bird!==key){img.src=emojiSprite(c.e,256,false,skin).toDataURL();img.dataset.bird=key;if(motion)birdAnim(img,[{opacity:.45,translate:'-9px 0',scale:.96},{opacity:1,translate:'0 0',scale:1}],500)}
+ art.dataset.rarity=String(SKIN_RARITY[skin]||0);
+ setText($('birdFocusIndex'),'#'+String(selected+1).padStart(2,'0'));
+ setText($('birdFocusType'),birdGround(c)?birdMenuText('Наземна','Наземная','Ground'):birdMenuText('Летюча','Летающая','Flying'));
+ setText($('birdFocusName'),T(c.id+'_n'));setText($('birdFocusSkin'),skin?'✦ '+skinName(skin):birdMenuText('Оригінал','Оригинал','Original'));
+ $('birdFocusSkin').dataset.rarity=String(SKIN_RARITY[skin]||0);
+ const stats=$('birdFocusStats');stats.replaceChildren();for(const [label,value] of [['❤️ HP',HPT[c.e]||100],['⚔️ '+birdMenuText('Атака','Атака','Attack'),Math.round((ATK[c.e]||1)*100)+'%'],['⚡ '+birdMenuText('Швидкість','Скорость','Speed'),Math.round((c.speed||1)*100)+'%']]){const cell=birdPart('div',stats);birdPart('small',cell,label);birdPart('b',cell,String(value))}
+ const desc=$('charDesc');desc.replaceChildren();birdPart('p',desc,T(c.id+'_d'),'birdDescription');
+ for(const [k,label,body] of [['F',birdMenuText('Поза боєм','Вне боя','Exploration'),abText(c.e).replace(/^F · /,'')],['R',birdMenuText('У битві','В бою','Combat'),DUEL_AB[c.e]?duelAbText(c.e):'']])if(body){const line=birdPart('div',desc,undefined,'birdAbility');birdPart('kbd',line,k);const copy=birdPart('div',line);birdPart('small',copy,label);birdPart('span',copy,body)}
+ renderBestSkin($('menuBestSkin'),c.id);
+ if(motion)birdAnim($('birdFocusCopy'),[{opacity:.65,translate:'0 3px'},{opacity:1,translate:'0 0'}],450);
+}
 function saveChar(){try{localStorage.setItem('bg3char',CHARS[selected].id)}catch(e){}}
 /* ---- accounts + progress. A guest flies only the GUEST_IDS birds and earns nothing. An account lives on the server: coins, XP and birds can only change there ---- */
 var GUEST_IDS=['pigeon','hummer','duck'];
@@ -1378,18 +1442,35 @@ function shopSync(){
 }
 function shopClose(){shopCancelSwitch();++shopVisit;shopSyncing=false;admRefresh();const rev=$('reveal');stopCaseAudio(rev);if(rev._roll){rev._roll.cancel();rev._roll=null;}clearTimeout(rev._t);clearTimeout(rev._fadeT);rev.classList.add('hidden');rev.classList.remove('closing');rev.innerHTML='';$('shop').classList.add('hidden');showMenuUI()}
 
+var birdPage=0,birdFilter='all',birdSelectionSeen='',BIRDS_PER_PAGE=8;
+function birdAvailable(){return CHARS.map((c,i)=>({c,i})).filter(v=>owns(v.c.id))}
+function birdFiltered(){return birdAvailable().filter(({c})=>birdFilter==='all'||(birdFilter==='ground')===birdGround(c))}
+function birdPageFor(list){const idx=list.findIndex(v=>v.i===selected);return idx<0?-1:Math.floor(idx/BIRDS_PER_PAGE)}
+function birdChoose(i){if(!CHARS[i]||!owns(CHARS[i].id))return;const changed=i!==selected;selected=i;birdSelectionSeen=CHARS[i].id;saveChar();for(const el of chars.children){const on=Number(el.dataset.i)===i;el.classList.toggle('sel',on);el.setAttribute('aria-pressed',String(on))}showDesc(changed)}
+function birdRenderGrid(motion=false){
+ const unlocked=birdAvailable(),list=birdFiltered(),pages=Math.max(1,Math.ceil(list.length/BIRDS_PER_PAGE));birdPage=Math.max(0,Math.min(pages-1,birdPage));
+ setText($('birdListTitle'),birdMenuText('Твоя зграя','Твоя стая','Your flock'));
+ setText($('birdListCount'),unlocked.length+'/'+CHARS.length+' '+birdMenuText('відкрито','открыто','unlocked'));
+ const filters=$('birdFilters');for(const btn of filters.children){const k=btn.dataset.bfilter;setText(btn,k==='all'?birdMenuText('Усі','Все','All'):k==='air'?birdMenuText('Летючі','Летающие','Flying'):birdMenuText('Наземні','Наземные','Ground'));btn.classList.toggle('chosen',k===birdFilter);btn.setAttribute('aria-pressed',String(k===birdFilter));btn.disabled=k!=='all'&&!unlocked.some(v=>(k==='ground')===birdGround(v.c));btn.onclick=()=>{if(k===birdFilter)return;birdFilter=k;birdPage=Math.max(0,birdPageFor(birdFiltered()));birdRenderGrid(true)}}
+ chars.replaceChildren();
+ for(const {c,i} of list.slice(birdPage*BIRDS_PER_PAGE,(birdPage+1)*BIRDS_PER_PAGE)){
+  const skin=Number(PROG.equipped?.[c.id])||0,on=i===selected,card=birdPart('button',chars,undefined,'birdCard'+(on?' sel':''));card.type='button';card.dataset.i=String(i);card.dataset.rarity=String(SKIN_RARITY[skin]||0);card.setAttribute('aria-pressed',String(on));card.title=T(c.id+'_n');
+  const pic=birdPart('img',card);pic.alt='';pic.src=emojiSprite(c.e,128,false,skin).toDataURL();
+  if(skin)birdPart('span',card,'✦','birdCardRarity');birdPart('span',card,'✓','birdCardCheck');
+  birdPart('b',card,T(c.id+'_n'),'birdCardName');birdPart('small',card,(HPT[c.e]||100)+' HP','birdCardHp');card.onclick=()=>birdChoose(i);
+ }
+ const prev=$('birdPrev'),next=$('birdNext');prev.disabled=birdPage===0;next.disabled=birdPage>=pages-1;prev.setAttribute('aria-label',birdMenuText('Попередня сторінка','Предыдущая страница','Previous page'));next.setAttribute('aria-label',birdMenuText('Наступна сторінка','Следующая страница','Next page'));prev.onclick=()=>{if(birdPage>0){birdPage--;birdRenderGrid(true)}};next.onclick=()=>{if(birdPage<pages-1){birdPage++;birdRenderGrid(true)}};
+ setText($('birdPageLabel'),(birdPage+1)+' / '+pages);const dots=$('birdPageDots');dots.replaceChildren();for(let i=0;i<pages;i++){const dot=birdPart('button',dots,undefined,i===birdPage?'chosen':'');dot.type='button';dot.setAttribute('aria-label',String(i+1));dot.setAttribute('aria-pressed',String(i===birdPage));dot.onclick=()=>{if(i!==birdPage){birdPage=i;birdRenderGrid(true)}}}
+ const random=$('birdRandom');setText(random,'🎲 '+birdMenuText('Випадкова','Случайная','Random'));random.disabled=unlocked.length<2;random.onclick=()=>{const pool=unlocked.filter(v=>v.i!==selected);if(!pool.length)return;const v=pool[Math.floor(Math.random()*pool.length)];birdFilter='all';birdPage=Math.floor(unlocked.findIndex(x=>x.i===v.i)/BIRDS_PER_PAGE);birdChoose(v.i);birdRenderGrid(true)};
+ const unlock=$('birdUnlock');unlock.hidden=!!acct&&unlocked.length===CHARS.length;setText(unlock,!acct?'🔒 '+T('lockMore',{n:SHOP_IDS.length}):'🛒 '+birdMenuText('Відкрити більше пташок','Открыть больше птиц','Unlock more birds'));unlock.onclick=()=>acct?shopEnter():openAuth('reg','lockTip');
+ if(motion)birdAnim(chars,[{opacity:.65,translate:'0 4px'},{opacity:1,translate:'0 0'}],420);
+}
 function buildChars(){
-  chars.innerHTML='';
-  CHARS.forEach(function(c,i){
-    if(!owns(c.id))return;
-    var b=document.createElement('button');b.type='button';b.className='ch'+(i===selected?' on':'');
-    b.innerHTML='<span class="e"><img alt="" width="48" height="48" style="display:block" src="'+emojiSprite(c.e,96,false,(PROG.equipped||{})[c.id]).toDataURL()+'"></span><span class="n">'+T(c.id+'_n')+'</span>';
-    b.dataset.i=i;b.onclick=function(){selected=i;saveChar();[].forEach.call(chars.children,function(x){x.classList.toggle('on',x.dataset.i===String(i))});showDesc()};
-    chars.appendChild(b);
-  });
-  if(!acct){var lk=document.createElement('button');lk.type='button';lk.className='ch lock';lk.innerHTML='<span class="e" style="font-size:30px">🔒</span><span class="n"></span>';lk.lastChild.textContent=T('lockMore',{n:SHOP_IDS.length});lk.onclick=function(){openAuth('reg','lockTip')};chars.appendChild(lk)}
-  else if(PROG.owned.length<CHARS.length){var sb=document.createElement('button');sb.type='button';sb.className='ch';sb.innerHTML='<span class="e" style="font-size:30px">🛒</span><span class="n">'+T('shopBtn').replace(/^\S+\s*/,'')+'</span>';sb.onclick=shopEnter;chars.appendChild(sb)}
-  showDesc();
+ const unlocked=birdAvailable();if(!unlocked.length)return;
+ if(!CHARS[selected]||!owns(CHARS[selected].id)){selected=unlocked[0].i;saveChar()}
+ const id=CHARS[selected].id;if(!birdFiltered().length)birdFilter='all';
+ if(id!==birdSelectionSeen){if(birdPageFor(birdFiltered())<0)birdFilter='all';birdPage=Math.max(0,birdPageFor(birdFiltered()));birdSelectionSeen=id}
+ birdRenderGrid();showDesc();
 }
 function applyLang(){
   document.documentElement.lang=lang;

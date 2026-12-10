@@ -473,6 +473,30 @@ body.touch #abil{left:auto;right:calc(140px + env(safe-area-inset-right));bottom
 @media(max-width:560px){#shop .shopShell{padding:4px 10px 24px}.shopHeader{position:relative!important}.shopTop{margin-bottom:9px!important}.shopLogo{width:36px;height:36px;font-size:20px}.shopExit{padding:7px 10px}.shopTabs button{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;padding:6px 3px}.shopTabs button b{font-size:12px}.shopTabs button span{font-size:18px}.shopTabs button small{font-size:10px}.shopSectionHead{align-items:flex-start;gap:6px;margin-bottom:12px}.shopSectionHead h2{font-size:20px}.shopCount{padding:5px 7px;font-size:10px}.birdMarketLayout,.wardrobeLayout{grid-template-columns:1fr}.birdDetail,.skinFeature{position:static}.birdDetail{grid-row:1}.detailHero{height:118px}.detailHero img{width:118px;height:118px}.detailStats{margin:9px 0}#shop .shopgrid,#shop .skinrack{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}#shop .sc{min-height:94px}#shop .sc img{width:55px;height:55px}#shop .sc .q{height:55px}#shop .casegrid{grid-template-columns:1fr;gap:11px}.marketCase{display:grid;grid-template-columns:94px 1fr}.caseArt{height:100%;min-height:205px}.caseArt span{font-size:40px}.caseArt::before{width:58px;height:58px}.caseArt::after{width:75px;height:75px}.caseNumber{font-size:9px;left:7px;top:8px}.caseBody{padding:11px}.caseOdds{gap:5px;padding:3px 0}#shop .caseCount{flex-wrap:wrap;padding:10px}.caseCount>div:last-child{width:100%;display:grid;grid-template-columns:repeat(4,1fr)}.caseCount button{padding:8px}.skinDisplay img{width:100px}#shop .skinpick{min-height:117px}#shop .skinpick img{width:58px;height:58px}}
 @media(max-height:520px) and (min-width:561px){#shop .shopHeader,.birdDetail,.skinFeature{position:static}#shop .shopShell{padding-top:4px}.shopTop{margin-bottom:6px!important}}
 @media(prefers-reduced-motion:reduce){#shop *,#shop *::before,#shop *::after{animation:none!important;transition:none!important}}
+</style><style id="ui79Polish">
+#shop:not(.hidden) .shopShell{animation:shopOpen79 .32s cubic-bezier(.2,.8,.2,1) both}
+@keyframes shopOpen79{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.shopTabs button,.shopExit,.caseCount button,.skinFilters button,#shop .bird-picker select{transition:background .22s,border-color .22s,color .22s,transform .18s,box-shadow .22s}
+.shopTabs button.selected{box-shadow:inset 0 1px 0 #ffffff13,0 3px 8px #080b1a30}
+#shop .sc,#shop .skinpick,.marketCase{transition:transform .22s cubic-bezier(.2,.75,.25,1),border-color .22s,box-shadow .22s,background .22s,opacity .22s}
+#shop .skinpick:not(:disabled):hover,#shop .sc:hover{transform:translateY(-3px);box-shadow:0 8px 20px #070a164d}#shop .skinpick:not(:disabled):active,#shop .sc:active{transform:scale(.97)}
+#shop .skinpick img,#shop .sc img{transition:transform .27s cubic-bezier(.2,.8,.2,1),filter .25s}#shop .skinpick:not(:disabled):hover img{transform:scale(1.08) translateY(-2px)}
+#shop .caseArt span{transition:filter .25s}#shop .marketCase:hover .caseArt span{filter:drop-shadow(0 6px 14px var(--t,#b4a5f6))}
+#shop .caseBuy,#shop .birdDetail .go,.bestSkinBtn{transition:transform .18s,opacity .2s,background .22s,box-shadow .22s}#shop .caseBuy:not(:disabled):active,#shop .birdDetail .go:not(:disabled):active{transform:scale(.97)}
+#shopInfo.pop{animation:detail79 .28s cubic-bezier(.2,.8,.2,1) both}@keyframes detail79{from{opacity:.45;transform:translateY(5px) scale(.987)}to{opacity:1;transform:none}}
+#admBtn{width:44px;height:44px;border:1px solid #8d82c1;background:linear-gradient(145deg,#574977,#28243c);box-shadow:0 4px 15px #080a20aa;transition:transform .2s,background .2s}#admBtn:hover{transform:translateY(-2px)}
+#admP{position:fixed;left:12px;top:112px;width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 124px);box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden;padding:0;border:1px solid #67628f;background:linear-gradient(155deg,#28283e,#171d2d 70%);border-radius:18px;color:#eef0fa;font:13px system-ui,sans-serif;box-shadow:0 18px 55px #050811a8;animation:admOpen79 .24s cubic-bezier(.2,.8,.2,1) both}
+@keyframes admOpen79{from{opacity:0;transform:translateY(-6px) scale(.975)}to{opacity:1;transform:none}}
+#admP.hidden,#admP [hidden]{display:none!important}
+.admHeader{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px 14px 11px}.admBrand{display:flex;align-items:center;gap:10px;min-width:0}.admBrand>span{font-size:24px;display:grid;place-items:center;width:42px;height:42px;border-radius:11px;background:#4a4169;border:1px solid #8476b0}.admBrand small{display:block;font-size:9px;letter-spacing:.13em;color:#bbb3db;font-weight:800}.admBrand b{display:block;font-size:16px;line-height:1.3;margin-top:3px}
+#admP button{border:1px solid #4a526e;border-radius:9px;background:#30384d;color:#ecf0fa;font:650 12px system-ui;cursor:pointer;padding:9px 10px;transition:background .2s,transform .18s,border-color .2s,opacity .2s}#admP button:hover:not(:disabled){background:#414963;border-color:#8f87c1}#admP button:active:not(:disabled){transform:scale(.97)}#admP button:disabled{opacity:.48;cursor:default}#admP button:focus-visible,#admP input:focus-visible{outline:2px solid #b5a5f4;outline-offset:2px}#admP button.on{background:#244a40;border-color:#85c7a7;color:#d6ffeb}
+.admTabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:0 11px 10px;padding:4px;background:#151a29;border-radius:12px;border:1px solid #39415a}#admP .admTabs button{display:flex;flex-direction:column;align-items:center;gap:4px;background:transparent;border:1px solid transparent;padding:7px 3px;font-size:16px}#admP .admTabs button span{font-size:11px}#admP .admTabs button.selected{background:#494362;border-color:#8b7cb8;color:#f6f0ff}
+.admScroll{min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-color:#575d7d #1a2030;padding:0 12px 10px}.admScroll section:not([hidden]){animation:detail79 .22s ease-out both}.admCaption{color:#b6bed2;font-size:11px;margin:2px 1px 10px}.admStats{display:grid;grid-template-columns:1fr 1fr .7fr;gap:6px;margin-bottom:10px}.admStats>div{min-width:0;background:#181e2d;border:1px solid #3d465e;border-radius:10px;padding:9px}.admStats small{display:block;font-size:10px;color:#aab4cb}.admStats b{display:block;font-size:15px;color:#eed6a1;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;line-height:1.35;margin-top:4px}.admStats>div:nth-child(2) b{color:#c6b8f5}.admStats>div:nth-child(3) b{color:#bce4d1}
+.admSection{border:1px solid #39435b;background:#242b3c;border-radius:12px;padding:12px;margin-bottom:9px}#admP .admSection h4{font-size:14px;color:#e9e7f6;margin:0 0 10px}.admLabel{display:block;color:#c3cadd;font-size:11px;margin-bottom:5px}#admP input{box-sizing:border-box;width:100%;background:#151b2b;color:#f3f5fd;border:1px solid #505b76;border-radius:9px;padding:10px 11px;font-size:14px;transition:border-color .2s}.admQuick,.admActions{display:grid;gap:5px;margin-top:8px}.admQuick{grid-template-columns:repeat(4,minmax(0,1fr))}.admActions{grid-template-columns:1fr 1fr}#admP .admQuick button{font-size:11px;padding:6px 3px;background:#20283a}.admHelp{display:block;margin-top:8px;font-size:10px;color:#a9b4cb;line-height:1.4}
+#admP .admPositive{background:#24473f;border-color:#4b9477;color:#c5f4df}#admP .admNegative{background:#4a2938;border-color:#a26479;color:#ffd1d9}#admP .admPositive:hover:not(:disabled){background:#315e50}#admP .admNegative:hover:not(:disabled){background:#633749}#admP .ag{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:0}#admP #admBirds{grid-template-columns:repeat(5,minmax(0,1fr))}#admP #admBirds button{font-size:23px;padding:8px 3px}#admP .ar{gap:6px}#admP .ar button{flex-shrink:0}
+#admNote{margin:0;padding:10px 13px;min-height:16px;font-size:12px;color:#a7e0bf;background:#171d2c;border-top:1px solid #3d465d;overflow-wrap:anywhere}#admNote:empty::before{content:'Доступ лише власнику';color:#929db6}#admNote.bad{color:#ffb3be}
+@media(max-height:550px){#admP{top:58px;max-height:calc(100dvh - 70px)}#admP .admHeader{padding:8px 12px}.admBrand>span{width:34px;height:34px;font-size:19px}.admTabs{margin-bottom:6px}#admP .admTabs button{padding:4px 3px}}
+@media(prefers-reduced-motion:reduce){#admP,#admP *,#shop *,#shop .shopShell{animation:none!important;transition:none!important}}
 </style></head>
 <body>
 <canvas id="c"></canvas>
@@ -497,7 +521,7 @@ body.touch #abil{left:auto;right:calc(140px + env(safe-area-inset-right));bottom
   <button id="chatBtn" type="button" aria-label="Chat">💬</button>
 </div>
 <div id="underNote" class="hidden" role="dialog" aria-modal="true"><div class="underPaper"><small id="underNoteTitle"></small><p id="underNoteText"></p><button id="underNoteClose" type="button"></button></div></div><button id="underAction" class="hidden" type="button"></button><div id="joy"><div id="joyBase"><div id="joyKnob"></div></div></div>
-<div id="flightDock" class="hidden"><span class="dockVersion">UI 78</span><button id="restBtn" type="button" disabled data-key="R"></button><button id="fbtn" type="button" disabled data-key="E"></button><button id="abil" type="button" class="hidden"></button><button id="dash" aria-label="Dash" data-i="dash"></button></div>
+<div id="flightDock" class="hidden"><span class="dockVersion">UI 79</span><button id="restBtn" type="button" disabled data-key="R"></button><button id="fbtn" type="button" disabled data-key="E"></button><button id="abil" type="button" class="hidden"></button><button id="dash" aria-label="Dash" data-i="dash"></button></div>
 <button id="fsBtn" type="button" aria-label="Fullscreen">⛶</button>
 <button id="mus" type="button" aria-label="Music">🎵</button>
 <button id="pbtn" type="button" aria-label="Pause" style="visibility:hidden">⏸</button>
@@ -534,19 +558,27 @@ body.spec #joy{display:none!important}
 </style>
 
 <button id="admBtn" type="button" class="hidden" aria-label="Admin">🛠️</button>
-<div id="admP" class="hidden">
-  <div class="ah"><b>🛠️ Адмін панель</b><button type="button" id="admX">✕</button></div>
-  <h4>Акаунт</h4>
-  <div class="ag"><button data-a="unlock">🐦 Всі пташки</button><button data-a="coins" data-v="1000">💰 +1000</button><button data-a="coins" data-v="100000">💰 +100000</button><button data-a="xp" data-v="5000">⭐ +5000 XP</button><button data-a="reset">♻️ Скинути прогрес</button></div>
-  <h4>Моя пташка (в грі)</h4>
-  <div class="ag"><button data-g="god">🛡️ Безсмертя</button><button data-g="nocd">⏱️ Без перезарядки</button><button data-g="fast">⚡ Швидкість x2</button><button data-g="ghost">👻 Невидимість</button><button data-g="mass" data-v="100">⬡ XP 100</button><button data-g="mass" data-v="500">⬡ XP 500</button><button data-g="mass" data-v="20">⬡ XP 20</button><button data-g="tp">🎯 В центр</button><button data-g="heal">💚 Повне HP (бій)</button><button data-g="win">🏆 Виграти бій</button><button data-g="revive">🔁 Відродитись</button></div>
-  <div class="ag" id="admBirds"></div>
-  <h4>Веселощі для всіх (тільки онлайн)</h4>
-  <div class="ag"><button data-g="eggs">🥚 Дощ з яєць</button><button data-g="gift">🎁 Всім +15 XP</button><button data-g="freeze">🧊 Заморозити всіх</button><button data-g="turbo">🚀 Турбо всім</button><button data-g="shuffle">🌀 Перемішати</button><button data-g="quake">🌋 Землетрус</button><button data-g="party">🎉 Салют</button></div>
-  <h4>Сервер (тільки онлайн)</h4>
-  <div class="ag"><button data-g="restart">🔄 Перезапустити сервер</button></div>
-  <div class="ar"><input id="admMsg" maxlength="80" placeholder="Оголошення всім гравцям"><button type="button" id="admSend">📢</button></div>
-  <div id="admNote"></div>
+<div id="admP" class="hidden" aria-label="Адмін-панель">
+ <header class="admHeader"><div class="admBrand"><span>⚙️</span><div><small>BIRD GAME 3 · OWNER</small><b>Панель адміністратора</b></div></div><button type="button" id="admX" aria-label="Закрити">✕</button></header>
+ <nav class="admTabs" aria-label="Розділи адміністратора"><button type="button" data-at="account">💰<span>Акаунт</span></button><button type="button" data-at="bird">🐦<span>Пташка</span></button><button type="button" data-at="events">🎉<span>Події</span></button><button type="button" data-at="server">⚙️<span>Сервер</span></button></nav>
+ <div class="admScroll">
+ <section data-ap="account">
+  <div class="admCaption">Керування власним акаунтом</div>
+  <div class="admStats"><div><small>Монети</small><b id="admCoinsNow">0</b></div><div><small>Загальний XP</small><b id="admXpNow">0</b></div><div><small>Пташки</small><b id="admOwnedNow">0</b></div></div>
+  <div class="admSection"><h4>💰 Баланс монет</h4><label class="admLabel" for="admCoinsInput">Кількість монет</label><input id="admCoinsInput" inputmode="numeric" autocomplete="off" maxlength="10" value="1000" placeholder="Введи суму">
+   <div class="admQuick"><button type="button" data-fill="100" data-input="admCoinsInput">100</button><button type="button" data-fill="1000" data-input="admCoinsInput">1 000</button><button type="button" data-fill="10000" data-input="admCoinsInput">10 000</button><button type="button" data-fill="100000" data-input="admCoinsInput">100 000</button></div>
+   <div class="admActions"><button type="button" data-amount="coins" data-sign="1" class="admPositive">＋ Додати</button><button type="button" data-amount="coins" data-sign="-1" class="admNegative">− Списати</button></div><small class="admHelp">Від 1 до 1 000 000 000. Баланс не опускається нижче нуля.</small>
+  </div>
+  <div class="admSection"><h4>⭐ Досвід акаунта</h4><label class="admLabel" for="admXpInput">Кількість XP</label><input id="admXpInput" inputmode="numeric" autocomplete="off" maxlength="8" value="5000" placeholder="Введи XP"><div class="admActions"><button type="button" data-amount="xp" data-sign="1" class="admPositive">＋ Додати XP</button><button type="button" data-amount="xp" data-sign="-1" class="admNegative">− Списати XP</button></div><small class="admHelp">Загальний XP обмежено сервером до 10 000 000.</small></div>
+  <div class="admSection"><h4>Колекція та прогрес</h4><div class="ag"><button type="button" data-a="unlock">🐦 Відкрити всі пташки</button><button type="button" data-a="reset" class="admNegative">♻️ Скинути прогрес</button></div></div>
+ </section>
+ <section data-ap="bird" hidden><div class="admCaption">Керування своєю пташкою в поточній грі</div><div class="admSection"><h4>Здібності та режими</h4>
+ <div class="ag"><button type="button" data-g="god">🛡️ Безсмертя</button><button type="button" data-g="nocd">⏱️ Без перезарядки</button><button type="button" data-g="fast">⚡ Швидкість x2</button><button type="button" data-g="ghost">👻 Невидимість</button></div></div>
+ <div class="admSection"><h4>Дії в грі</h4><div class="ag"><button type="button" data-g="mass" data-v="100">⬡ XP 100</button><button type="button" data-g="mass" data-v="500">⬡ XP 500</button><button type="button" data-g="mass" data-v="20">⬡ XP 20</button><button type="button" data-g="tp">🎯 В центр</button><button type="button" data-g="heal">💚 Повне HP (бій)</button><button type="button" data-g="win">🏆 Виграти бій</button><button type="button" data-g="revive">🔁 Відродитись</button></div></div>
+ <div class="admSection"><h4>Змінити пташку</h4><div class="ag" id="admBirds"></div></div></section>
+ <section data-ap="events" hidden><div class="admCaption">Події для всіх гравців поточного онлайн-раунду</div><div class="admSection"><h4>🎉 Ігрові події</h4><div class="ag"><button type="button" data-g="eggs">🥚 Дощ з яєць</button><button type="button" data-g="gift">🎁 Всім +15 XP</button><button type="button" data-g="freeze">🧊 Заморозити всіх</button><button type="button" data-g="turbo">🚀 Турбо всім</button><button type="button" data-g="shuffle">🌀 Перемішати</button><button type="button" data-g="quake">🌋 Землетрус</button><button type="button" data-g="party">🎉 Салют</button></div></div></section>
+ <section data-ap="server" hidden><div class="admCaption">Керування поточним онлайн-сервером</div><div class="admSection"><h4>📢 Оголошення</h4><div class="ar"><input id="admMsg" maxlength="80" placeholder="Повідомлення всім гравцям"><button type="button" id="admSend">Надіслати</button></div></div><div class="admSection"><h4>Керування раундом</h4><div class="ag"><button type="button" data-g="restart" class="admNegative">🔄 Перезапустити сервер</button></div></div></section>
+ </div><footer id="admNote" role="status" aria-live="polite"></footer>
 </div>
 <div id="admAnn" class="hidden"></div>
 <div id="watchFight" class="hidden" aria-live="off"><div><b id="watchNameA"></b><div class="meter"><i id="watchHpA"></i></div></div><span id="watchVs">⚔</span><div><b id="watchNameB"></b><div class="meter"><i id="watchHpB"></i></div></div></div><div id="breath"></div>
@@ -569,7 +601,7 @@ body.spec #joy{display:none!important}
       <div class="langs" id="langs"><button data-l="en">EN</button><button data-l="uk">УК</button><button data-l="ru">РУ</button></div>
     </div>
     <div class="hero">
-      <span class="badge" data-i="badge"></span><span class="buildMark">UI 78</span>
+      <span class="badge" data-i="badge"></span><span class="buildMark">UI 79</span>
       <h1>BIRD<br><span>GAME 2D</span></h1>
       <p class="sub" data-i="sub"></p>
     </div>
@@ -920,7 +952,7 @@ function progHtml(){
   if(!acct)return '<span class="gn">🔒 '+T('guestNote')+'</span>';
   var i=lvInfo(PROG.xp);
   return '<span class="lv">'+T('lvShort')+' '+i.l+'</span><span class="xpb"><i style="width:'+Math.round(i.cur/i.need*100)+'%"></i></span><small>'+i.cur+'/'+i.need+' XP</small><span class="co">💰 '+PROG.coins+'</span>'}
-function renderProgs(){var h=progHtml();for(const id of ['menuProg','shopProg']){const el=$(id);if(el._html!==h){el._html=h;el.innerHTML=h}}}
+function renderProgs(){var h=progHtml();for(const id of ['menuProg','shopProg']){const el=$(id);if(el._html!==h){el._html=h;el.innerHTML=h}}if(!$('admP').classList.contains('hidden'))admRefresh()}
 function renderAcct(){
   var a=$('acc');a.innerHTML='';
   if(acct){
@@ -936,7 +968,7 @@ function renderAcct(){
   }
   $('nick').style.display=acct?'none':'';
   $('shopBtn').classList.toggle('lock',!acct);
-  renderProgs();buildChars();
+  renderProgs();buildChars();admShow();
 }
 function showMenuUI(){$('menu').classList.remove('hidden');renderAcct()}
 $('menuProg').onclick=function(){if(!acct)openAuth('reg')};
@@ -1088,7 +1120,7 @@ function skinPart(tag, parent, label) {
   parent.appendChild(el);
   return el;
 }
-function shopMutationBusy(){return caseBusy||buying||shopSyncing}
+function shopMutationBusy(){return caseBusy||buying||shopSyncing||adminBusy}
 function shopSkinCount(){return new Set((PROG.skins||[]).filter(IDSForSkin)).size}
 function shopLabels(){return {
  birds:caseText('Пташки','Птицы','Birds'),cases:caseText('Кейси','Кейсы','Cases'),skins:caseText('Гардероб','Гардероб','Wardrobe'),
@@ -1110,12 +1142,12 @@ function renderCloset() {
  if(shopTab==='cases'){
   shopSection(panel,labels.cases,caseText('Відкривай кейси та збирай нові скіни без повторів.','Открывай кейсы и собирай новые скины без повторов.','Open cases and collect new skins without duplicates.'),shopSkinCount()+' / '+ids.length*9);
   const controls=skinPart('div',panel);controls.className='caseCount';const cc=skinPart('div',controls);skinPart('b',cc,caseText('Кількість кейсів','Количество кейсов','Cases to open'));skinPart('small',cc,caseText('Одночасне відкриття','Одновременное открытие','Open together'));
-  const nums=skinPart('div',controls);for(const n of [1,5,10,20]){const b=skinPart('button',nums,'×'+n);b.type='button';b.classList.toggle('chosen',caseCount===n);b.setAttribute('aria-pressed',String(caseCount===n));b.disabled=busy;b.onclick=()=>{caseCount=n;renderCloset()}}
+  const nums=skinPart('div',controls);for(const n of [1,5,10,20]){const b=skinPart('button',nums,'×'+n);b.type='button';b.classList.toggle('chosen',caseCount===n);b.setAttribute('aria-pressed',String(caseCount===n));b.disabled=busy;b.onclick=()=>{if(caseCount===n)return;caseCount=n;renderCloset();shopMotion($('closet').querySelector('.casegrid'))}}
   const boxes=skinPart('div',panel);boxes.className='casegrid';
   const names=[caseText('Класичний','Классический','Classic'),caseText('Кришталевий','Кристальный','Crystal'),caseText('Королівський','Королевский','Royal')];
   CASES.forEach((box,i)=>{
    const pool=casePool(ids,skins,box),sum=pool.reduce((n,row)=>n+row.weight,0),left=caseAvailable(pool),cost=box.price*caseCount;
-   const card=skinPart('article',boxes);card.className='marketCase tier'+(i+1);
+   const card=skinPart('article',boxes);card.className='marketCase tier'+(i+1);card.style.setProperty('--enter-i',i);
    const art=skinPart('div',card);art.className='caseArt';const emblem=skinPart('span',art,['🎁','💎','👑'][i]);emblem.setAttribute('aria-hidden','true');
    const label=skinPart('small',art,feather(1)+' 0'+(i+1));label.className='caseNumber';
    const body=skinPart('div',card);body.className='caseBody';skinPart('h3',body,names[i]);skinPart('small',body,box.price+' 🪙 / '+feather(1));
@@ -1133,15 +1165,15 @@ function renderCloset() {
  sel.value=unlocked.some(c=>c.id===closetBird)?closetBird:unlocked.some(c=>c.id===CHARS[selected]?.id)?CHARS[selected].id:unlocked[0]?.id||'';closetBird=sel.value;sel.disabled=!unlocked.length;
  const wardrobe=skinPart('div',panel);wardrobe.className='wardrobeLayout';
  const feature=skinPart('aside',wardrobe);feature.className='skinFeature';const display=skinPart('div',feature);display.className='skinDisplay';const bestRow=skinPart('div',feature);bestRow.className='bestSkinRow';const bestBtn=skinPart('button',bestRow);bestBtn.type='button';bestBtn.className='bestSkinBtn';const bestHint=skinPart('small',bestRow);bestHint.className='bestSkinHint';bestHint.setAttribute('aria-live','polite');
- const list=skinPart('div',wardrobe);list.className='wardrobeList';const filters=skinPart('div',list);filters.className='skinFilters';for(const k of ['all','owned','legendary']){const b=skinPart('button',filters,labels[k]);b.type='button';b.classList.toggle('chosen',skinFilter===k);b.setAttribute('aria-pressed',String(skinFilter===k));b.onclick=()=>{skinFilter=k;renderCloset()}}
- const rack=skinPart('div',list);rack.className='skinrack';sel.onchange=()=>{closetBird=sel.value;renderCloset()};
+ const list=skinPart('div',wardrobe);list.className='wardrobeList';const filters=skinPart('div',list);filters.className='skinFilters';for(const k of ['all','owned','legendary']){const b=skinPart('button',filters,labels[k]);b.type='button';b.classList.toggle('chosen',skinFilter===k);b.setAttribute('aria-pressed',String(skinFilter===k));b.onclick=()=>{if(skinFilter===k)return;skinFilter=k;renderCloset();shopMotion($('closet').querySelector('.skinrack'))}}
+ const rack=skinPart('div',list);rack.className='skinrack';sel.onchange=()=>{closetBird=sel.value;renderCloset();shopMotion($('closet').querySelector('.wardrobeLayout'))};
  const c=unlocked.find(c=>c.id===sel.value);renderBestSkin(bestRow,c?.id);if(!c){skinPart('p',display,feather(13));return}
  const active=Number(equipped[c.id])||0,ownedCount=new Set(skins.filter(k=>k.startsWith(c.id+'/')&&IDSForSkin(k))).size;
  display.classList.add('tier'+SKIN_RARITY[active]);const img=skinPart('img',display);img.alt='';img.src=emojiSprite(c.e,192,false,active).toDataURL();skinPart('h3',display,T(c.id+'_n'));skinPart('b',display,skinName(active));skinPart('small',display,ownedCount+' / 9 · '+caseText('зібрано','собрано','collected'));const progress=skinPart('div',display);progress.className='collectionMeter';const fill=skinPart('i',progress);fill.style.width=(ownedCount/9*100)+'%';
  for(let tier=0;tier<=9;tier++){
   const has=!tier||skins.includes(c.id+'/'+tier),isActive=active===tier;
   if(skinFilter==='owned'&&!has||skinFilter==='legendary'&&SKIN_RARITY[tier]!==3)continue;
-  const btn=skinPart('button',rack);btn.type='button';btn.className='skinpick tier'+SKIN_RARITY[tier]+(isActive?' equipped':'')+(!has?' unowned':'');const pic=skinPart('img',btn);pic.alt='';pic.src=emojiSprite(c.e,128,false,tier).toDataURL();skinPart('strong',btn,skinName(tier));skinPart('small',btn,tier?skinRarity(tier):caseText('Базовий','Базовый','Original'));skinPart('b',btn,!has?'🔒':isActive?'✓ '+feather(10):feather(11));btn.disabled=busy||!has||isActive;btn.onclick=()=>changeSkin('/equip',{bird:c.id,tier});
+  const btn=skinPart('button',rack);btn.type='button';btn.className='skinpick tier'+SKIN_RARITY[tier]+(isActive?' equipped':'')+(!has?' unowned':'');btn.style.setProperty('--enter-i',Math.min(tier,7));const pic=skinPart('img',btn);pic.alt='';pic.src=emojiSprite(c.e,128,false,tier).toDataURL();skinPart('strong',btn,skinName(tier));skinPart('small',btn,tier?skinRarity(tier):caseText('Базовий','Базовый','Original'));skinPart('b',btn,!has?'🔒':isActive?'✓ '+feather(10):feather(11));btn.disabled=busy||!has||isActive;btn.onclick=()=>changeSkin('/equip',{bird:c.id,tier});
  }
  if(!rack.children.length)skinPart('p',rack,labels.empty)
 }
@@ -1162,8 +1194,9 @@ function changeSkin(path,data,fromMenu=false) {
     if(visit===shopVisit&&!$('shop').classList.contains('hidden')){if(drops.length===1)spinCase(drops[0].c,drops[0].tier,data.box,preview);else spinBatch(drops,data.box,preview,r.cost)}
   });
 }
+function shopMotion(el){if(!el||!el.animate||window.matchMedia('(prefers-reduced-motion:reduce)').matches)return;if(el._shopMotion)el._shopMotion.cancel();el._shopMotion=el.animate([{opacity:0,transform:'translateY(8px) scale(.993)'},{opacity:1,transform:'none'}],{duration:260,easing:'cubic-bezier(.2,.8,.2,1)'})}
 function setShopTab(tab){
- if(!['birds','cases','skins'].includes(tab))return;shopTab=tab;$('birdShelf').hidden=tab!=='birds';$('closet').hidden=tab==='birds';$('shopMsg').textContent='';updateShopNav();if(tab==='birds')shopBuild();else renderCloset();
+ if(!['birds','cases','skins'].includes(tab))return;const changed=tab!==shopTab;shopTab=tab;$('birdShelf').hidden=tab!=='birds';$('closet').hidden=tab==='birds';$('shopMsg').textContent='';updateShopNav();if(tab==='birds')shopBuild();else renderCloset();if(changed)shopMotion(tab==='birds'?$('birdShelf'):$('closet'));
 }
 function closetMode(open){setShopTab(open?'skins':'birds')}
 $('shopTabBirds').onclick=()=>setShopTab('birds');
@@ -1282,7 +1315,7 @@ function shopReveal(c,tier,box,rolled=false){
   if(tier){beep(180,.09,'triangle',.04);caseRewardSound(r,SKIN_RARITY[tier])}else caseNotes(r,[[0,523,.12,'triangle',.06],[110,659,.12,'triangle',.06],[220,784,.12,'triangle',.06],[340,1047,.3,'triangle',.07]]);
 }
 function shopMsg(t,bad){var m=$('shopMsg');m.textContent=t;m.className=bad?'bad':'good';clearTimeout(shopMsg.t);shopMsg.t=setTimeout(function(){m.textContent=''},2600)}
-function shopOpen(){shopSyncing=true;shopSel=-1;lastInfo=-2;$('menu').classList.add('hidden');$('shop').classList.remove('hidden');$('shop').scrollTop=0;setShopTab('birds');shopSync()}
+function shopOpen(){if(adminBusy){admNote('Зачекай завершення зміни акаунта.');return}shopSyncing=true;shopSel=-1;lastInfo=-2;$('menu').classList.add('hidden');$('shop').classList.remove('hidden');$('shop').scrollTop=0;setShopTab('birds');shopSync()}
 /* the server keeps the order: slots you can already see never move, the ? slots are shuffled on every visit */
 var shopVisit=0;
 function shopSync(){
@@ -2261,9 +2294,13 @@ function doAbility(){
   if(mode==='on'){if(onl&&onl.got){wsend({t:'ab'});beep(740,.12,'triangle',.05)}return}
   if(useAbility(player,birds))beep(740,.18,'triangle',.06);else say((ABL[lang]||ABL.en).no);
 }
-var admState={},admFxT=0,FXT={"ann":["","",""],"quake":["🌋 Earthquake!","🌋 Землетрус!","🌋 Землетрясение!"],"party":["🎉 Party!","🎉 Вечірка!","🎉 Вечеринка!"],"eggs":["🥚 Egg rain!","🥚 Дощ з яєць!","🥚 Дождь из яиц!"],"gift":["🎁 +15 XP for everyone","🎁 Усім +15 XP","🎁 Всем +15 XP"],"freeze":["🧊 Freeze!","🧊 Всі замерзли!","🧊 Все замёрзли!"],"turbo":["🚀 Turbo for everyone!","🚀 Турбо для всіх!","🚀 Турбо для всех!"],"shuffle":["🌀 Places shuffled!","🌀 Всіх перемішало!","🌀 Всех перемешало!"]};
+var adminBusy=false,admTab='account',admState={},admFxT=0,FXT={"ann":["","",""],"quake":["🌋 Earthquake!","🌋 Землетрус!","🌋 Землетрясение!"],"party":["🎉 Party!","🎉 Вечірка!","🎉 Вечеринка!"],"eggs":["🥚 Egg rain!","🥚 Дощ з яєць!","🥚 Дождь из яиц!"],"gift":["🎁 +15 XP for everyone","🎁 Усім +15 XP","🎁 Всем +15 XP"],"freeze":["🧊 Freeze!","🧊 Всі замерзли!","🧊 Все замёрзли!"],"turbo":["🚀 Turbo for everyone!","🚀 Турбо для всіх!","🚀 Турбо для всех!"],"shuffle":["🌀 Places shuffled!","🌀 Всіх перемішало!","🌀 Всех перемешало!"]};
 function isAdm(){return !!(acct&&acct.name.toLowerCase()===ADMIN_NAME)}
-function admNote(t){setText($('admNote'),t)}
+function admNote(t,bad=false){const el=$('admNote');setText(el,t);el.classList.toggle('bad',!!bad)}
+function admRefresh(){if(!isAdm())return;const fmt=n=>Math.max(0,Number(n)||0).toLocaleString('uk-UA');setText($('admCoinsNow'),fmt(PROG.coins));setText($('admXpNow'),fmt(PROG.xp));setText($('admOwnedNow'),PROG.owned.length+'/'+CHARS.length);for(const el of document.querySelectorAll('#admP [data-a],#admP [data-amount]'))el.disabled=!!(adminBusy||caseBusy||buying||shopSyncing)}
+function admSetTab(tab){if(!['account','bird','events','server'].includes(tab))return;admTab=tab;for(const el of document.querySelectorAll('#admP [data-at]')){const on=el.dataset.at===tab;el.classList.toggle('selected',on);el.setAttribute('aria-pressed',String(on))}for(const el of document.querySelectorAll('#admP [data-ap]'))el.hidden=el.dataset.ap!==tab;admRefresh();admMarks()}
+function admReadAmount(value,max){const s=String(value).trim();if(!/^\d+$/.test(s))return null;const n=Number(s);return Number.isSafeInteger(n)&&n>0&&n<=max?n:null}
+function admAmount(kind,sign){if(!isAdm()||shopMutationBusy())return;const max=kind==='coins'?1e9:kind==='xp'?1e7:0,n=admReadAmount($(kind==='coins'?'admCoinsInput':'admXpInput').value,max);if(n===null){admNote('Введи ціле число від 1 до '+max.toLocaleString('uk-UA')+'.',true);return}admAccount(kind,sign<0?-n:n)}
 function admMarks(){
   [].forEach.call(document.querySelectorAll('#admP [data-g]'),function(el){var c=el.getAttribute('data-g');
     if(c==='god'||c==='nocd'||c==='fast'||c==='ghost')el.classList.toggle('on',!!(mode==='on'?admState[c]:player&&player[c]))});
@@ -2277,11 +2314,21 @@ function admFx(m){
   chirp();
 }
 function admAccount(c,v){
-  if(c==='reset'&&!window.confirm('Скинути монети, XP і пташок цього акаунта?'))return;
-  api('/adm',{tok:TOK,c:c,v:v},function(r){
-    if(!r.ok){admNote('❌ Не вийшло');return}
-    setProg(r.prog);if(!owns(CHARS[selected].id))selected=0;renderAcct();admNote('✅ Готово');
-  });
+ if(!isAdm()||shopMutationBusy())return;
+ if(!['coins','xp','unlock','reset'].includes(c))return;
+ if((c==='coins'||c==='xp')&&(!Number.isSafeInteger(v)||!v||Math.abs(v)>(c==='coins'?1e9:1e7))){admNote('Некоректна кількість.',true);return}
+ if(c==='reset'&&!window.confirm('Скинути монети, XP, пташок та скіни цього акаунта?'))return;
+ const token=TOK,before=c==='coins'?PROG.coins:PROG.xp;adminBusy=true;admRefresh();admNote('Зберігаю…');
+ if(!$('shop').classList.contains('hidden'))shopBuild();renderBestSkin($('menuBestSkin'),CHARS[selected]?.id);
+ api('/adm',{tok:token,c,v},function(res){
+  adminBusy=false;admRefresh();
+  if(TOK!==token||!isAdm())return;
+  if(!res.ok){admNote('❌ Не вийшло: '+T('e_'+(res.err||'net')),true);if(!$('shop').classList.contains('hidden'))shopBuild();renderBestSkin($('menuBestSkin'),CHARS[selected]?.id);return}
+  setProg(res.prog);if(!owns(CHARS[selected].id))selected=0;renderAcct();
+  if(!$('shop').classList.contains('hidden'))shopBuild();admRefresh();
+  const after=c==='coins'?PROG.coins:PROG.xp,delta=after-before;
+  admNote(c==='coins'||c==='xp'?'✓ '+(delta>0?'+':'')+delta.toLocaleString('uk-UA')+(c==='coins'?' монет':' XP')+' · Збережено':'✓ Збережено');
+ });
 }
 function admGame(c,v){
   if(c==='restart'&&!window.confirm('Перезапустити сервер? Раунд почнеться заново для всіх гравців.'))return;
@@ -2293,16 +2340,19 @@ function admGame(c,v){
   admMarks();admNote('✅ Готово');
 }
 function admInit(){
-  $('admBtn').onclick=function(){$('admP').classList.toggle('hidden');admNote('');admMarks()};
+  $('admBtn').onclick=function(){if(!isAdm())return;const p=$('admP');p.classList.toggle('hidden');if(!p.classList.contains('hidden')){resetControls();admNote('');admSetTab(admTab)}};
   $('admX').onclick=function(){$('admP').classList.add('hidden')};
   $('admP').addEventListener('click',function(e){var el=e.target.closest('button');if(!el||!isAdm())return;
+    if(el.dataset.at){admSetTab(el.dataset.at);return}if(el.dataset.fill){$(el.dataset.input).value=el.dataset.fill;return}if(el.dataset.amount){admAmount(el.dataset.amount,Number(el.dataset.sign));return}
     var a=el.getAttribute('data-a'),g=el.getAttribute('data-g'),v=+el.getAttribute('data-v');
     if(a)admAccount(a,v);else if(g)admGame(g,v);el.blur()});
-  CHARS.forEach(function(c,i){var el=document.createElement('button');el.type='button';el.textContent=c.e;el.title=c.id;el.setAttribute('data-g','bird');el.setAttribute('data-v',i);$('admBirds').appendChild(el)});
+  CHARS.forEach(function(c,i){var el=document.createElement('button');el.type='button';el.textContent=c.e;el.title=T(c.id+'_n');el.setAttribute('aria-label',T(c.id+'_n'));el.setAttribute('data-g','bird');el.setAttribute('data-v',i);$('admBirds').appendChild(el)});
   var send=function(){var v=$('admMsg').value.trim();if(v&&isAdm()){admGame('ann',v);$('admMsg').value=''}};
   $('admSend').onclick=send;
   $('admMsg').addEventListener('keydown',function(e){e.stopPropagation();if(e.key==='Enter')send()});
   $('admMsg').addEventListener('keyup',function(e){e.stopPropagation()});
+  for(const id of ['admCoinsInput','admXpInput']){const el=$(id);el.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();admAmount(id==='admCoinsInput'?'coins':'xp',1)}});el.addEventListener('keyup',e=>e.stopPropagation());el.addEventListener('focus',resetControls)}
+  admSetTab('account');
 }
 function admShow(){var on=isAdm();$('admBtn').classList.toggle('hidden',!on);if(!on)$('admP').classList.add('hidden')}
 function abButton(){

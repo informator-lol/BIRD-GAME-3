@@ -441,7 +441,18 @@ body.touch #abil{left:auto;right:calc(140px + env(safe-area-inset-right));bottom
 .rollMarker{position:absolute;left:50%;top:0;bottom:0;width:3px;transform:translateX(-50%);background:#fbd888;box-shadow:0 0 10px #fbd888;z-index:2;pointer-events:none}
 .rollMarker::before{content:'';position:absolute;top:0;left:-6px;border-left:8px solid transparent;border-right:8px solid transparent;border-top:10px solid #fbd888}
 @media(prefers-reduced-motion:reduce){#shop *,#shop::before,#shop *::before,#shop *::after{animation:none!important;transition:none!important}}
-</style><style>body.underworld #hud,body.underworld #noticeStack,body.underworld #shelterInfo,body.underworld #flightDock,body.underworld #fight,body.underworld #chat,body.underworld #banner,body.underworld #fin,body.underworld #watchFight,body.underworld #spec,body.underworld #breath,body.underworld #breathTxt,body.underworld #mus,body.underworld #pbtn{visibility:hidden!important;pointer-events:none!important}#underAction{position:fixed;z-index:8;left:50%;bottom:9vh;transform:translateX(-50%);background:#17191ce8;color:#d3c9ae;border:1px solid #635c4c;border-radius:8px;padding:11px 16px;font:600 14px system-ui}body.underworld.touch #joyBase{opacity:.19}body.underworld.touch #joyBase.on{opacity:.55}</style><style>#underNote{position:fixed;inset:0;z-index:76;display:grid;place-items:center;background:#000b;padding:18px;backdrop-filter:blur(3px)}#underNote.hidden{display:none!important}.underPaper{width:min(440px,94vw);padding:28px 26px 22px;background:linear-gradient(135deg,#c0aa7c,#e0cda3 42%,#aa9266);color:#382c20;border:1px solid #796346;box-shadow:0 15px 60px #000b,inset 0 0 28px #6a4a3544;clip-path:polygon(1% 2%,24% 0,51% 2%,76% 0,99% 2%,100% 95%,85% 98%,64% 96%,43% 100%,20% 97%,0 99%)}.underPaper small{font:700 13px Georgia,serif;letter-spacing:.1em;text-transform:uppercase;color:#725839}.underPaper p{font:italic 19px/1.65 Georgia,serif;white-space:pre-wrap;margin:18px 0 24px}.underPaper button{background:#66533b;color:#fff0cd;border:0;padding:9px 15px;border-radius:4px;font:600 14px system-ui;cursor:pointer}</style><style>#mapVotePanel{position:fixed;inset:0;background:#0c1019d9;z-index:90;display:grid;place-items:center;padding:14px;backdrop-filter:blur(5px)}#mapVotePanel.hidden,#wingInjury.hidden{display:none!important}.mapVoteInner{width:min(620px,95vw);text-align:center;border:1px solid #626d80;border-radius:18px;background:#141b28;padding:24px;color:#e6eaf2;box-shadow:0 20px 80px #0009}.mapVoteInner h2{margin:0 0 7px;font-size:22px}.mapVoteInner p{color:#b3bfce;font-size:13px}.mapVoteChoices{display:grid;grid-template-columns:1fr 1fr;gap:12px}.mapVoteChoices button{display:flex;flex-direction:column;align-items:stretch;gap:9px;padding:9px;background:#202a38;color:white;border:2px solid #48566a;border-radius:12px;font:600 14px system-ui;cursor:pointer}.mapVoteChoices button.chosen{border-color:#efd9a1;background:#3b3b3e}.mapVoteChoices small{color:#c3cbd5}.mapPreview{height:100px;border-radius:7px;display:block;background-color:#809a65}.meadowPreview{background:radial-gradient(ellipse at 30% 65%,#629ca7 0 19%,transparent 20%),radial-gradient(circle at 75% 25%,#335c36 0 12%,transparent 13%),linear-gradient(30deg,#779758,#c0cf88)}.townPreview{background:repeating-linear-gradient(90deg,transparent 0 40px,#4b5051 41px 57px,transparent 58px 70px),repeating-linear-gradient(0deg,#77796f 0 28px,#43484a 29px 43px,#77796f 44px 68px);box-shadow:inset 0 0 18px #2229}#wingInjury{position:fixed;top:70px;left:50%;transform:translateX(-50%);z-index:9;background:#321c21d9;color:#f3c3bf;border:1px solid #946066;border-radius:9px;padding:8px 12px;font:600 12px system-ui;pointer-events:none}body.underworld #wingInjury{display:none!important}</style><style>.acts.six{grid-template-columns:repeat(6,1fr);width:min(810px,98vw)}#wingBlockBtn.hidden{display:none!important}body.touch .acts.six{display:block;width:270px}body.touch .acts button:nth-child(6){width:76px;height:76px;right:119px;bottom:209px;background-color:#52657f}body.touch .acts button:nth-child(6) b{font-size:11px!important}</style><style>.duelShield{height:4px;border-radius:4px;overflow:hidden;background:#85b6e329;margin-top:3px;opacity:0;transition:opacity .18s}.duelShield i{height:100%;display:block;background:linear-gradient(90deg,#76aaf4,#bce8ff);border-radius:4px;transition:width .25s ease,opacity .18s}.fside.r .duelShield i{margin-left:auto}.shieldLabel{font-size:11px;color:#addbff;font-weight:700;line-height:13px;min-height:13px;opacity:0;transition:opacity .2s}.fside.shieldOn .duelShield,.fside.shieldOn .shieldLabel{opacity:1}</style><style>.caseCount{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:12px 0;color:#dce6fa;font-weight:700}.caseCount>div{display:flex;gap:6px}.caseCount button,.batchClose{border:1px solid #7483a8;border-radius:8px;color:#e5eaff;background:#303b5c;padding:8px 13px;font-weight:700;cursor:pointer}.caseCount button.chosen{background:#6562ac;border-color:#c9c4ff}.batchPanel{width:min(960px,96vw);max-height:92vh;overflow:auto;box-sizing:border-box;padding:14px;background:#1a223a;border:1px solid #7f90b9;border-radius:18px;text-align:center;box-shadow:0 18px 60px #0009;color:#f3f1ff}.batchPanel h2{margin:0 0 6px}.batchPanel p{font-size:12px;color:#b5c3e3;margin:4px 0 12px}.batchGrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}.batchTile{border:2px solid var(--t,#8298ba);border-radius:9px;background:linear-gradient(#303d62,#1b233c);min-width:0;min-height:90px;display:flex;align-items:center;justify-content:center;flex-direction:column;padding:5px;gap:2px;overflow:hidden}.batchTile img{width:48px;height:48px;object-fit:contain}.batchTile .mysterySkin{font-size:32px;width:48px;height:48px;line-height:48px}.batchTile b,.batchTile small,.batchTile em{font-size:11px;line-height:1.15;overflow-wrap:anywhere}.batchTile em{color:var(--t);font-style:normal;font-size:10px}.batchTile.landed{animation:batchLand .38s cubic-bezier(.2,.8,.3,1) both;animation-delay:calc(var(--i)*12ms)}@keyframes batchLand{from{transform:scale(.82);opacity:.45}to{transform:scale(1);opacity:1}}.batchClose{margin-top:12px;min-width:130px}.batchClose:disabled{opacity:.4}.skinrack{grid-template-columns:repeat(auto-fit,minmax(105px,1fr))}@media(max-width:600px){.batchGrid{grid-template-columns:repeat(4,minmax(0,1fr))}.batchTile{min-height:74px}.batchTile img{width:36px;height:36px}}@media(prefers-reduced-motion:reduce){.batchTile.landed{animation:none}}</style></head>
+</style><style>body.underworld #hud,body.underworld #noticeStack,body.underworld #shelterInfo,body.underworld #flightDock,body.underworld #fight,body.underworld #chat,body.underworld #banner,body.underworld #fin,body.underworld #watchFight,body.underworld #spec,body.underworld #breath,body.underworld #breathTxt,body.underworld #mus,body.underworld #pbtn{visibility:hidden!important;pointer-events:none!important}#underAction{position:fixed;z-index:8;left:50%;bottom:9vh;transform:translateX(-50%);background:#17191ce8;color:#d3c9ae;border:1px solid #635c4c;border-radius:8px;padding:11px 16px;font:600 14px system-ui}body.underworld.touch #joyBase{opacity:.19}body.underworld.touch #joyBase.on{opacity:.55}</style><style>#underNote{position:fixed;inset:0;z-index:76;display:grid;place-items:center;background:#000b;padding:18px;backdrop-filter:blur(3px)}#underNote.hidden{display:none!important}.underPaper{width:min(440px,94vw);padding:28px 26px 22px;background:linear-gradient(135deg,#c0aa7c,#e0cda3 42%,#aa9266);color:#382c20;border:1px solid #796346;box-shadow:0 15px 60px #000b,inset 0 0 28px #6a4a3544;clip-path:polygon(1% 2%,24% 0,51% 2%,76% 0,99% 2%,100% 95%,85% 98%,64% 96%,43% 100%,20% 97%,0 99%)}.underPaper small{font:700 13px Georgia,serif;letter-spacing:.1em;text-transform:uppercase;color:#725839}.underPaper p{font:italic 19px/1.65 Georgia,serif;white-space:pre-wrap;margin:18px 0 24px}.underPaper button{background:#66533b;color:#fff0cd;border:0;padding:9px 15px;border-radius:4px;font:600 14px system-ui;cursor:pointer}</style><style>#mapVotePanel{position:fixed;inset:0;background:#0c1019d9;z-index:90;display:grid;place-items:center;padding:14px;backdrop-filter:blur(5px)}#mapVotePanel.hidden,#wingInjury.hidden{display:none!important}.mapVoteInner{width:min(620px,95vw);text-align:center;border:1px solid #626d80;border-radius:18px;background:#141b28;padding:24px;color:#e6eaf2;box-shadow:0 20px 80px #0009}.mapVoteInner h2{margin:0 0 7px;font-size:22px}.mapVoteInner p{color:#b3bfce;font-size:13px}.mapVoteChoices{display:grid;grid-template-columns:1fr 1fr;gap:12px}.mapVoteChoices button{display:flex;flex-direction:column;align-items:stretch;gap:9px;padding:9px;background:#202a38;color:white;border:2px solid #48566a;border-radius:12px;font:600 14px system-ui;cursor:pointer}.mapVoteChoices button.chosen{border-color:#efd9a1;background:#3b3b3e}.mapVoteChoices small{color:#c3cbd5}.mapPreview{height:100px;border-radius:7px;display:block;background-color:#809a65}.meadowPreview{background:radial-gradient(ellipse at 30% 65%,#629ca7 0 19%,transparent 20%),radial-gradient(circle at 75% 25%,#335c36 0 12%,transparent 13%),linear-gradient(30deg,#779758,#c0cf88)}.townPreview{background:repeating-linear-gradient(90deg,transparent 0 40px,#4b5051 41px 57px,transparent 58px 70px),repeating-linear-gradient(0deg,#77796f 0 28px,#43484a 29px 43px,#77796f 44px 68px);box-shadow:inset 0 0 18px #2229}#wingInjury{position:fixed;top:70px;left:50%;transform:translateX(-50%);z-index:9;background:#321c21d9;color:#f3c3bf;border:1px solid #946066;border-radius:9px;padding:8px 12px;font:600 12px system-ui;pointer-events:none}body.underworld #wingInjury{display:none!important}</style><style>.acts.six{grid-template-columns:repeat(6,1fr);width:min(810px,98vw)}#wingBlockBtn.hidden{display:none!important}body.touch .acts.six{display:block;width:270px}body.touch .acts button:nth-child(6){width:76px;height:76px;right:119px;bottom:209px;background-color:#52657f}body.touch .acts button:nth-child(6) b{font-size:11px!important}</style><style>.duelShield{height:4px;border-radius:4px;overflow:hidden;background:#85b6e329;margin-top:3px;opacity:0;transition:opacity .18s}.duelShield i{height:100%;display:block;background:linear-gradient(90deg,#76aaf4,#bce8ff);border-radius:4px;transition:width .25s ease,opacity .18s}.fside.r .duelShield i{margin-left:auto}.shieldLabel{font-size:11px;color:#addbff;font-weight:700;line-height:13px;min-height:13px;opacity:0;transition:opacity .2s}.fside.shieldOn .duelShield,.fside.shieldOn .shieldLabel{opacity:1}</style><style>.caseCount{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:12px 0;color:#dce6fa;font-weight:700}.caseCount>div{display:flex;gap:6px}.caseCount button,.batchClose{border:1px solid #7483a8;border-radius:8px;color:#e5eaff;background:#303b5c;padding:8px 13px;font-weight:700;cursor:pointer}.caseCount button.chosen{background:#6562ac;border-color:#c9c4ff}.batchPanel{width:min(960px,96vw);max-height:92vh;overflow:auto;box-sizing:border-box;padding:14px;background:#1a223a;border:1px solid #7f90b9;border-radius:18px;text-align:center;box-shadow:0 18px 60px #0009;color:#f3f1ff}.batchPanel h2{margin:0 0 6px}.batchPanel p{font-size:12px;color:#b5c3e3;margin:4px 0 12px}.batchGrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}.batchTile{border:2px solid var(--t,#8298ba);border-radius:9px;background:linear-gradient(#303d62,#1b233c);min-width:0;min-height:90px;display:flex;align-items:center;justify-content:center;flex-direction:column;padding:5px;gap:2px;overflow:hidden}.batchTile img{width:48px;height:48px;object-fit:contain}.batchTile .mysterySkin{font-size:32px;width:48px;height:48px;line-height:48px}.batchTile b,.batchTile small,.batchTile em{font-size:11px;line-height:1.15;overflow-wrap:anywhere}.batchTile em{color:var(--t);font-style:normal;font-size:10px}.batchTile.landed{animation:batchLand .38s cubic-bezier(.2,.8,.3,1) both;animation-delay:calc(var(--i)*12ms)}@keyframes batchLand{from{transform:scale(.82);opacity:.45}to{transform:scale(1);opacity:1}}.batchClose{margin-top:12px;min-width:130px}.batchClose:disabled{opacity:.4}.skinrack{grid-template-columns:repeat(auto-fit,minmax(105px,1fr))}@media(max-width:600px){.batchGrid{grid-template-columns:repeat(4,minmax(0,1fr))}.batchTile{min-height:74px}.batchTile img{width:36px;height:36px}}@media(prefers-reduced-motion:reduce){.batchTile.landed{animation:none}}</style><style>
+.bestSkinRow{display:flex;flex-direction:column;gap:4px;align-items:center;margin:5px 0 10px;text-align:center}
+.bestSkinRow[hidden]{display:none!important}
+.bestSkinBtn{font:700 12px system-ui,sans-serif;padding:9px 14px;border:1px solid #8190b1;border-radius:10px;background:linear-gradient(135deg,#38465f,#252e43);color:#f0f2fa;cursor:pointer;transition:transform .18s,background .18s,opacity .18s;max-width:100%}
+.bestSkinBtn:not(:disabled):hover{transform:translateY(-1px);background:linear-gradient(135deg,#4d5d7d,#313d56)}
+.bestSkinBtn:not(:disabled):active{transform:scale(.97)}
+.bestSkinBtn:disabled{opacity:.53;cursor:default}
+.bestSkinHint{font-size:11px;color:#b6c4d7;line-height:1.3}
+.bestSkinRow[data-rarity="2"] .bestSkinHint{color:#acbafa}
+.bestSkinRow[data-rarity="3"] .bestSkinHint{color:#eac88c}
+.bestSkinRow[data-rarity="3"] .bestSkinBtn:not(:disabled){border-color:#c6a468}
+</style></head>
 <body>
 <canvas id="c"></canvas>
 
@@ -465,7 +476,7 @@ body.touch #abil{left:auto;right:calc(140px + env(safe-area-inset-right));bottom
   <button id="chatBtn" type="button" aria-label="Chat">💬</button>
 </div>
 <div id="underNote" class="hidden" role="dialog" aria-modal="true"><div class="underPaper"><small id="underNoteTitle"></small><p id="underNoteText"></p><button id="underNoteClose" type="button"></button></div></div><button id="underAction" class="hidden" type="button"></button><div id="joy"><div id="joyBase"><div id="joyKnob"></div></div></div>
-<div id="flightDock" class="hidden"><span class="dockVersion">UI 76</span><button id="restBtn" type="button" disabled data-key="R"></button><button id="fbtn" type="button" disabled data-key="E"></button><button id="abil" type="button" class="hidden"></button><button id="dash" aria-label="Dash" data-i="dash"></button></div>
+<div id="flightDock" class="hidden"><span class="dockVersion">UI 77</span><button id="restBtn" type="button" disabled data-key="R"></button><button id="fbtn" type="button" disabled data-key="E"></button><button id="abil" type="button" class="hidden"></button><button id="dash" aria-label="Dash" data-i="dash"></button></div>
 <button id="fsBtn" type="button" aria-label="Fullscreen">⛶</button>
 <button id="mus" type="button" aria-label="Music">🎵</button>
 <button id="pbtn" type="button" aria-label="Pause" style="visibility:hidden">⏸</button>
@@ -537,7 +548,7 @@ body.spec #joy{display:none!important}
       <div class="langs" id="langs"><button data-l="en">EN</button><button data-l="uk">УК</button><button data-l="ru">РУ</button></div>
     </div>
     <div class="hero">
-      <span class="badge" data-i="badge"></span><span class="buildMark">UI 76</span>
+      <span class="badge" data-i="badge"></span><span class="buildMark">UI 77</span>
       <h1>BIRD<br><span>GAME 2D</span></h1>
       <p class="sub" data-i="sub"></p>
     </div>
@@ -545,6 +556,7 @@ body.spec #joy{display:none!important}
       <div class="prog" id="menuProg"></div>
       <div class="chars" id="chars"></div>
       <div class="cdesc" id="charDesc"></div>
+      <div class="bestSkinRow" id="menuBestSkin" hidden><button type="button" class="bestSkinBtn"></button><small class="bestSkinHint" aria-live="polite"></small></div>
       <input class="name" id="nick" maxlength="14" data-ph="nick">
       <button class="go" id="play" data-i="play"></button>
       <div id="menuNote" style="color:#ff9fb0;font-weight:700;font-size:13px;margin-top:10px;text-align:center"></div>
@@ -830,7 +842,7 @@ var ABL={"en":{"btn":"Ability","pas":"Passive","no":"Nobody close enough","n":["
 for(const [l,n,a,p] of [['uk','Чорний порив','4 с прискорення та захисту від вітру','Без додаткової пасивки'],['ru','Чёрный порыв','4 с ускорения и защиты от ветра','Без дополнительной пассивки'],['en','Black gust','4s speed boost and wind protection','No additional passive']]){ABL[l].n.push(n);ABL[l].a.push(a);ABL[l].p.push(p)}ABE.push('🐦‍⬛');ABICO.push('🪶');
 function duelAbText(e){const A=DUEL_AB[e],t=A&&DUEL_AB_TEXT[A.n],i=lang==='uk'?4:lang==='ru'?5:6;return t?t[3]+' '+t[i]+' · '+t[i+3]+' ('+A.cd+'s)':''}
 function abText(e){var l=ABL[lang]||ABL.en,i=ABE.indexOf(e);return i<0?'':'F · '+ABICO[i]+' '+l.n[i]+': '+l.a[i]+' ('+ABIL[e].cd+'s). '+l.pas+': '+l.p[i]+'.'}
-function showDesc(){var c=CHARS[selected];$('charDesc').innerHTML='<b></b> — <span></span>';$('charDesc').firstChild.textContent=c.e+' '+T(c.id+'_n');$('charDesc').lastChild.textContent=T(c.id+'_d')+' ❤️ '+HPT[c.e]+' ⚔️ '+Math.round(ATK[c.e]*100);var ad=document.createElement('div');ad.className='abd';ad.textContent=abText(c.e)+(DUEL_AB[c.e]?' · R (⚔️) '+duelAbText(c.e):'');$('charDesc').appendChild(ad)}
+function showDesc(){var c=CHARS[selected];$('charDesc').innerHTML='<b></b> — <span></span>';$('charDesc').firstChild.textContent=c.e+' '+T(c.id+'_n');$('charDesc').lastChild.textContent=T(c.id+'_d')+' ❤️ '+HPT[c.e]+' ⚔️ '+Math.round(ATK[c.e]*100);var ad=document.createElement('div');ad.className='abd';ad.textContent=abText(c.e)+(DUEL_AB[c.e]?' · R (⚔️) '+duelAbText(c.e):'');$('charDesc').appendChild(ad);renderBestSkin($('menuBestSkin'),c.id)}
 function saveChar(){try{localStorage.setItem('bg3char',CHARS[selected].id)}catch(e){}}
 /* ---- accounts + progress. A guest flies only the GUEST_IDS birds and earns nothing. An account lives on the server: coins, XP and birds can only change there ---- */
 var GUEST_IDS=['pigeon','hummer','duck'];
@@ -1024,6 +1036,24 @@ const SKIN_PALETTES=[null,['#197f76','#a5ffd3'],['#383799','#db79ff','#4af4e0'],
 function skinName(id){return id<=3?feather(3+id):(SKIN_NAMES[id]||[])[lang==='uk'?0:lang==='ru'?1:2]||'Skin'}
 function skinRarity(id){return feather(6+(SKIN_RARITY[id]||1))}
 function caseText(uk,ru,en){return lang==='uk'?uk:lang==='ru'?ru:en}
+// Highest owned rarity; preserve an equipped skin on a rarity tie.
+function bestOwnedSkin(id,skins,equipped){
+  let best=0;
+  for(let n=1;n<SKIN_RARITY.length;n++)if(skins.includes(id+'/'+n)&&(SKIN_RARITY[n]>SKIN_RARITY[best]||SKIN_RARITY[n]===SKIN_RARITY[best]&&n>best))best=n;
+  const active=Number(equipped[id])||0;
+  if(active>0&&active<SKIN_RARITY.length&&skins.includes(id+'/'+active)&&SKIN_RARITY[active]===SKIN_RARITY[best])return active;
+  return best;
+}
+function renderBestSkin(row,id){
+  if(!row)return;const btn=row.querySelector('button'),hint=row.querySelector('small');
+  row.hidden=!acct||!id||!owns(id);if(row.hidden)return;
+  const n=bestOwnedSkin(id,PROG.skins||[],PROG.equipped||{}),active=Number(PROG.equipped?.[id])||0,ready=n>0&&n!==active;
+  btn.textContent=caseText('✨ Екіпірувати найкращий скін','✨ Экипировать лучший скин','✨ Equip best skin');
+  btn.disabled=caseBusy||!ready;
+  hint.textContent=!n?caseText('Ще немає скінів для цієї пташки','Пока нет скинов для этой птицы','No skins owned for this bird yet'): (n===active?'✓ '+caseText('Найкращий вже екіпіровано','Лучший уже экипирован','Best already equipped')+' · ':'')+skinName(n)+' · '+skinRarity(n);
+  row.dataset.rarity=String(SKIN_RARITY[n]);
+  btn.onclick=()=>{if(!acct||!owns(id)||caseBusy)return;const best=bestOwnedSkin(id,PROG.skins||[],PROG.equipped||{});if(!best||best===(Number(PROG.equipped?.[id])||0))return;changeSkin('/equip',{bird:id,tier:best},row.id==='menuBestSkin');};
+}
 function IDSForSkin(k){const [id,n]=String(k).split('/');return CHARS.some(c=>c.id===id)&&Number.isInteger(+n)&&+n>=1&&+n<=9}
 function caseChoices(pool){return (pool||[]).flatMap(row=>row.items.map(k=>{const [id,skin]=k.split('/');return {c:CHARS.find(c=>c.id===id),tier:+skin}})).filter(x=>x.c)}
 let closetBird = '', caseBusy = false,caseCount=1;
@@ -1063,6 +1093,7 @@ function renderCloset() {
   unlocked.forEach(c=>{const opt=skinPart('option',sel,c.e+' '+T(c.id+'_n'));opt.value=c.id;});
   sel.value=unlocked.some(c=>c.id===closetBird)?closetBird:unlocked.some(c=>c.id===CHARS[selected]?.id)?CHARS[selected].id:unlocked[0]?.id||'';
   closetBird=sel.value;sel.disabled=!unlocked.length;
+  const bestRow=skinPart('div',panel);bestRow.className='bestSkinRow';const bestBtn=skinPart('button',bestRow);bestBtn.type='button';bestBtn.className='bestSkinBtn';const bestHint=skinPart('small',bestRow);bestHint.className='bestSkinHint';bestHint.setAttribute('aria-live','polite');
   const rack=skinPart('div',panel);
   rack.className='skinrack';
   const hint=skinPart('p',panel,feather(13));
@@ -1071,6 +1102,7 @@ function renderCloset() {
   function renderRack(){
     rack.replaceChildren();
     const c=unlocked.find(c=>c.id===sel.value);
+    renderBestSkin(bestRow,c?.id);
     if(!c){hint.hidden=false;return}
     for(let tier=0;tier<=9;tier++){
       const has=!tier || skins.includes(c.id+'/'+tier), active=(equipped[c.id]||0)===tier;
@@ -1085,18 +1117,18 @@ function renderCloset() {
     hint.hidden=owns(c.id);
   }
 }
-function changeSkin(path,data) {
+function changeSkin(path,data,fromMenu=false) {
   if(caseBusy)return;
   if(path==='/case')beep(320,.075,'triangle',.035); // unlock Web Audio on the actual purchase gesture
-  caseBusy=true;renderCloset();$('closetBack').disabled=true;
+  caseBusy=true;renderBestSkin($('menuBestSkin'),CHARS[selected]?.id);renderCloset();$('closetBack').disabled=true;
   const token=TOK,visit=shopVisit,preview=path==='/case'?casePool(CHARS.map(c=>c.id),PROG.skins||[],CASES[data.box]):null;
   api(path,Object.assign({tok:token},data),r=>{
     caseBusy=false;$('closetBack').disabled=false;
-    if(TOK!==token)return;
-    if(!r.ok){renderCloset();shopMsg(r.err==='coins'?T('shopNoCoins',{p:CASES[data.box].price*(data.count||1)}):r.err==='complete'?feather(14):T('e_'+(r.err||'net')),true);return;}
-    setProg(r.prog);
+    if(TOK!==token){renderBestSkin($('menuBestSkin'),CHARS[selected]?.id);renderCloset();return;}
+    if(!r.ok){renderBestSkin($('menuBestSkin'),CHARS[selected]?.id);renderCloset();const msg=r.err==='coins'&&path==='/case'?T('shopNoCoins',{p:CASES[data.box].price*(data.count||1)}):r.err==='complete'?feather(14):T('e_'+(r.err||'net'));if(fromMenu)$('menuNote').textContent=msg;else shopMsg(msg,true);return;}
+    setProg(r.prog);if(fromMenu)$('menuNote').textContent='';
     if(r.drop&&owns(r.drop.split('/')[0]))closetBird=r.drop.split('/')[0];
-    renderProgs();renderCloset();
+    renderProgs();renderCloset();if(path==='/equip')buildChars();else renderBestSkin($('menuBestSkin'),CHARS[selected]?.id);
     const drops=(r.drops||[r.drop]).filter(Boolean).map(k=>{const [id,n]=k.split('/');return {c:CHARS.find(x=>x.id===id),tier:+n}}).filter(x=>x.c);
     if(!drops.length)return;
     if(visit===shopVisit&&!$('shop').classList.contains('hidden')){if(drops.length===1)spinCase(drops[0].c,drops[0].tier,data.box,preview);else spinBatch(drops,data.box,preview,r.cost)}

@@ -1180,10 +1180,10 @@ function renderCloset() {
 function changeSkin(path,data,fromMenu=false) {
   if(shopMutationBusy())return;
   if(path==='/case')beep(320,.075,'triangle',.035); // unlock Web Audio on the actual purchase gesture
-  caseBusy=true;renderBestSkin($('menuBestSkin'),CHARS[selected]?.id);renderCloset();shopInfo();
+  caseBusy=true;admRefresh();renderBestSkin($('menuBestSkin'),CHARS[selected]?.id);renderCloset();shopInfo();
   const token=TOK,visit=shopVisit,preview=path==='/case'?casePool(CHARS.map(c=>c.id),PROG.skins||[],CASES[data.box]):null;
   api(path,Object.assign({tok:token},data),r=>{
-    caseBusy=false;shopInfo();
+    caseBusy=false;admRefresh();shopInfo();
     if(TOK!==token){renderBestSkin($('menuBestSkin'),CHARS[selected]?.id);renderCloset();return;}
     if(!r.ok){renderBestSkin($('menuBestSkin'),CHARS[selected]?.id);renderCloset();const msg=r.err==='coins'&&path==='/case'?T('shopNoCoins',{p:CASES[data.box].price*(data.count||1)}):r.err==='complete'?feather(14):T('e_'+(r.err||'net'));if(fromMenu)$('menuNote').textContent=msg;else shopMsg(msg,true);return;}
     setProg(r.prog);if(fromMenu)$('menuNote').textContent='';
@@ -1194,7 +1194,7 @@ function changeSkin(path,data,fromMenu=false) {
     if(visit===shopVisit&&!$('shop').classList.contains('hidden')){if(drops.length===1)spinCase(drops[0].c,drops[0].tier,data.box,preview);else spinBatch(drops,data.box,preview,r.cost)}
   });
 }
-function shopMotion(el){if(!el||!el.animate||window.matchMedia('(prefers-reduced-motion:reduce)').matches)return;if(el._shopMotion)el._shopMotion.cancel();el._shopMotion=el.animate([{opacity:0,transform:'translateY(8px) scale(.993)'},{opacity:1,transform:'none'}],{duration:260,easing:'cubic-bezier(.2,.8,.2,1)'})}
+function shopMotion(el){if(!el||!el.animate||window.matchMedia('(prefers-reduced-motion:reduce)').matches)return;if(el._shopMotion)el._shopMotion.cancel();el._shopMotion=el.animate([{opacity:.35,transform:'translateY(7px) scale(.993)'},{opacity:1,transform:'none'}],{duration:260,easing:'cubic-bezier(.2,.8,.2,1)'});for(const [i,card] of Array.from(el.querySelectorAll('.sc,.marketCase,.skinpick')).entries()){if(card._shopMotion)card._shopMotion.cancel();card._shopMotion=card.animate([{opacity:.5,translate:'0 8px'},{opacity:1,translate:'0 0'}],{duration:240,delay:Math.min(i,7)*24,easing:'cubic-bezier(.2,.8,.2,1)'})}}
 function setShopTab(tab){
  if(!['birds','cases','skins'].includes(tab))return;const changed=tab!==shopTab;shopTab=tab;$('birdShelf').hidden=tab!=='birds';$('closet').hidden=tab==='birds';$('shopMsg').textContent='';updateShopNav();if(tab==='birds')shopBuild();else renderCloset();if(changed)shopMotion(tab==='birds'?$('birdShelf'):$('closet'));
 }
@@ -1246,9 +1246,9 @@ function shopBuyNow(){
   if(shopSel<0||shopMutationBusy()||shopTier(shopSel)!=='full')return;var id=PROG.order[shopSel];if(owns(id))return;var p=shopPrice(id);
   var shakeBtn=function(){var sb2=$('shopBuy');sb2.classList.remove('shake');void sb2.offsetWidth;sb2.classList.add('shake');beep(160,.2,'sawtooth',.05)};
   if(PROG.coins<p){shopMsg(T('shopNoCoins',{p:p}),true);shakeBtn();return}
-  buying=true;shopInfo();const visit=shopVisit,token=TOK;
+  buying=true;admRefresh();shopInfo();const visit=shopVisit,token=TOK;
   api('/buy',{tok:TOK,id:id},function(r){
-    buying=false;if(token!==TOK){shopBuild();return}shopInfo();
+    buying=false;admRefresh();if(token!==TOK){shopBuild();return}shopInfo();
     if(!r.ok){
       if(r.err==='auth'){clearAcct();shopClose();$('menuNote').textContent=T('e_auth');return}
       shopMsg(r.err==='coins'?T('shopNoCoins',{p:p}):T('e_'+(r.err||'net')),true);shakeBtn();return}
@@ -1315,20 +1315,20 @@ function shopReveal(c,tier,box,rolled=false){
   if(tier){beep(180,.09,'triangle',.04);caseRewardSound(r,SKIN_RARITY[tier])}else caseNotes(r,[[0,523,.12,'triangle',.06],[110,659,.12,'triangle',.06],[220,784,.12,'triangle',.06],[340,1047,.3,'triangle',.07]]);
 }
 function shopMsg(t,bad){var m=$('shopMsg');m.textContent=t;m.className=bad?'bad':'good';clearTimeout(shopMsg.t);shopMsg.t=setTimeout(function(){m.textContent=''},2600)}
-function shopOpen(){if(adminBusy){admNote('Зачекай завершення зміни акаунта.');return}shopSyncing=true;shopSel=-1;lastInfo=-2;$('menu').classList.add('hidden');$('shop').classList.remove('hidden');$('shop').scrollTop=0;setShopTab('birds');shopSync()}
+function shopOpen(){if(adminBusy){admNote('Зачекай завершення зміни акаунта.');return}shopSyncing=true;admRefresh();shopSel=-1;lastInfo=-2;$('menu').classList.add('hidden');$('shop').classList.remove('hidden');$('shop').scrollTop=0;setShopTab('birds');shopSync()}
 /* the server keeps the order: slots you can already see never move, the ? slots are shuffled on every visit */
 var shopVisit=0;
 function shopSync(){
   var visit=++shopVisit,token=TOK;
   api('/shop',{tok:TOK},function(r){
     if(visit!==shopVisit||token!==TOK||$('shop').classList.contains('hidden'))return;
-    shopSyncing=false;
+    shopSyncing=false;admRefresh();
     if(r.ok&&Array.isArray(r.order)){var picked=PROG.order[shopSel];if(r.prog)setProg(r.prog);PROG.order=r.order.slice();shopSel=PROG.order.indexOf(picked);shopBuild()}
     else if(r.err==='auth'){clearAcct();shopClose();$('menuNote').textContent=T('e_auth')}
     else {if(PROG.order.length!==SHOP_IDS.length)PROG.order=shuffled(SHOP_IDS);shopBuild()}
   });
 }
-function shopClose(){++shopVisit;shopSyncing=false;const rev=$('reveal');stopCaseAudio(rev);if(rev._roll){rev._roll.cancel();rev._roll=null;}clearTimeout(rev._t);clearTimeout(rev._fadeT);rev.classList.add('hidden');rev.classList.remove('closing');rev.innerHTML='';$('shop').classList.add('hidden');showMenuUI()}
+function shopClose(){++shopVisit;shopSyncing=false;admRefresh();const rev=$('reveal');stopCaseAudio(rev);if(rev._roll){rev._roll.cancel();rev._roll=null;}clearTimeout(rev._t);clearTimeout(rev._fadeT);rev.classList.add('hidden');rev.classList.remove('closing');rev.innerHTML='';$('shop').classList.add('hidden');showMenuUI()}
 
 function buildChars(){
   chars.innerHTML='';

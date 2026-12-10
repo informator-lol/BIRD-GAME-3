@@ -465,7 +465,7 @@ body.touch #abil{left:auto;right:calc(140px + env(safe-area-inset-right));bottom
   <button id="chatBtn" type="button" aria-label="Chat">💬</button>
 </div>
 <div id="underNote" class="hidden" role="dialog" aria-modal="true"><div class="underPaper"><small id="underNoteTitle"></small><p id="underNoteText"></p><button id="underNoteClose" type="button"></button></div></div><button id="underAction" class="hidden" type="button"></button><div id="joy"><div id="joyBase"><div id="joyKnob"></div></div></div>
-<div id="flightDock" class="hidden"><span class="dockVersion">UI 72</span><button id="restBtn" type="button" disabled data-key="R"></button><button id="fbtn" type="button" disabled data-key="E"></button><button id="abil" type="button" class="hidden"></button><button id="dash" aria-label="Dash" data-i="dash"></button></div>
+<div id="flightDock" class="hidden"><span class="dockVersion">UI 73</span><button id="restBtn" type="button" disabled data-key="R"></button><button id="fbtn" type="button" disabled data-key="E"></button><button id="abil" type="button" class="hidden"></button><button id="dash" aria-label="Dash" data-i="dash"></button></div>
 <button id="fsBtn" type="button" aria-label="Fullscreen">⛶</button>
 <button id="mus" type="button" aria-label="Music">🎵</button>
 <button id="pbtn" type="button" aria-label="Pause" style="visibility:hidden">⏸</button>
@@ -537,7 +537,7 @@ body.spec #joy{display:none!important}
       <div class="langs" id="langs"><button data-l="en">EN</button><button data-l="uk">УК</button><button data-l="ru">РУ</button></div>
     </div>
     <div class="hero">
-      <span class="badge" data-i="badge"></span><span class="buildMark">UI 72</span>
+      <span class="badge" data-i="badge"></span><span class="buildMark">UI 73</span>
       <h1>BIRD<br><span>GAME 2D</span></h1>
       <p class="sub" data-i="sub"></p>
     </div>
@@ -823,12 +823,14 @@ ru:{tileShop:"Магазин",authMail:"Почта (придёт код)",authCo
 (function(){var X={"en": {"nickT": "Nickname", "nickPh": "New nickname (3–14)", "nickSave": "SAVE", "nickInfo": "This name is shown in the game instead of your login. You can change it once every 7 days.", "nickLogin": "Login: @{u}", "nickWait": "You can change it again in {d} d.", "nickOk": "Nickname saved!", "nickSame": "That is already your nickname.", "plT": "Players", "you2": " (you)", "repBtn": "Report", "repCheat": "Cheating", "repAbuse": "Abuse / bad name", "repOther": "Other", "repOk": "Report sent. Thanks!", "repDup": "You already reported this player today.", "repAuth": "Log in to send reports.", "authUnbind": "Unlink email", "authGoU1": "Send code", "authGoU2": "UNLINK EMAIL", "authSentU": "If this email is linked to an account, a code is on its way to {m}.", "ok_unbind": "Email unlinked. You can use it again.", "authUnbindD": "Someone signed up with your email? Enter it, get a code and unlink it.", "e_nopass": "", "shopSub": "Every bird has its own price. Birds you can see stay in place, the ones with ? shuffle each time. Level up to see more. You can buy only birds you see fully.", "shopLockedBuy": "Reach the level to see this bird fully, then you can buy it."}, "uk": {"nickT": "Псевдонім", "nickPh": "Новий нік (3–14)", "nickSave": "ЗБЕРЕГТИ", "nickInfo": "Це ім’я показується в грі замість логіна. Міняти можна раз на 7 днів.", "nickLogin": "Логін: @{u}", "nickWait": "Змінити знову можна через {d} дн.", "nickOk": "Нік збережено!", "nickSame": "Це вже твій нік.", "plT": "Гравці", "you2": " (ти)", "repBtn": "Репорт", "repCheat": "Читерство", "repAbuse": "Образи / поганий нік", "repOther": "Інше", "repOk": "Репорт надіслано. Дякуємо!", "repDup": "Ти вже скаржився на цього гравця сьогодні.", "repAuth": "Увійди в акаунт, щоб кидати репорти.", "authUnbind": "Відв’язати пошту", "authGoU1": "Надіслати код", "authGoU2": "ВІДВ’ЯЗАТИ ПОШТУ", "authSentU": "Якщо ця пошта прив’язана до акаунта, код іде на {m}.", "ok_unbind": "Пошту відв’язано. Тепер її можна використати знову.", "authUnbindD": "Хтось зареєструвався на твою пошту? Введи її, отримай код і відв’яжи.", "shopSub": "У кожної пташки своя ціна. Ті, що видно, стоять на місці, а з ? перемішуються щоразу. Підвищуй рівень, щоб бачити більше. Купити можна лише ту, яку видно повністю.", "shopLockedBuy": "Підніми рівень, щоб побачити пташку повністю, тоді її можна купити."}, "ru": {"nickT": "Псевдоним", "nickPh": "Новый ник (3–14)", "nickSave": "СОХРАНИТЬ", "nickInfo": "Это имя показывается в игре вместо логина. Менять можно раз в 7 дней.", "nickLogin": "Логин: @{u}", "nickWait": "Сменить снова можно через {d} дн.", "nickOk": "Ник сохранён!", "nickSame": "Это уже твой ник.", "plT": "Игроки", "you2": " (ты)", "repBtn": "Репорт", "repCheat": "Читерство", "repAbuse": "Оскорбления / плохой ник", "repOther": "Другое", "repOk": "Репорт отправлен. Спасибо!", "repDup": "Ты уже жаловался на этого игрока сегодня.", "repAuth": "Войди в аккаунт, чтобы слать репорты.", "authUnbind": "Отвязать почту", "authGoU1": "Отправить код", "authGoU2": "ОТВЯЗАТЬ ПОЧТУ", "authSentU": "Если эта почта привязана к аккаунту, код идёт на {m}.", "ok_unbind": "Почта отвязана. Теперь её можно использовать снова.", "authUnbindD": "Кто-то зарегистрировался на твою почту? Введи её, получи код и отвяжи.", "shopSub": "У каждой птицы своя цена. Те, что видно, стоят на месте, а с ? перемешиваются каждый раз. Повышай уровень, чтобы видеть больше. Купить можно только ту, которую видно полностью.", "shopLockedBuy": "Подними уровень, чтобы увидеть птицу полностью, тогда её можно купить."}};for(var l in X)for(var k in X[l])I18N[l][k]=X[l][k]})();
 var lang='en';
 try{var sl=localStorage.getItem('bg3lang');if(sl&&I18N[sl])lang=sl}catch(e){}
-Object.assign(I18N.uk,{crow_n:'Ворона',crow_d:'Кмітлива чорна пташка. Бойова абілка з’явиться пізніше.',bBlock:'Відблиск',shieldHP:'Щит',blockMiss:'Блок не спрацював',blockHit:'Контрудар!'});Object.assign(I18N.ru,{crow_n:'Ворона',crow_d:'Умная чёрная птица. Боевая способность появится позже.',bBlock:'Отблеск',shieldHP:'Щит',blockMiss:'Блок не сработал',blockHit:'Контрудар!'});Object.assign(I18N.en,{crow_n:'Crow',crow_d:'A clever black bird. Duel ability coming later.',bBlock:'Gleam',shieldHP:'Shield',blockMiss:'Block missed',blockHit:'Counter!'});
+Object.assign(I18N.uk,{crow_n:'Ворона',crow_d:'Кмітлива чорна пташка. Майстер тіньових ударів та поривів вітру.',bBlock:'Відблиск',shieldHP:'Щит',blockMiss:'Блок не спрацював',blockHit:'Контрудар!'});Object.assign(I18N.ru,{crow_n:'Ворона',crow_d:'Умная чёрная птица. Мастер теневых ударов и порывов ветра.',bBlock:'Отблеск',shieldHP:'Щит',blockMiss:'Блок не сработал',blockHit:'Контрудар!'});Object.assign(I18N.en,{crow_n:'Crow',crow_d:'A clever black bird. Master of shadow strikes and wind gusts.',bBlock:'Gleam',shieldHP:'Shield',blockMiss:'Block missed',blockHit:'Counter!'});
 function T(k,o){if(k==='ms'||k==='mass')return feather(16);var v=(I18N[lang][k]!==undefined?I18N[lang][k]:I18N.en[k])||k;
  if(o)for(var x in o)v=v.split('{'+x+'}').join(o[x]);return v}
 var ABL={"en":{"btn":"Ability","pas":"Passive","no":"Nobody close enough","n":["Crumb magnet","Eagle screech","Blink","Night shadow","Panic!","Water off a duck","Mimic","Swan guard","Place swap","Frost","Growth spurt","Play dead","Hypno tail"],"a":["pulls in food around you for 3s","throws nearby birds away","jump forward","invisible to everyone for 3s","run much faster for 2.5s","the storm can not move you for 5s","look like another bird for 6s","nobody can attack you for 3s","swap places with the nearest bird","birds nearby are slowed for 3s","+6 life XP","lie still for 3s, nobody can attack","birds nearby freeze for 1.5s"],"p":["heal gives +10 HP more","+15% damage to a weak enemy","duel dodge recovers faster","first hit of a duel +50%","faster when below 30% HP","heal recovers faster","charge recovers faster","takes 10% less damage","longer peck","half knockback","pecks more often","survives one deadly hit","charge stuns longer"]},"uk":{"btn":"Абілка","pas":"Пасивка","no":"Нікого поруч","n":["Магніт крихт","Крик орла","Стрибок","Нічна тінь","Паніка!","Як з гуся вода","Маскування","Лебединий щит","Обмін місцями","Мороз","Швидкий ріст","Прикинутись мертвим","Гіпнохвіст"],"a":["3с притягує їжу навколо","відкидає пташок поруч","миттєвий стрибок уперед","3с невидима для всіх","2.5с біжить набагато швидше","5с шторм тебе не зсуває","6с виглядаєш як інша пташка","3с на тебе не можна напасти","міняєшся місцями з найближчою пташкою","3с пташки поруч сповільнені","+6 бойового досвіду","3с лежиш, на тебе не нападуть","1.5с пташки поруч завмирають"],"p":["лікування дає на 10 HP більше","+15% шкоди по слабкому ворогу","відскок у бою відновлюється швидше","перший удар у бою +50%","швидша, коли менше 30% HP","лікування відновлюється швидше","ривок відновлюється швидше","отримує на 10% менше шкоди","довший клюв","відкидає вдвічі слабше","клює частіше","переживає один смертельний удар","ривок оглушує довше"]},"ru":{"btn":"Абилка","pas":"Пассивка","no":"Никого рядом","n":["Магнит крошек","Крик орла","Прыжок","Ночная тень","Паника!","Как с гуся вода","Маскировка","Лебединый щит","Обмен местами","Мороз","Быстрый рост","Притвориться мёртвым","Гипнохвост"],"a":["3с притягивает еду вокруг","отбрасывает птиц рядом","мгновенный прыжок вперёд","3с невидима для всех","2.5с бежит намного быстрее","5с шторм тебя не двигает","6с выглядишь как другая птица","3с на тебя нельзя напасть","меняешься местами с ближайшей птицей","3с птицы рядом замедлены","+6 боевого опыта","3с лежишь, на тебя не нападут","1.5с птицы рядом замирают"],"p":["лечение даёт на 10 HP больше","+15% урона по слабому врагу","отскок в бою восстанавливается быстрее","первый удар в бою +50%","быстрее, когда меньше 30% HP","лечение восстанавливается быстрее","рывок восстанавливается быстрее","получает на 10% меньше урона","длиннее клюв","отбрасывает вдвое слабее","клюёт чаще","переживает один смертельный удар","рывок оглушает дольше"]}},ABICO=["🧲","📢","✨","🌑","😱","💧","🎭","🛡️","🔄","❄️","🌱","🪦","🌀"],ABE=["🕊️","🦅","🐦","🦉","🐔","🦆","🦜","🦢","🦩","🐧","🐤","🦤","🦚"];
+for(const [l,n,a,p] of [['uk','Чорний порив','4 с прискорення та захисту від вітру','Без додаткової пасивки'],['ru','Чёрный порыв','4 с ускорения и защиты от ветра','Без дополнительной пассивки'],['en','Black gust','4s speed boost and wind protection','No additional passive']]){ABL[l].n.push(n);ABL[l].a.push(a);ABL[l].p.push(p)}ABE.push('🐦‍⬛');ABICO.push('🪶');
+function duelAbText(e){const A=DUEL_AB[e],t=A&&DUEL_AB_TEXT[A.n],i=lang==='uk'?4:lang==='ru'?5:6;return t?t[3]+' '+t[i]+' · '+t[i+3]+' ('+A.cd+'s)':''}
 function abText(e){var l=ABL[lang]||ABL.en,i=ABE.indexOf(e);return i<0?'':'F · '+ABICO[i]+' '+l.n[i]+': '+l.a[i]+' ('+ABIL[e].cd+'s). '+l.pas+': '+l.p[i]+'.'}
-function showDesc(){var c=CHARS[selected];$('charDesc').innerHTML='<b></b> — <span></span>';$('charDesc').firstChild.textContent=c.e+' '+T(c.id+'_n');$('charDesc').lastChild.textContent=T(c.id+'_d')+' ❤️ '+HPT[c.e]+' ⚔️ '+Math.round(ATK[c.e]*100);var ad=document.createElement('div');ad.className='abd';ad.textContent=abText(c.e)+(c.e==='🕊️'?' · F (⚔️) '+T('bBlock')+' · 15s · +5 🛡️':'');$('charDesc').appendChild(ad)}
+function showDesc(){var c=CHARS[selected];$('charDesc').innerHTML='<b></b> — <span></span>';$('charDesc').firstChild.textContent=c.e+' '+T(c.id+'_n');$('charDesc').lastChild.textContent=T(c.id+'_d')+' ❤️ '+HPT[c.e]+' ⚔️ '+Math.round(ATK[c.e]*100);var ad=document.createElement('div');ad.className='abd';ad.textContent=abText(c.e)+(DUEL_AB[c.e]?' · R (⚔️) '+duelAbText(c.e):'');$('charDesc').appendChild(ad)}
 function saveChar(){try{localStorage.setItem('bg3char',CHARS[selected].id)}catch(e){}}
 /* ---- accounts + progress. A guest flies only the GUEST_IDS birds and earns nothing. An account lives on the server: coins, XP and birds can only change there ---- */
 var GUEST_IDS=['pigeon','hummer','duck'];
@@ -1448,6 +1450,9 @@ var QD = { cd: 5, dur: .4, spd: 1050, dmg: 10, kb: 900, stun: .35, miss: 3 };
 var PK = { dur: .22, reach: 44, dmg: 15, hit: 1, miss: 2, cd: .35, lunge: 480, cone: .3, kb: 280 };
 var SP = { dur: .14, spd: 780, cd: .9 };
 const WING_BLOCK={duration:1.5,cd:15,miss:2,move:.30,kb:650,shield:5};
+const DUEL_AB={"🕊️":{"id":"gleam","cd":15,"n":0},"🦅":{"id":"talon","cd":18,"n":1},"🐦":{"id":"rush","cd":16,"n":2},"🦉":{"id":"night","cd":17,"n":3},"🐔":{"id":"fury","cd":18,"n":4},"🦆":{"id":"clean","cd":16,"n":5},"🦜":{"id":"echo","cd":19,"n":6},"🦢":{"id":"aegis","cd":20,"n":7},"🦩":{"id":"swap","cd":19,"n":8},"🐧":{"id":"freeze","cd":19,"n":9},"🐤":{"id":"renew","cd":17,"n":10},"🦤":{"id":"fortify","cd":22,"n":11},"🦚":{"id":"dazzle","cd":20,"n":12},"🐦‍⬛":{"id":"shadow","cd":18,"n":13}};
+const DUEL_AB_TEXT=[["🕊️","gleam",15,"🛡️","Відблиск","Отблеск","Gleam","Блок 1,5 с, контрудар і +5 щита.","Блок 1,5 с, контрудар и +5 щита.","1.5s block, counter and +5 shield."],["🦅","talon",18,"🦅","Удар кігтями","Удар когтями","Talon strike","18 шкоди та сильне відкидання поблизу.","18 урона и сильное отбрасывание вблизи.","18 damage and strong knockback nearby."],["🐦","rush",16,"⚡","Блискавка","Молния","Lightning","4 с: +55% швидкості, клювання відновлюється на 30% швидше.","4 с: +55% скорости, клевок восстанавливается на 30% быстрее.","4s: +55% movement speed, 30% shorter peck cooldown."],["🦉","night",17,"🌙","Нічний удар","Ночной удар","Night strike","Наступний удар протягом 5 с завдає на 50% більше шкоди.","Следующий удар за 5 с наносит на 50% больше урона.","Next hit within 5s deals 50% more damage."],["🐔","fury",18,"🔥","Лють","Ярость","Fury","4 с: +25% шкоди та +15% швидкості.","4 с: +25% урона и +15% скорости.","4s: +25% damage and +15% movement speed."],["🦆","clean",16,"💧","Водяна хвиля","Водяная волна","Water wave","Знімає сповільнення, зменшує втому та дає 8 щита.","Снимает замедление, уменьшает усталость и даёт 8 щита.","Clears slow, reduces fatigue, grants 8 shield."],["🦜","echo",19,"🎭","Відлуння","Эхо","Echo","Повторює останній отриманий звичайний удар поблизу (до 18 шкоди).","Повторяет последний полученный обычный удар вблизи (до 18 урона).","Copies last received basic hit nearby (up to 18 damage)."],["🦢","aegis",20,"🛡️","Білий щит","Белый щит","White aegis","Миттєво дає 18 щита.","Мгновенно даёт 18 щита.","Instantly grants 18 shield."],["🦩","swap",19,"🔄","Танець обміну","Танец обмена","Switch dance","Міняється місцями з ворогом у радіусі 320 та сповільнює його на 1,2 с.","Меняется местами с врагом в радиусе 320 и замедляет его на 1,2 с.","Swaps positions within 320 and slows the enemy for 1.2s."],["🐧","freeze",19,"❄️","Крижаний подих","Ледяное дыхание","Frost breath","8 шкоди й 2,5 с сповільнення поблизу.","8 урона и 2,5 с замедления вблизи.","8 damage and 2.5s slow nearby."],["🐤","renew",17,"🌱","Друге дихання","Второе дыхание","Second wind","Відновлює до 10 HP, прибирає втому та скорочує перезарядку клювання.","Восстанавливает до 10 HP, убирает усталость и сокращает перезарядку клевка.","Restores up to 10 HP, clears fatigue and shortens peck cooldown."],["🦤","fortify",22,"🪨","Кам'яна шкіра","Каменная кожа","Stone skin","12 щита та 35% менше отриманої шкоди на 3 с.","12 щита и на 35% меньше получаемого урона на 3 с.","12 shield and 35% damage reduction for 3s."],["🦚","dazzle",20,"✨","Сліпучий хвіст","Ослепительный хвост","Dazzling tail","6 шкоди та 0,8 с оглушення поблизу.","6 урона и 0,8 с оглушения вблизи.","6 damage and 0.8s stun nearby."],["🐦‍⬛","shadow",18,"🪶","Тіньовий удар","Теневой удар","Shadow strike","12 шкоди та 1,6 с сповільнення поблизу.","12 урона и 1,6 с замедления вблизи.","12 damage and 1.6s slow nearby."]];
+
 var HL = { dur: 5, heal: 25, cd: 15, slow: .55 };   // F: channel for 5s, then +25 HP. Any hit cancels it (no heal). 15s cooldown, starts when you press
 var WALK = 235, SLOWK = .4;
 // storm duels: every bird has its own modifiers (only when the duel starts outside the safe circle). t: -1 debuffed, 1 buffed
@@ -1495,6 +1500,7 @@ var ABIL = {
   '🐤': { k: 'grow', cd: 30 },
   '🦤': { k: 'fake', cd: 20, d: 3 },
   '🦚': { k: 'hypno', cd: 24, d: 1.5, R: 240 },
+  '🐦‍⬛': { k:'blackgust', cd:22, d:4 },
 };
 // passives are multipliers / bonuses used by the duel code
 var PASS = {
@@ -1510,7 +1516,7 @@ function admTick(b) {
   if (b.fight) {
     var s = b.fight.a === b ? b.fight.sa : b.fight.sb;
     s.god = !!b.god;
-    if (b.nocd) s.qcd = s.pcd = s.scd = s.hcd = s.lk = s.br = 0;
+    if (b.nocd) s.qcd = s.pcd = s.scd = s.hcd = s.wcd = s.lk = s.br = 0;
   }
 }
 function admSelf(b, c, v) {
@@ -1547,6 +1553,7 @@ function useAbility(b, birds) {
   if (A.k === 'magnet') b.mag = A.d;
   else if (A.k === 'invis') b.inv = A.d;
   else if (A.k === 'panic') b.boost = A.d;
+  else if(A.k==='blackgust'){b.boost=A.d;b.dry=A.d;b.ex=0;}
   else if (A.k === 'dry') { b.dry = A.d; b.ex = 0; }
   else if (A.k === 'guard') b.shield = Math.max(b.shield || 0, A.d);
   else if (A.k === 'fake') { b.fake = A.d; b.vx = b.vy = 0; b.dashT = 0; }
@@ -1575,11 +1582,11 @@ function useAbility(b, birds) {
   return true;
 }
 // duel passives: damage after the attacker's and the victim's passive; hurt() applies it
-function hitDamage(s,o,raw){let d=raw;if(s.ps.first&&!s.landed)d*=s.ps.first;if(s.ps.finish&&o.hp<35)d*=s.ps.finish;if(o.ps.armor)d*=o.ps.armor;return d}
+function hitDamage(s,o,raw){let d=raw;if(s.abT>0&&s.ability?.id==='night')d*=1.5;if(s.abT>0&&s.ability?.id==='fury')d*=1.25;if(o.abT>0&&o.ability?.id==='fortify')d*=.65;if(s.ps.first&&!s.landed)d*=s.ps.first;if(s.ps.finish&&o.hp<35)d*=s.ps.finish;if(o.ps.armor)d*=o.ps.armor;return d}
 function takeExact(o,d){if(o.god)return 0;const absorb=Math.min(Math.max(0,o.guardHP||0),Math.max(0,d));o.guardHP=Math.max(0,(o.guardHP||0)-absorb);d=Math.max(0,d-absorb);let hp=Math.max(0,o.hp-d/o.hm);if(hp<=0&&o.ps.save&&!o.saved){o.saved=1;hp=1}o.hp=hp;return d}
-function wingCounter(f,att,def,i,raw){if(!(def.wb>0))return false;const d=hitDamage(att,def,raw);att.landed=1;def.wb=0;def.guardHP=(def.guardHP||0)+WING_BLOCK.shield;pushEv(f,'ws',1-i,def,WING_BLOCK.shield);const x=att.x-def.x,y=att.y-def.y,dist=Math.hypot(x,y)||1;att.kx=x/dist*WING_BLOCK.kb;att.ky=y/dist*WING_BLOCK.kb;att.vx=att.vy=0;att.q=att.p=att.sd=0;att.stun=Math.max(att.stun,.38);att.slow=Math.max(att.slow,.8);const before=att.guardHP||0,loss=takeExact(att,d);pushEv(f,'wc',1-i,att,loss);if(before>(att.guardHP||0))pushEv(f,'wa',i,att,before-att.guardHP);return true}
+function wingCounter(f,att,def,i,raw){if(!(def.wb>0))return false;const d=hitDamage(att,def,raw);att.landed=1;if(att.ability?.id==='night')att.abT=0;def.wb=0;def.guardHP=(def.guardHP||0)+WING_BLOCK.shield;pushEv(f,'ws',1-i,def,WING_BLOCK.shield);const x=att.x-def.x,y=att.y-def.y,dist=Math.hypot(x,y)||1;att.kx=x/dist*WING_BLOCK.kb;att.ky=y/dist*WING_BLOCK.kb;att.vx=att.vy=0;att.q=att.p=att.sd=0;att.stun=Math.max(att.stun,.38);att.slow=Math.max(att.slow,.8);const before=att.guardHP||0,loss=takeExact(att,d);pushEv(f,'wc',1-i,att,loss);if(before>(att.guardHP||0))pushEv(f,'wa',i,att,before-att.guardHP);return true}
 function hurt(s, o, raw) {
-  const d=hitDamage(s,o,raw);s.landed=1;return takeExact(o,d);
+  const d=hitDamage(s,o,raw);s.landed=1;if(s.ability?.id==='night')s.abT=0;if(!o.god)o.lastRaw=d;return takeExact(o,d);
 }
 function findTarget(me, birds) {
   var best = null, bd = 1e9;
@@ -1593,7 +1600,7 @@ function findTarget(me, birds) {
 }
 // one fighter inside the arena (x, y are arena coordinates, 0..AW and 0..AH)
 var mkSide = function (bird, cx, cy) {
-  return { wing:bird.e==='🕊️',wb:0,wcd:0,guardHP:0, ground:groundCombat(bird),air:!!(caveOf(bird)?.apartment&&bird.indoorFly),ps: PASS[bird.e] || {}, x: clamp(AW / 2 + bird.x - cx, AR, AW - AR), y: clamp(AH / 2 + bird.y - cy, AR, AH - AR), vx: 0, vy: 0, kx: 0, ky: 0,
+  return { wing:bird.e==='🕊️',ability:DUEL_AB[bird.e]||null,abT:0,lastRaw:0,wb:0,wcd:0,guardHP:0, ground:groundCombat(bird),air:!!(caveOf(bird)?.apartment&&bird.indoorFly),ps: PASS[bird.e] || {}, x: clamp(AW / 2 + bird.x - cx, AR, AW - AR), y: clamp(AH / 2 + bird.y - cy, AR, AH - AR), vx: 0, vy: 0, kx: 0, ky: 0,
     hp: cityCap(bird), maxHp:cityCap(bird), hm: (HPT[bird.e] || 100) / 100, br: 0, lk: 0, pm: PK.dur + PK.cd, pw: power(bird), slow: 0, stun: 0, inx: 0, iny: 0, fa: 0,
     q: 0, qcd: 0, qx: 0, qy: 0, p: 0, pcd: 0, px: 0, py: 0, sd: 0, scd: 0, sx: 0, sy: 0, h: 0, hcd: 0,
     spd: WALK * Math.sqrt(bird.speed || 1), sk: bird.storm || 1, sm: {},
@@ -1611,9 +1618,37 @@ function startFight(list, a, b, emit, lesson, storm, opt) {
 }
 function pushEv(f, type, side, s, d) { f.evs.push([type, side, s.x, s.y, d || 0]); }
 // k: 0 peck, 1 charge, 2 small dash. Direction = where you are steering, or at the enemy if you stand still.
+function duelShield(f,s,i,d){s.guardHP=(s.guardHP||0)+d;pushEv(f,'ws',i,s,d)}
+function duelAbility(f,s,o,i){
+ const A=s.ability;if(!A||f.phase!=='go'||f.lesson>=0||s.wcd>0||s.wb>0||s.hp<=0||o.hp<=0||s.stun>0||s.p>0||s.q>0||s.sd>0||s.h>0)return false;
+ const dx=o.x-s.x,dy=o.y-s.y,d=Math.hypot(dx,dy),l=d||1;let damage=0,slow=0,stun=0,kb=0;
+ switch(A.id){
+ case 'gleam':s.wb=WING_BLOCK.duration;pushEv(f,'wb',i,s);break;
+ case 'talon':if(d>155)return false;damage=18;kb=580;break;
+ case 'rush':s.abT=4;break;
+ case 'night':s.abT=5;break;
+ case 'fury':s.abT=4;break;
+ case 'clean':s.slow=0;s.br=Math.max(0,s.br-.4);duelShield(f,s,i,8);break;
+ case 'echo':if(d>155||!(s.lastRaw>0))return false;damage=Math.min(18,s.lastRaw);break;
+ case 'aegis':duelShield(f,s,i,18);break;
+ case 'swap':if(d>320||o.wb>0)return false;[s.x,o.x]=[o.x,s.x];[s.y,o.y]=[o.y,s.y];s.vx=s.vy=o.vx=o.vy=s.kx=s.ky=o.kx=o.ky=0;o.slow=Math.max(o.slow,1.2);break;
+ case 'freeze':if(d>165)return false;damage=8;slow=2.5;break;
+ case 'renew':{const hp=s.hp;s.hp=Math.min(s.maxHp??100,s.hp+10/s.hm);s.br=s.lk=0;s.pcd=Math.min(s.pcd,.15);if(s.hp>hp)pushEv(f,'hl',i,s,(s.hp-hp)*s.hm);break;}
+ case 'fortify':duelShield(f,s,i,12);s.abT=3;break;
+ case 'dazzle':if(d>150)return false;damage=6;stun=.8;break;
+ case 'shadow':if(d>160)return false;damage=12;slow=1.6;break;
+ default:return false;
+ }
+ s.wcd=A.cd;if(A.id!=='gleam')pushEv(f,'ab',i,s,A.n);
+ if(damage>0&&!wingCounter(f,s,o,i,damage)){
+  const before=o.guardHP||0,loss=takeExact(o,hitDamage(s,o,damage));s.landed=1;
+  if(before>(o.guardHP||0))pushEv(f,'wa',1-i,o,before-o.guardHP);
+  pushEv(f,'ah',i,o,loss);if(!o.god){if(slow)o.slow=Math.max(o.slow,slow);if(stun){o.stun=Math.max(o.stun,stun);o.q=o.p=o.sd=0}if(kb){o.kx=dx/l*kb;o.ky=dy/l*kb;o.q=o.p=o.sd=0}if(o.h>0){o.h=0;pushEv(f,'hc',1-i,o)}}}
+ return true;
+}
 function doMove(f, bird, k) {
   var me = f.a === bird, s = me ? f.sa : f.sb, o = me ? f.sb : f.sa;
-  if(k===5){if(!s.wing||f.phase!=='go'||f.lesson>=0||s.wcd>0||s.wb>0||s.hp<=0||s.stun>0||s.p>0||s.q>0||s.sd>0||s.h>0)return;s.wb=WING_BLOCK.duration;s.wcd=WING_BLOCK.cd;pushEv(f,'wb',me?0:1,s);return}
+  if(k===5){duelAbility(f,s,o,me?0:1);return}
   if(s.wb>0&&k!==4)return;
   if(s.ground&&(k===1||k===2))return;
   if (k === 4) { if (f.phase === 'go' && f.lesson < 0 && !f.dummy && s.hp > 0) s.tr = s.tr ? 0 : 1; s.trOwn = false; return; }   // T: offer / withdraw a truce
@@ -1624,7 +1659,7 @@ function doMove(f, bird, k) {
   var il = Math.hypot(s.inx, s.iny), ix = il > .2 ? s.inx / il : 0, iy = il > .2 ? s.iny / il : 0;
   if (k === 0) { if (s.pcd > 0 || s.lk > 0) return;
     if (breathE(s) >= BR.lockAt) { s.lk = BR.lock; pushEv(f, 'bl', me ? 0 : 1, s); return; }   // exhausted: the peck switches off
-    s.p = PK.dur; s.pm = PK.dur + PK.cd + breathE(s) * (BR.maxcd - PK.dur - PK.cd); s.pm *= sg(s, 'pc'); s.pcd = s.pm; s.br = Math.min(1, s.br + BR.add); s.px = il > .2 ? ix : tx; s.py = il > .2 ? iy : ty; }
+    s.p = PK.dur; s.pm = PK.dur + PK.cd + breathE(s) * (BR.maxcd - PK.dur - PK.cd); s.pm *= sg(s, 'pc')*(s.abT>0&&s.ability?.id==='rush'?.7:1); s.pcd = s.pm; s.br = Math.min(1, s.br + BR.add); s.px = il > .2 ? ix : tx; s.py = il > .2 ? iy : ty; }
   else if (k === 1) { if (s.qcd > 0 || sg(s, 'q') === 0) return;   // an eagle in a storm duel cannot charge at all
     s.q = QD.dur * sg(s, 'qd'); s.qcd = QD.cd * sg(s, 'qc'); s.qx = il > .2 ? ix : tx; s.qy = il > .2 ? iy : ty; }
   else if (k === 2) { if (s.scd > 0) return; s.sd = SP.dur; s.scd = SP.cd * sg(s, 'dc'); s.sx = il > .2 ? ix : -tx; s.sy = il > .2 ? iy : -ty; }
@@ -1642,7 +1677,7 @@ function stepFight(f, dt) {
     s = S[i];
     if (s.slow > 0) s.slow -= dt; if (s.stun > 0) s.stun -= dt;
     if (s.qcd > 0) s.qcd -= dt; if (s.pcd > 0) s.pcd -= dt; if (s.scd > 0) s.scd -= dt; if (s.hcd > 0) s.hcd -= dt;
-    s.wcd=Math.max(0,(s.wcd||0)-dt);if(s.wb>0){s.wb=Math.max(0,s.wb-dt);if(s.wb<=0){s.slow=Math.max(s.slow,WING_BLOCK.miss);pushEv(f,'wm',i,s)}}
+    s.abT=Math.max(0,(s.abT||0)-dt);s.wcd=Math.max(0,(s.wcd||0)-dt);if(s.wb>0){s.wb=Math.max(0,s.wb-dt);if(s.wb<=0){s.slow=Math.max(s.slow,WING_BLOCK.miss);pushEv(f,'wm',i,s)}}
     if (s.lk > 0) s.lk -= dt;
     if (s.br > 0 && s.pcd <= 0 && s.p <= 0) s.br = Math.max(0, s.br - dt / BR.rec);   // catching your breath
   }
@@ -1660,7 +1695,7 @@ function stepFight(f, dt) {
     if (s.q > 0) { var qm = 1 - .12 * sk; s.vx = s.qx * QD.spd * qm; s.vy = s.qy * QD.spd * qm; s.fa = Math.atan2(s.qy, s.qx); }
     else if (s.sd > 0) { var sdm = sg(s, 'ds'); s.vx = s.sx * SP.spd * sdm; s.vy = s.sy * SP.spd * sdm; s.sd -= dt; }
     else if (s.p > 0) { s.vx = s.px * PK.lunge; s.vy = s.py * PK.lunge; s.fa = Math.atan2(s.py, s.px); }
-    else { var sp = s.spd * sg(s, 'wk') * (s.ps.rage && s.hp < 30 ? s.ps.rage : 1) * (1 - .22 * sk) * (s.slow > 0 ? SLOWK : 1) * (s.h > 0 ? HL.slow : 1)*(s.wb>0?WING_BLOCK.move:1), k2 = Math.min(1, dt * 10); s.vx += (ix * sp - s.vx) * k2; s.vy += (iy * sp - s.vy) * k2; s.fa = Math.atan2(o.y - s.y, o.x - s.x); }
+    else { var sp = s.spd * sg(s, 'wk') * (s.ps.rage && s.hp < 30 ? s.ps.rage : 1) * (1 - .22 * sk) * (s.slow > 0 ? SLOWK : 1) * (s.h > 0 ? HL.slow : 1)*(s.wb>0?WING_BLOCK.move:1)*(s.abT>0?(s.ability?.id==='rush'?1.55:s.ability?.id==='fury'?1.15:1):1), k2 = Math.min(1, dt * 10); s.vx += (ix * sp - s.vx) * k2; s.vy += (iy * sp - s.vy) * k2; s.fa = Math.atan2(o.y - s.y, o.x - s.x); }
     s.x += (s.vx + s.kx) * dt; s.y += (s.vy + s.ky) * dt;
     if (f.storm) { var ga = f.gt * .9 + i * 2.1, gs = 70 * s.sk * sg(s, 'gm'); s.x += Math.cos(ga) * gs * dt; s.y += Math.sin(ga) * gs * dt; }   // rotating gusts
     var dec = Math.exp(-5 * dt); s.kx *= dec; s.ky *= dec;
@@ -1786,6 +1821,9 @@ function botThink(f, s, o, dt, bird) {
   var tx = o.x - s.x, ty = o.y - s.y, d = Math.hypot(tx, ty) || 1, ux = tx / d, uy = ty / d;
   if(s.wb>0){s.inx=s.iny=0;return}
   if(s.wing&&s.wcd<=0&&!s.tr&&!o.tr&&f.lesson<0&&(o.q>0||o.p>0)&&d<210){s.wReact=(s.wReact||0)+dt;if(s.wReact>.11+(D?.reaction??.12)&&!s.wTried){s.wTried=true;if(Math.random()<.15+.35*(D?.skill??.5)){doMove(f,bird,5);if(s.wb>0){s.inx=s.iny=0;return}}}}else{s.wReact=0;s.wTried=false}
+  if(!s.wing&&s.ability&&s.wcd<=0&&!s.tr&&!o.tr&&f.lesson<0&&D){
+    s.abThink=(s.abThink||0)-dt;if(s.abThink<=0){s.abThink=.65+D.reaction+Math.random()*.6;const k=s.ability.id,near=d<145&&!o.wb,need=k==='clean'?s.slow>0||s.br>.35:k==='renew'?s.hp<85||s.br>.5:k==='aegis'||k==='fortify'?s.hp<85&&s.guardHP<15:k==='echo'?near&&s.lastRaw>0:k==='swap'?d<300&&d>100&&!o.wb:k==='rush'||k==='fury'||k==='night'?d<240:near;if(need&&Math.random()<.22+.38*D.skill){doMove(f,bird,5);if(s.wcd>0)return}}
+  }
   s.think -= dt;
   if (s.hp !== s.lh || o.hp !== s.lo) { if (o.hp < s.lo && P.kite) s.runT = 1.2; s.idle = 0; s.lh = s.hp; s.lo = o.hp; } else s.idle += dt;   // hit and run after landing a hit
   if (s.runT > 0) s.runT -= dt;
@@ -1941,7 +1979,7 @@ function updateFights(list, dt, human, emit, done, peace) {
 function fightView(f, bird) {
   var mine = f.a === bird, me = mine ? f.sa : f.sb, foe = mine ? f.sb : f.sa;
   var r = function (v) { return Math.round(v * 100) / 100; };
-  var sv = function (s) { return { wing:s.wing?1:0, sh:r(s.guardHP||0), wb:r(s.wb||0), wcd:r(s.wcd||0), ground:s.ground?1:0,air:s.air?1:0,hp: r(s.hp), cap:r(s.maxHp??100), hm: r(s.hm), sl: s.slow > 0 ? r(s.slow) : 0, st: s.stun > 0 ? 1 : 0, qc: r(Math.max(0, s.qcd)), sc: r(Math.max(0, s.scd)), pc: r(Math.max(0, s.pcd)), q: s.q > 0 ? 1 : 0, p: s.p > 0 ? 1 : 0, sd: s.sd > 0 ? 1 : 0, fa: r(s.fa), hl: r(Math.max(0, s.h)), hc: r(Math.max(0, s.hcd)), tr: s.tr ? 1 : 0, be: r(breathE(s)), pm: r(s.pm), lk: r(Math.max(0, s.lk)), nq: sg(s, 'q') === 0 ? 1 : 0, sb: (s.sm && s.sm.t) || 0 }; };
+  var sv = function (s) { return { wing:s.wing?1:0, ab:s.ability?.n??-1, abT:r(s.abT||0), sh:r(s.guardHP||0), wb:r(s.wb||0), wcd:r(s.wcd||0), ground:s.ground?1:0,air:s.air?1:0,hp: r(s.hp), cap:r(s.maxHp??100), hm: r(s.hm), sl: s.slow > 0 ? r(s.slow) : 0, st: s.stun > 0 ? 1 : 0, qc: r(Math.max(0, s.qcd)), sc: r(Math.max(0, s.scd)), pc: r(Math.max(0, s.pcd)), q: s.q > 0 ? 1 : 0, p: s.p > 0 ? 1 : 0, sd: s.sd > 0 ? 1 : 0, fa: r(s.fa), hl: r(Math.max(0, s.h)), hc: r(Math.max(0, s.hcd)), tr: s.tr ? 1 : 0, be: r(breathE(s)), pm: r(s.pm), lk: r(Math.max(0, s.lk)), nq: sg(s, 'q') === 0 ? 1 : 0, sb: (s.sm && s.sm.t) || 0 }; };
   var evs = f.evs.map(function (e) { return [e[0], (e[1] === 0) === mine ? 1 : 0, Math.round(f.cx - AW / 2 + e[2]), Math.round(f.cy - AH / 2 + e[3]), Math.round(e[4] || 0)]; });
   return { ph: f.phase, cx: Math.round(f.cx), cy: Math.round(f.cy), me: sv(me), o: sv(foe), evs: evs,
     intro: r(Math.max(0, INTRO - f.it)), tm: r(f.t), left: '⚔️', reason:f.reason||'', les: f.lesson, won: f.phase === 'end' && f.won === bird ? 1 : 0, st: f.storm, dm: f.dummy ? 1 : 0 };
@@ -1971,6 +2009,7 @@ function fightEvent(e){
     shk=Math.max(shk,big?30:14);
     beep(mine?520:150,big?.26:.13,'square',.07);
     if(!mine){$('fight').classList.add('flash');setTimeout(function(){$('fight').classList.remove('flash')},180)}
+  }else if(t==='ab'||t==='ah'){const a=DUEL_AB_TEXT[e[4]],li=lang==='uk'?4:lang==='ru'?5:6;addFx(x,y-40,t==='ab'&&a?a[3]+' '+a[li]:t==='ah'?'−'+e[4]:'✦','#c4b2ff',30);beep(t==='ab'?620:250,.17,'triangle',.06);if(t==='ah')shk=Math.max(shk,14);
   }else if(t==='ws'||t==='wa'){addFx(x,y-54,(t==='ws'?'+':'−')+e[4]+' 🛡️','#89caff',30);if(t==='ws'){beep(660,.12,'triangle',.045);beep(880,.2,'sine',.035)}else beep(390,.12,'triangle',.045);
   }else if(t==='wb'||t==='wm'||t==='wc'){addFx(x,y-35,t==='wc'?T('blockHit')+' −'+e[4]:t==='wm'?T('blockMiss'):'🛡️','#c9d9f2',30);beep(t==='wc'?220:t==='wb'?470:150,.18,'triangle',.06);if(t==='wc')shk=Math.max(shk,22);
   }else if(t==='hl'){
@@ -1996,7 +2035,7 @@ function fightEvent(e){
 let breathAnim=null;function fadeBreath(){const el=$('breathTxt');if(!breathAnim)return;const cs=getComputedStyle(el),opacity=cs.opacity,transform=cs.transform,filter=cs.filter;breathAnim.cancel();breathAnim=el.animate([{opacity,transform,filter},{opacity:0,transform,filter:'blur(12px)'}],{duration:550,easing:'ease-out',fill:'forwards'});}function breathFloat(){const el=$('breathTxt');if(breathAnim)breathAnim.cancel();el.firstChild.textContent=T('breathMsg');el.classList.remove('fly');const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;breathAnim=el.animate(reduce?[{opacity:0},{opacity:1,offset:.2},{opacity:1,offset:.65},{opacity:0}]:[{opacity:0,transform:'translate(-22vw,6vh) rotate(-5deg)',filter:'blur(12px)'},{opacity:.96,transform:'translate(-12vw,-2vh) rotate(3deg)',filter:'blur(1px)',offset:.18},{opacity:.88,transform:'translate(0,4vh) rotate(-4deg)',filter:'blur(3px)',offset:.40},{opacity:.8,transform:'translate(12vw,-5vh) rotate(4deg)',filter:'blur(4px)',offset:.65},{opacity:0,transform:'translate(25vw,1vh) rotate(-3deg)',filter:'blur(15px)'}],{duration:4400,easing:'ease-in-out',fill:'forwards'});}
 function shieldText(s){return s.sh>0?'🛡️ '+Number(s.sh.toFixed(1))+' '+T('shieldHP'):''}
 function shieldHUD(el,s){const max=Math.max(1,(s.cap??100)*(s.hm||1));const hp=Math.max(0,s.hp*(s.hm||1)),sh=Math.max(0,s.sh||0);el.style.width=Math.min(100,sh/max*100)+'%';el.style.opacity=sh>0?'1':'0';el.title=shieldText(s)}
-function statusTag(s){if(s.wb>0)return '🛡️ '+T('bBlock');return (s.be>.3?'😮‍💨 ':'')+(s.st?'💫 '+T('fStun'):(s.hl>0?'💚 '+s.hl.toFixed(1)+'s':(s.sl>0?'🐌 '+s.sl.toFixed(1)+'s':'')))}
+function statusTag(s){if(s.wb>0)return '🛡️ '+T('bBlock');if(s.abT>0&&DUEL_AB_TEXT[s.ab])return DUEL_AB_TEXT[s.ab][3]+' '+s.abT.toFixed(1)+'s';return (s.be>.3?'😮‍💨 ':'')+(s.st?'💫 '+T('fStun'):(s.hl>0?'💚 '+s.hl.toFixed(1)+'s':(s.sl>0?'🐌 '+s.sl.toFixed(1)+'s':'')))}
 function duelCancelText(reason){const words={uk:{collapse:'Бій перервано: обвал печери',round:'Бій завершено: кінець раунду',left:'Бій перервано: суперник вийшов',gone:'Бій перервано: суперник більше не в грі'},ru:{collapse:'Бой прерван: обвал пещеры',round:'Бой завершён: конец раунда',left:'Бой прерван: соперник вышел',gone:'Бой прерван: соперник больше не в игре'},en:{collapse:'Fight interrupted: cave collapse',round:'Fight ended: round over',left:'Fight interrupted: opponent left',gone:'Fight interrupted: opponent no longer in play'}};return (words[lang]||words.en)[reason]||(words[lang]||words.en).gone}
 function showFight(v){if(cityReading)closeUnderNote();
   if(v.ph==='cancel'){const msg=duelCancelText(v.reason);if(!view){say(msg);return}view.over=true;const cancelled=view;setText($('fMid'),'⚠');setText($('fHelp'),msg);$('breath').style.opacity=0;fadeBreath();for(const btn of $('acts').children)btn.disabled=true;clearTimeout(fadeT);fadeT=setTimeout(()=>{if(view===cancelled)hideFight(true)},2400);say(msg);return}
@@ -2019,7 +2058,7 @@ function showFight(v){if(cityReading)closeUnderNote();
   setText(L.children[2],statusTag(v.me)+((v.me.cap??100)<100?' · 🩸':''));setText(R.children[2],statusTag(v.o)+((v.o.cap??100)<100?' · 🩸':''));
   setText($('fMid'),v.les>=0?'🎓':(v.ph==='intro'?Math.max(1,Math.ceil((Number(v.intro)||0)/(INTRO/3))):(v.dm?'∞':'⚔️')));
   /* the three buttons: name, key, and a cooldown that drains */
-  var cds=[v.me.lk>0?v.me.lk:v.me.pc,v.me.qc,v.me.sc,v.me.hc],mx=[v.me.lk>0?BR.lock:(v.me.pm||PK.dur+PK.cd),QD.cd,SP.cd,HL.cd],keys=['E','Q',T('space'),v.me.wing&&v.les<0?'H':'F'],ico=['🐦 ','💨 ','⚡ ','💚 '],nm=['bPeck','bCharge','bDodge','bHeal'];
+  var cds=[v.me.lk>0?v.me.lk:v.me.pc,v.me.qc,v.me.sc,v.me.hc],mx=[v.me.lk>0?BR.lock:(v.me.pm||PK.dur+PK.cd),QD.cd,SP.cd,HL.cd],keys=['E','Q',T('space'),'F'],ico=['🐦 ','💨 ','⚡ ','💚 '],nm=['bPeck','bCharge','bDodge','bHeal'];
   for(var i=0;i<4;i++){
     setText(bs[i].children[0],ico[i]+T(nm[i]));
     setText(bs[i].children[1],keys[i]+(cds[i]>.05?' · '+cds[i].toFixed(1):''));
@@ -2028,7 +2067,7 @@ function showFight(v){if(cityReading)closeUnderNote();
     const locked=!!(v.me.ground??groundCombat(player))&&(i===1||i===2);bs[i].disabled=locked;if(locked){bs[i].classList.add('low');setText(bs[i].children[1],'🔒 '+({uk:'Пішки',ru:'Пешком',en:'Walking only'}[lang]||'Walking only'))}
     bs[i].classList.toggle('hint',(v.les===0&&i===0)||(v.les===1&&i===1));
   }
-  const wb=bs[5],hasBlock=!!v.me.wing&&v.les<0;wb.classList.toggle('hidden',!hasBlock);$('acts').classList.toggle('six',hasBlock);setText(wb.children[0],'🛡️ '+T('bBlock'));setText(wb.children[1],'F'+(v.me.wcd>.05?' · '+v.me.wcd.toFixed(1):''));wb.style.setProperty('--p',(v.me.wcd||0)/15*100+'%');wb.disabled=!hasBlock||v.ph!=='go'||!!v.me.st||v.me.wcd>0||v.me.p||v.me.q||v.me.sd||v.me.hl>0;wb.classList.toggle('low',wb.disabled);wb.classList.toggle('hint',v.me.wb>0);if(v.me.wb>0)for(let i=0;i<4;i++)bs[i].disabled=true;
+  const wb=bs[5],ab=DUEL_AB[player.e],hasBlock=!!ab&&v.les<0,desc=ab&&DUEL_AB_TEXT[ab.n],li=lang==='uk'?4:lang==='ru'?5:6;wb.classList.toggle('hidden',!hasBlock);$('acts').classList.toggle('six',hasBlock);setText(wb.children[0],desc?desc[3]+' '+desc[li]:'R');wb.title=duelAbText(player.e);setText(wb.children[1],'R'+(v.me.wcd>.05?' · '+v.me.wcd.toFixed(1):''));wb.style.setProperty('--p',(v.me.wcd||0)/(ab?.cd||15)*100+'%');wb.disabled=!hasBlock||v.ph!=='go'||!!v.me.st||v.me.wcd>0||v.me.p||v.me.q||v.me.sd||v.me.hl>0;wb.classList.toggle('low',wb.disabled);wb.classList.toggle('hint',v.me.wb>0||v.me.abT>0);if(v.me.wb>0)for(let i=0;i<4;i++)bs[i].disabled=true;
   var be=v.me.be||0,bl='blur('+(be*7).toFixed(1)+'px)';   /* out of breath: the screen darkens and blurs */
   $('breath').style.opacity=v.ph==='go'?Math.min(1,be*1.05):0;$('breath').style.backdropFilter=bl;$('breath').style.webkitBackdropFilter=bl;
   var nw=performance.now();
@@ -3326,7 +3365,7 @@ function draw(){
     if(b.fake>0){P.rot=Math.PI;P.ox=P.oy=0}
     var dressed=look===b?b:{x:b.x,y:b.y,e:look.e,skin:look.skin};
     drawTrail(b,P,r);if(!(b.fake>0))drawWings(dressed,P,r);
-    if(b.crashT>0){P.rot+=P.an.fx*.9;P.oy+=r*.35;P.fly=0}drawBirdPose(dressed,P,esz,zoom);if(fs2?.sh>0){ctx.save();ctx.strokeStyle='#8bceff';ctx.globalAlpha*=.38+.08*Math.sin(mapTime*4);ctx.lineWidth=1.6;ctx.beginPath();ctx.ellipse(b.x,b.y+r*.13,r*1.12,r*.83,0,0,Math.PI*2);ctx.stroke();ctx.restore()}
+    if(b.crashT>0){P.rot+=P.an.fx*.9;P.oy+=r*.35;P.fly=0}drawBirdPose(dressed,P,esz,zoom);if(fs2?.abT>0){ctx.save();ctx.globalAlpha*=.32+.1*Math.sin(mapTime*5);ctx.strokeStyle='#c6a7ff';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(b.x,b.y,r*1.28,r*.92,0,0,Math.PI*2);ctx.stroke();ctx.restore()}if(fs2?.sh>0){ctx.save();ctx.strokeStyle='#8bceff';ctx.globalAlpha*=.38+.08*Math.sin(mapTime*4);ctx.lineWidth=1.6;ctx.beginPath();ctx.ellipse(b.x,b.y+r*.13,r*1.12,r*.83,0,0,Math.PI*2);ctx.stroke();ctx.restore()}
     if(b.inj?.length&&!fs2){ctx.fillStyle='#a54446';for(let j=0;j<Math.min(3,b.inj.length+1);j++){const t=(mapTime*1.1+j*.31)%1;ctx.globalAlpha=al*(1-t)*.65;ctx.beginPath();ctx.arc(b.x-P.an.fx*r*.45+Math.sin(j*3)*4,b.y+r*.25+t*18,1.5+t,0,Math.PI*2);ctx.fill()}ctx.globalAlpha=al}
 
     var mark=b.frz>0?'🌀':(b.chill>0?'❄️':(b.mag>0?'🧲':(b.dry>0?'💧':(b.boost>0?'💨':(b.me&&b.mim>0?'🎭':'')))));
@@ -3503,9 +3542,9 @@ addEventListener('keydown',function(e){
   if(e.target&&e.target.tagName==='BUTTON'&&(e.key==='Enter'||e.code==='Space'))return;
   if(e.key==='Enter'&&mode==='on'){e.preventDefault();openChat();return}
   if(mode==='on'&&onl&&onl.spec){if(e.code==='ArrowLeft'||e.code==='KeyA'){specCycle(-1);e.preventDefault();return}if(e.code==='ArrowRight'||e.code==='KeyD'){specCycle(1);e.preventDefault();return}}
-  if(e.code==='KeyR'&&!e.repeat){toggleRest();return}
+  if(e.code==='KeyR'&&!myFight()&&!e.repeat){toggleRest();return}
   keys[e.code]=true;
-  if(myFight()){var fk={KeyE:0,KeyQ:1,Space:2,KeyF:view?.me?.wing&&view.les<0?5:3,KeyH:3,KeyT:4}[e.code];if(fk!==undefined){e.preventDefault();if(!e.repeat)act(fk);return}}
+  if(myFight()){var fk={KeyE:0,KeyQ:1,Space:2,KeyF:3,KeyR:5,KeyT:4}[e.code];if(fk!==undefined){e.preventDefault();if(!e.repeat)act(fk);return}}
   if(e.code==='KeyE'&&!e.repeat)doFight();
   if(e.code==='KeyF'&&!e.repeat)doAbility();
   if(e.code==='Space'){e.preventDefault();if(!e.repeat)doDash()}
